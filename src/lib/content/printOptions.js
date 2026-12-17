@@ -1,0 +1,76 @@
+// Outils d'affichage des options d'achat. Les options et les prix viennent du serveur
+// (GET /api/artworks/slug/{slug}/offer) : ce fichier ne calcule aucun prix.
+import { tk } from '../i18n/keys';
+import { getLang } from '../i18n/I18nProvider';
+import { languageOf } from '../i18n/languages';
+import { formatMoneyIn } from '../i18n/format';
+
+// Teinte du cadre dessiné sur la fiche œuvre, selon nos codes de cadre.
+export const FRAME_TONES = { noir: 'black', chene: 'wood', blanc: 'white', 'chene-fonce': 'darkwood', aucun: 'none' };
+
+// Passe-partout : même largeur sur les 4 côtés (l'image est très légèrement recadrée, comme en atelier),
+// environ 6 % du grand côté, entre 3 et 7 cm. Il n'est vendu que sur les formats A (√2) et carrés :
+// on ne l'affiche jamais ailleurs (exposition, pièces), pour rester fidèle à ce qui peut être commandé.
+export const matCm = (longCm) => Math.min(7, Math.max(3, Math.round(longCm * 0.06 * 2) / 2));
+export const matAllowedFor = (ratio) => {
+  if (!ratio) return false;
+  const r = ratio >= 1 ? ratio : 1 / ratio;
+  return Math.abs(r - 1) <= 0.03 || Math.abs(r / Math.SQRT2 - 1) <= 0.03;
+};
+
+// Technique affichée quand l'œuvre n'en a pas (même texte que le serveur) : traduite à l'affichage par t(valeur).
+export const DEFAULT_TECHNIQUE = tk('Tirage d’art · papier Fine Art ou toile');
+
+// Textes traduits à l'affichage par t(valeur).
+export const DELIVERY_TEXT = [
+  tk('Chaque œuvre est imprimée et encadrée à la commande dans un atelier européen, puis expédiée en livraison suivie.'),
+  tk('La livraison est offerte en France.'),
+  tk('Une question ou un souci à la réception ? Écrivez-nous : nous trouvons une solution avec vous.'),
+];
+
+// Nombres et prix au format de la langue courante (dans un composant, préférer useFormat()).
+const num = (v, locale) => new Intl.NumberFormat(locale ?? languageOf(getLang()).locale, { maximumFractionDigits: 1 }).format(v);
+
+// « 70 × 50 cm » (largeur × hauteur, dans le sens de l'œuvre). locale : celle de useFormat() dans un composant.
+export const sizeLabel = (size, locale) => (size ? `${num(size.widthCm, locale)} × ${num(size.heightCm, locale)} cm` : '');
+
+// Prix d'une combinaison (null si elle n'est pas vendue).
+export const findPrice = (offer, sel) => offer?.prices?.find((p) => p.support === sel.support && p.size === sel.size
+  && p.frame === sel.frame && (p.mat ?? null) === (sel.mat ?? null))?.price ?? null;
+
+// Choix par défaut : la version de base (celle qui porte le prix de l'œuvre).
+export const defaultSelection = (offer) => {
+  const ref = offer?.reference;
+  if (ref) return { support: ref.support, size: ref.size, frame: ref.frame, mat: ref.mat ?? null };
+  const s = offer?.supports?.[0];
+  return s ? { support: s.code, size: s.sizes[0]?.code, frame: s.frames[0]?.code, mat: null } : null;
+};
+
+// Applique un changement en gardant une combinaison valide (format, cadre et passe-partout du support).
+export const nextSelection = (offer, sel, patch) => {
+  const next = { ...sel, ...patch };
+  const support = offer.supports.find((s) => s.code === next.support) ?? offer.supports[0];
+  next.support = support.code;
+  if (!support.sizes.some((z) => z.code === next.size)) next.size = support.sizes[0].code;
+  if (!support.frames.some((f) => f.code === next.frame)) next.frame = support.frames[0].code;
+  const size = support.sizes.find((z) => z.code === next.size);
+  if (!size.matAllowed || !support.mats.some((m) => m.code === next.mat)) next.mat = null;
+  // Combinaison non vendue (ex. passe-partout sur un cadre qui n'en a pas) : on retire le passe-partout.
+  if (next.mat && findPrice(offer, next) == null) next.mat = null;
+  return next;
+};
+
+// Libellés lisibles d'un choix (panier, récapitulatif).
+export const describeSelection = (offer, sel) => {
+  const support = offer.supports.find((s) => s.code === sel.support);
+  const size = support?.sizes.find((z) => z.code === sel.size);
+  const frame = support?.frames.find((f) => f.code === sel.frame);
+  const mat = support?.mats.find((m) => m.code === sel.mat);
+  return {
+    support, size, frame, mat,
+    dimensions: sizeLabel(size),
+    summary: [support?.label, sizeLabel(size), frame?.label, mat?.label].filter(Boolean).join(' · '),
+  };
+};
+
+export const formatPrice = (value) => (value == null ? null : formatMoneyIn(getLang(), value));

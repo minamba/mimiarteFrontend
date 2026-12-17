@@ -1,0 +1,366 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, Navigate } from '../../lib/i18n/router';
+import { fetchAccount } from '../../lib/actions/accountActions';
+import { isAuthenticated } from '../../lib/reducers/authReducer';
+import { createCheckout, toCheckoutLine } from '../../lib/api/orderApi';
+import { getErrorMessage } from '../../lib/api/errors';
+import { trackEvent } from '../../lib/analytics/tracker';
+import { mediaUrl } from '../../lib/images/media';
+import { useLang, useT } from '../../lib/i18n/I18nProvider';
+import { useFormat } from '../../lib/i18n/format';
+import { COUNTRIES } from '../account/countries';
+import { countryName } from '../../lib/content/residenceCountries';
+import useSiteMode from '../../lib/hooks/useSiteMode';
+import useArtworkNames from '../../lib/hooks/useArtworkNames';
+import { ApproxPrice } from '../common/ApproxPrice';
+import { getAddresses } from '../../lib/api/accountApi';
+import { closedText, useCartQuote } from '../cart/CartPage';
+import AddressForm from '../addresses/AddressForm';
+import { EMPTY_ADDRESS, addressName, isShippable, isValidPhone, oneLine, toPayload, validateAddress } from '../addresses/addressRules';
+
+const EMPTY = { email: '', firstName: '', lastName: '', phone: '' };
+const NEW = 'new';
+
+// Message de validation en minuscule après « : » (« Adresse de livraison : indiquez la ville. »).
+const lowerFirst = (message) => `${message.charAt(0).toLowerCase()}${message.slice(1)}`;
+
+// Choix initial dans le carnet : la favorite si on y livre, sinon la première adresse livrable, sinon une nouvelle adresse.
+export const initialShippingChoice = (book, allowed) => {
+  const list = book?.shipping ?? [];
+  const pick = list.find((a) => a.isDefault && isShippable(a, allowed)) ?? list.find((a) => isShippable(a, allowed));
+  return pick ? String(pick.id) : NEW;
+};
+
+// Redirection vers la page de paiement (Stripe, ou paiement de test). Isolée pour les tests.
+export const goTo = (url) => { window.location.assign(url); };
+
+// Passage de commande : coordonnées et adresse (pré-remplies depuis le compte), récapitulatif, CGV, paiement.
+// Fonctionne sans compte : le client recevra un lien de suivi par e-mail.
+const CheckoutPage = () => {
+  const t = useT();
+  const lang = useLang();
+  const { money } = useFormat();
+  const names = useArtworkNames();
+  const dispatch = useDispatch();
+  const items = useSelector((s) => s.cart.items);
+  const auth = useSelector((s) => s.auth);
+  const account = useSelector((s) => s.account);
+  const signedIn = isAuthenticated(auth);
+  const site = useSiteMode();
+  const { quote, loading, error: quoteError } = useCartQuote(items);
+  const [form, setForm] = useState(EMPTY);
+  const [terms, setTerms] = useState(false);
+  // « Soft opt-in » (art. L.34-5 CPCE) : un acheteur reçoit les nouveautés sauf s'il coche cette case (décochée par défaut).
+  const [refuseOffers, setRefuseOffers] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Adresses : carnet du client connecté (favorite présélectionnée) ou saisie ; facturation identique par défaut.
+  const [book, setBook] = useState(null);
+  // null : pas encore choisi par le client → choix par défaut calculé (favorite livrable), sans course entre chargements.
+  const [chosenShipping, setChosenShipping] = useState(null);
+  const [shipping, setShipping] = useState(EMPTY_ADDRESS);
+  const [saveShipping, setSaveShipping] = useState(false);
+  const [billingSame, setBillingSame] = useState(true);
+  const [billingChoice, setBillingChoice] = useState('account');
+  const [billing, setBilling] = useState(EMPTY_ADDRESS);
+  const [saveBilling, setSaveBilling] = useState(false);
+
+  useEffect(() => { document.title = `${t('Commande')} · Mimiarte`; }, [t]);
+  useEffect(() => {
+    if (signedIn && !account.loaded && !account.loading && !account.error) dispatch(fetchAccount());
+  }, [signedIn, account.loaded, account.loading, account.error, dispatch]);
+
+  // Carnet d'adresses (client connecté). En cas d'échec : saisie d'une adresse, comme un invité.
+  useEffect(() => {
+    if (!signedIn) { setBook(null); return undefined; }
+    let alive = true;
+    getAddresses().then(({ data }) => { if (alive) setBook(data); }).catch(() => {});
+    return () => { alive = false; };
+  }, [signedIn]);
+
+  // Client connecté : coordonnées reprises du compte, non modifiables ici (le client les change dans « Mes informations »).
+  // La fiche fait foi (repli : le compte de connexion) ; reprise chaque fois qu'elle arrive ou change.
+  useEffect(() => {
+    if (!signedIn) return;
+    const p = account.profile;
+    setForm({
+      email: p?.email || auth.user?.email || '',
+      firstName: p?.firstName || auth.user?.firstName || '',
+      lastName: p?.lastName || auth.user?.lastName || '',
+      phone: p?.phone || '',
+    });
+  }, [signedIn, account.profile, auth.user]);
+
+  const allowed = quote?.shippingCountries;
+  const countries = useMemo(() => (allowed?.length ? COUNTRIES.filter(([c]) => allowed.includes(c)) : COUNTRIES.filter(([c]) => c === 'FR')), [allowed]);
+
+  if (!items.length) return <Navigate to="/cart" replace />;
+
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  // Client connecté : coordonnées du compte, en lecture seule. Prénom et nom manquants (fiche chargée) : à compléter dans le compte.
+  const contactMissing = signedIn && account.loaded
+    && (!form.firstName.trim() || !form.lastName.trim() || !form.phone.trim() || !account.profile?.country);
+  const carnet = book?.shipping ?? [];
+  const shippingChoice = chosenShipping ?? initialShippingChoice(book, allowed);
+  // Le client tape une adresse : ce choix est gardé, même si le carnet arrive ensuite.
+  const typeShipping = (value) => { setChosenShipping(NEW); setShipping(value); };
+  // Adresse de facturation du compte, proposée quand elle diffère de la livraison favorite.
+  const accountBilling = book && !book.billingSameAsShipping ? book.billing : null;
+  const typedBilling = !billingSame && (!accountBilling || billingChoice === NEW);
+  const contactName = { firstName: form.firstName, lastName: form.lastName };
+
+  // Adresses envoyées au serveur (qui revérifie tout : appartenance au carnet, pays livré, champs).
+  const addressPayload = () => {
+    const payload = { billingSameAsShipping: billingSame };
+    if (shippingChoice === NEW) {
+      const problem = validateAddress(shipping, { requireName: false });
+      if (problem) return { error: t('Adresse de livraison : {message}', { message: lowerFirst(t(problem)) }) };
+      payload.shippingAddress = toPayload(shipping);
+      payload.saveShippingAddress = signedIn && saveShipping;
+    } else {
+      payload.shippingAddressId = Number(shippingChoice);
+    }
+    if (!billingSame) {
+      if (!typedBilling) payload.useAccountBilling = true;
+      else {
+        const problem = validateAddress(billing, { requireName: false });
+        if (problem) return { error: t('Adresse de facturation : {message}', { message: lowerFirst(t(problem)) }) };
+        payload.billingAddress = toPayload(billing);
+        payload.saveBillingAddress = signedIn && saveBilling;
+      }
+    }
+    return { payload };
+  };
+  const closed = closedText(site, quote, t);
+  const unavailable = quote?.lines?.some((l) => !l.available);
+  const blocked = Boolean(closed) || quote?.paymentMode === 'indisponible' || unavailable;
+
+  // Ce qui manque encore pour payer (null : tout est prêt). Tant qu'il manque quelque chose, le bouton « Payer » est grisé.
+  const missing = () => {
+    if (signedIn) {
+      if (!account.loaded) return t('Chargement de vos coordonnées…');
+      if (contactMissing) return t('Complétez votre prénom, votre nom, votre pays et votre téléphone dans « Mes informations ».');
+      if (!isValidPhone(form.phone)) return t('Le numéro de téléphone de votre compte n’est pas valide : corrigez-le dans « Mes informations ».');
+    } else {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return t('Indiquez une adresse e-mail valide.');
+      if (!form.firstName.trim() || !form.lastName.trim()) return t('Indiquez votre prénom et votre nom.');
+      if (!form.phone.trim()) return t('Indiquez votre numéro de téléphone : il sert uniquement au livreur.');
+      if (!isValidPhone(form.phone)) return t('Le numéro de téléphone n’est pas valide.');
+    }
+    const addresses = addressPayload();
+    if (addresses.error) return addresses.error;
+    if (!terms) return t('Acceptez les conditions générales de vente pour continuer.');
+    return null;
+  };
+  const todo = missing();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (sending || blocked) return;
+    if (todo) { setError(todo); return; }
+    const addresses = addressPayload();
+    setSending(true);
+    setError(null);
+    trackEvent('begin_checkout', { value: quote?.total });
+    try {
+      const { data } = await createCheckout({ ...form, ...addresses.payload, acceptTerms: terms, refuseOffers, language: lang, lines: items.map(toCheckoutLine) });
+      goTo(data.redirectUrl);
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setSending(false);
+    }
+  };
+
+  return (
+    <section className="checkout container" data-clarity-mask="True">
+      <nav className="checkout__crumbs" aria-label={t('Étapes')}>
+        <Link to="/cart">{t('Panier')}</Link><span aria-hidden="true">›</span>
+        <strong aria-current="step">{t('Livraison')}</strong><span aria-hidden="true">›</span>
+        <span>{t('Paiement')}</span>
+      </nav>
+      <h1 className="checkout__title">{t('Votre commande')}</h1>
+
+      <form className="checkout__grid" onSubmit={submit} noValidate>
+        <div className="checkout__form">
+          <fieldset className="checkout__block">
+            <legend>{t('Vos coordonnées')}</legend>
+            {signedIn ? (
+              <div className="checkout__contact checkout__field--full">
+                <dl className="checkout__contactlist">
+                  <div><dt>{t('E-mail')}</dt><dd>{form.email || '—'}</dd></div>
+                  <div><dt>{t('Prénom')}</dt><dd>{form.firstName || <em>{t('À compléter')}</em>}</dd></div>
+                  <div><dt>{t('Nom')}</dt><dd>{form.lastName || <em>{t('À compléter')}</em>}</dd></div>
+                  <div><dt>{t('Téléphone')} <small>{t('(uniquement pour le livreur)')}</small></dt><dd>{form.phone || <em>{t('À compléter')}</em>}</dd></div>
+                  <div><dt>{t('Pays')}</dt><dd>{account.profile?.country ? t(countryName(account.profile.country)) : <em>{t('À compléter')}</em>}</dd></div>
+                </dl>
+                {contactMissing ? (
+                  <p className="checkout__hint checkout__hint--alert" role="alert">
+                    {t('Votre prénom, votre nom, votre pays et votre téléphone sont nécessaires pour commander.')}{' '}
+                    <Link to="/account">{t('Complétez « Mes informations »')}</Link>{t(', puis revenez à votre commande.')}
+                  </p>
+                ) : (
+                  <p className="checkout__hint">
+                    {t('Les coordonnées de votre compte.')}{' '}
+                    <Link to="/account">{t('Les modifier dans « Mes informations »')}</Link>
+                  </p>
+                )}
+              </div>
+            ) : (
+            <>
+            <p className="checkout__hint">
+              {t('Pas besoin de compte : vous recevrez par e-mail un lien pour suivre votre commande.')}
+            </p>
+            <label className="checkout__field checkout__field--full">
+              <span>{t('E-mail')}</span>
+              <input type="email" required autoComplete="email" value={form.email} onChange={set('email')} />
+            </label>
+            <label className="checkout__field">
+              <span>{t('Prénom')}</span>
+              <input required autoComplete="given-name" value={form.firstName} onChange={set('firstName')} />
+            </label>
+            <label className="checkout__field">
+              <span>{t('Nom')}</span>
+              <input required autoComplete="family-name" value={form.lastName} onChange={set('lastName')} />
+            </label>
+            <label className="checkout__field checkout__field--full">
+              <span>{t('Téléphone')} <small>{t('(uniquement pour le livreur)')}</small></span>
+              <input type="tel" required autoComplete="tel" inputMode="tel" placeholder="06 12 34 56 78" value={form.phone} onChange={set('phone')} />
+            </label>
+            </>
+            )}
+          </fieldset>
+
+          <fieldset className="checkout__block">
+            <legend>{t('Adresse de livraison')}</legend>
+            {carnet.length > 0 && (
+              <div className="checkout__field--full addr__choices" role="radiogroup" aria-label={t('Choisir l’adresse de livraison')}>
+                {carnet.map((a) => {
+                  const ok = isShippable(a, allowed);
+                  return (
+                    <label key={a.id} className={`addr__choice ${shippingChoice === String(a.id) ? 'is-checked' : ''} ${ok ? '' : 'is-disabled'}`}>
+                      <input type="radio" name="shipping-choice" value={a.id} checked={shippingChoice === String(a.id)} disabled={!ok}
+                        onChange={() => setChosenShipping(String(a.id))} />
+                      <span>
+                        <strong>{a.label || addressName(a) || t('Adresse')}</strong>
+                        {a.isDefault && <span className="tag tag--gold addr__fav">{t('Favorite')}</span>}
+                        <span className="addr__oneline">{oneLine({ ...a, label: null }, t)}</span>
+                        {!ok && <small className="addr__warn">{t('Nous ne livrons pas encore dans ce pays.')}</small>}
+                      </span>
+                    </label>
+                  );
+                })}
+                <label className={`addr__choice ${shippingChoice === NEW ? 'is-checked' : ''}`}>
+                  <input type="radio" name="shipping-choice" value={NEW} checked={shippingChoice === NEW}
+                    onChange={() => setChosenShipping(NEW)} />
+                  <span><strong>{t('Nouvelle adresse')}</strong></span>
+                </label>
+              </div>
+            )}
+            {shippingChoice === NEW && (
+              <>
+                <AddressForm variant="checkout" value={shipping} onChange={typeShipping} countries={countries}
+                  withName={false} withPhone={false} />
+                {signedIn && (
+                  <label className="check checkout__field--full">
+                    <input type="checkbox" checked={saveShipping} onChange={(e) => setSaveShipping(e.target.checked)} />
+                    <span>{t('Enregistrer dans mes adresses')}</span>
+                  </label>
+                )}
+              </>
+            )}
+          </fieldset>
+
+          <fieldset className="checkout__block">
+            <legend>{t('Adresse de facturation')}</legend>
+            <label className="check checkout__field--full">
+              <input type="checkbox" checked={billingSame} onChange={(e) => {
+                setBillingSame(e.target.checked);
+                // Facturation à part : nom des coordonnées proposé.
+                if (!e.target.checked) setBilling((b) => (b.lastName ? b : { ...b, ...contactName }));
+              }} />
+              <span>{t('Identique à l’adresse de livraison')}</span>
+            </label>
+            {!billingSame && accountBilling && (
+              <div className="checkout__field--full addr__choices" role="radiogroup" aria-label={t('Choisir l’adresse de facturation')}>
+                <label className={`addr__choice ${billingChoice === 'account' ? 'is-checked' : ''}`}>
+                  <input type="radio" name="billing-choice" value="account" checked={billingChoice === 'account'} onChange={() => setBillingChoice('account')} />
+                  <span><strong>{t('Mon adresse de facturation')}</strong><span className="addr__oneline">{oneLine(accountBilling, t)}</span></span>
+                </label>
+                <label className={`addr__choice ${billingChoice === NEW ? 'is-checked' : ''}`}>
+                  <input type="radio" name="billing-choice" value={NEW} checked={billingChoice === NEW} onChange={() => setBillingChoice(NEW)} />
+                  <span><strong>{t('Autre adresse')}</strong></span>
+                </label>
+              </div>
+            )}
+            {typedBilling && (
+              <>
+                <AddressForm variant="checkout" value={billing} onChange={setBilling} withPhone={false} />
+                {signedIn && (
+                  <label className="check checkout__field--full">
+                    <input type="checkbox" checked={saveBilling} onChange={(e) => setSaveBilling(e.target.checked)} />
+                    <span>{t('Enregistrer comme mon adresse de facturation')}</span>
+                  </label>
+                )}
+              </>
+            )}
+          </fieldset>
+        </div>
+
+        <aside className="checkout__summary" aria-label={t('Récapitulatif')}>
+          <h2 className="cart__summary-title">{t('Récapitulatif')}</h2>
+          {quoteError && <p className="alert alert--error" role="alert">{quoteError}</p>}
+          <ul className="checkout__lines">
+            {(quote?.lines ?? []).map((l) => (
+              <li key={l.index} className={l.available ? '' : 'is-unavailable'}>
+                {l.image ? <img src={mediaUrl(l.image)} alt="" className="checkout__thumb" /> : <span className="checkout__thumb" />}
+                <span className="checkout__line-info">
+                  <strong>{names(items[l.index]?.slug, { title: l.title ?? items[l.index]?.title }).title}</strong>
+                  <small>{l.available ? `${t(l.finishLabel)} · ${l.sizeLabel}${l.quantity > 1 ? ` · × ${l.quantity}` : ''}` : t(l.error)}</small>
+                </span>
+                <span>{l.lineTotal != null ? money(l.lineTotal) : '—'}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="cart__sums">
+            <div><dt>{t('Livraison')}</dt><dd>{t('Offerte')}</dd></div>
+            <div className="cart__total"><dt>{t('Total')}</dt><dd>{quote ? money(quote.total) : '…'}{quote && <ApproxPrice value={quote.total} />}</dd></div>
+          </dl>
+          {quote?.vatNotice && <p className="cart__vat">{t(quote.vatNotice)}</p>}
+
+          <label className="checkout__terms">
+            <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+            <span>
+              {t('J’accepte les')} <Link to="/legal/cgv" target="_blank">{t('conditions générales de vente')}</Link>.
+            </span>
+          </label>
+
+          <label className="checkout__terms checkout__offers">
+            <input type="checkbox" checked={refuseOffers} onChange={(e) => setRefuseOffers(e.target.checked)} />
+            <span>
+              {t('Je ne souhaite pas recevoir par e-mail les nouveautés et offres Mimiarte sur des œuvres similaires.')}
+            </span>
+          </label>
+
+          {closed && <p className="alert alert--info" role="status">{closed}</p>}
+          {!closed && quote?.paymentMode === 'indisponible' && <p className="alert alert--info" role="status">{t('Paiement indisponible pour le moment.')}</p>}
+          {unavailable && <p className="alert alert--error">{t('Votre panier a changé :')} <Link to="/cart">{t('mettez-le à jour')}</Link>.</p>}
+          {error && <p className="alert alert--error" role="alert">{error}</p>}
+
+          <button type="submit" className="btn btn--gold checkout__pay" disabled={sending || loading || !quote || blocked || Boolean(todo)}
+            aria-describedby={todo && !blocked ? 'checkout-todo' : undefined}>
+            {sending ? t('Redirection vers le paiement…') : (quote ? t('Payer {amount}', { amount: money(quote.total) }) : t('Payer'))}
+          </button>
+          {todo && !blocked && <p id="checkout-todo" className="checkout__todo">{todo}</p>}
+          {quote?.paymentMode === 'test' && (
+            <p className="checkout__testnote">{t('Mode développement : aucune clé Stripe, le paiement sera simulé (aucun débit).')}</p>
+          )}
+          <p className="checkout__secure">{t('Paiement sécurisé par Stripe. Vos données bancaires ne transitent jamais par Mimiarte.')}</p>
+        </aside>
+      </form>
+    </section>
+  );
+};
+
+export default CheckoutPage;

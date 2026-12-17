@@ -1,0 +1,208 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { createStore } from 'redux';
+import { MemoryRouter } from 'react-router-dom';
+import rootReducer from '../../lib/reducers/rootReducer';
+import { AUTH_USER_LOADED } from '../../lib/actions/authActions';
+import { ACCOUNT_FETCH_SUCCESS } from '../../lib/actions/accountActions';
+import CheckoutPage, { initialShippingChoice } from './CheckoutPage';
+import { createCheckout, quoteCart } from '../../lib/api/orderApi';
+import { getAddresses } from '../../lib/api/accountApi';
+
+// Paiement : choix de l'adresse de livraison dans le carnet (favorite présélectionnée) ou saisie,
+// facturation « identique à l'adresse de livraison » par défaut.
+jest.mock('../../lib/api/orderApi', () => ({
+  ...jest.requireActual('../../lib/api/orderApi'),
+  quoteCart: jest.fn(),
+  createCheckout: jest.fn(),
+}));
+jest.mock('../../lib/api/accountApi', () => ({ getAddresses: jest.fn() }));
+jest.mock('../../lib/api/siteModeApi', () => ({ getSiteMode: () => Promise.resolve({ data: { mode: 'ouvert', canBuy: true } }) }));
+jest.mock('../../lib/analytics/tracker', () => ({ trackEvent: () => {} }));
+
+const item = { key: 'le-grand-calme|papier|29.7x21|noir|sans', slug: 'le-grand-calme', artworkId: 7, title: 'Le grand calme',
+  options: { support: 'papier', size: '29.7x21', frame: 'noir', mat: null }, quantity: 1, unitPrice: 150 };
+const quote = {
+  lines: [{ index: 0, available: true, title: 'Le grand calme', finishLabel: 'Tirage d’art encadré', sizeLabel: '21 × 29,7 cm', quantity: 1, lineTotal: 150 }],
+  total: 150, canBuy: true, paymentMode: 'test', shippingCountries: ['FR', 'BE'], vatNotice: 'Prix TTC',
+};
+const maison = { id: 1, label: 'Maison', firstName: 'Camille', lastName: 'Essai', line1: '12 rue des Arts', postalCode: '75011', city: 'Paris', country: 'FR', isDefault: true };
+const bureau = { id: 2, label: 'Bureau', firstName: 'Camille', lastName: 'Essai', line1: '8 rue du Bac', postalCode: '75007', city: 'Paris', country: 'FR', isDefault: false };
+const lisbonne = { id: 3, label: 'Amis', firstName: 'Ana', lastName: 'Silva', line1: 'Rua Augusta 1', postalCode: '1100-053', city: 'Lisboa', country: 'PT', isDefault: false };
+const session = {
+  accessToken: 'jeton', expiresAt: new Date(Date.now() + 3600e3).toISOString(),
+  user: { id: 'u1', email: 'camille@example.com', firstName: 'Camille', lastName: 'Essai', emailVerified: true, roles: ['Customer'] },
+};
+
+const profile = { email: 'camille@example.com', firstName: 'Camille', lastName: 'Essai', phone: '+33 6 12 34 56 78', country: 'FR' };
+
+const renderCheckout = (signedIn, account = profile) => {
+  const store = createStore(rootReducer, { cart: { items: [item] } });
+  store.dispatch({ type: AUTH_USER_LOADED, payload: signedIn ? session : null });
+  if (signedIn) store.dispatch({ type: ACCOUNT_FETCH_SUCCESS, payload: account });
+  return render(<Provider store={store}><MemoryRouter><CheckoutPage /></MemoryRouter></Provider>);
+};
+
+const pay = async () => {
+  fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
+  const button = await screen.findByRole('button', { name: /Payer/ });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+};
+
+beforeEach(() => {
+  quoteCart.mockReset(); createCheckout.mockReset(); getAddresses.mockReset();
+  quoteCart.mockResolvedValue({ data: quote });
+  // Pas de redirection réelle : la promesse ne se résout pas (jsdom ne sait pas naviguer).
+  createCheckout.mockReturnValue(new Promise(() => {}));
+});
+
+test('choix initial : la favorite livrable, sinon la première livrable, sinon une nouvelle adresse', () => {
+  const book = (shipping) => ({ shipping });
+  expect(initialShippingChoice(book([maison, bureau]), ['FR'])).toBe('1');
+  expect(initialShippingChoice(book([{ ...lisbonne, isDefault: true }, bureau]), ['FR'])).toBe('2');
+  expect(initialShippingChoice(book([lisbonne]), ['FR'])).toBe('new');
+  expect(initialShippingChoice(null, ['FR'])).toBe('new');
+});
+
+test('client connecté : la favorite est présélectionnée, l’adresse hors zone est grisée, la commande part avec son id', async () => {
+  getAddresses.mockResolvedValue({ data: { shipping: [maison, bureau, lisbonne], billing: null, billingSameAsShipping: true } });
+  renderCheckout(true);
+
+  const group = await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de livraison' });
+  await waitFor(() => expect(within(group).getByRole('radio', { name: /^Maison/ })).toBeChecked());
+  await waitFor(() => expect(within(group).getByRole('radio', { name: /^Amis/ })).toBeDisabled());
+  expect(within(group).getByText('Nous ne livrons pas encore dans ce pays.')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Adresse')).not.toBeInTheDocument();   // pas de saisie : adresse du carnet
+  expect(screen.getByRole('checkbox', { name: 'Identique à l’adresse de livraison' })).toBeChecked();
+
+  fireEvent.click(within(group).getByRole('radio', { name: /^Bureau/ }));
+  await pay();
+  await waitFor(() => expect(createCheckout).toHaveBeenCalled());
+  const body = createCheckout.mock.calls[0][0];
+  expect(body).toEqual(expect.objectContaining({ shippingAddressId: 2, billingSameAsShipping: true, email: 'camille@example.com', acceptTerms: true }));
+  expect(body.shippingAddress).toBeUndefined();
+  expect(body.billingAddress).toBeUndefined();
+});
+
+test('client connecté : nouvelle adresse enregistrée dans le carnet et facturation saisie à part', async () => {
+  getAddresses.mockResolvedValue({ data: { shipping: [maison], billing: null, billingSameAsShipping: true } });
+  renderCheckout(true);
+
+  fireEvent.click(await screen.findByRole('radio', { name: 'Nouvelle adresse' }));
+  fireEvent.change(screen.getByLabelText('Adresse'), { target: { value: '3 place Flagey' } });
+  fireEvent.change(screen.getByLabelText('Code postal'), { target: { value: '1050' } });
+  fireEvent.change(screen.getByLabelText('Ville'), { target: { value: 'Ixelles' } });
+  await waitFor(() => expect(within(screen.getByLabelText('Pays')).getByRole('option', { name: 'Belgique' })).toBeInTheDocument());
+  fireEvent.change(screen.getByLabelText('Pays'), { target: { value: 'BE' } });
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Enregistrer dans mes adresses' }));
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Identique à l’adresse de livraison' }));
+  const billingBlock = screen.getByRole('group', { name: 'Adresse de facturation' });
+  expect(within(billingBlock).getByLabelText('Nom')).toHaveValue('Essai');   // nom des coordonnées proposé
+  fireEvent.change(within(billingBlock).getByLabelText(/Société/), { target: { value: 'Atelier Essai' } });
+  fireEvent.change(within(billingBlock).getByLabelText('Adresse'), { target: { value: '5 quai Sud' } });
+  fireEvent.change(within(billingBlock).getByLabelText('Code postal'), { target: { value: '69002' } });
+  fireEvent.change(within(billingBlock).getByLabelText('Ville'), { target: { value: 'Lyon' } });
+
+  await pay();
+  await waitFor(() => expect(createCheckout).toHaveBeenCalled());
+  const body = createCheckout.mock.calls[0][0];
+  expect(body.shippingAddressId).toBeUndefined();
+  expect(body.shippingAddress).toEqual(expect.objectContaining({ line1: '3 place Flagey', postalCode: '1050', city: 'Ixelles', country: 'BE' }));
+  expect(body.saveShippingAddress).toBe(true);
+  expect(body.billingSameAsShipping).toBe(false);
+  expect(body.billingAddress).toEqual(expect.objectContaining({ company: 'Atelier Essai', line1: '5 quai Sud', city: 'Lyon', lastName: 'Essai' }));
+});
+
+test('invité : saisie de l’adresse, refus d’un code postal français invalide avant tout envoi', async () => {
+  renderCheckout(false);
+  expect(getAddresses).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'invite@example.com' } });
+  fireEvent.change(screen.getByLabelText('Prénom'), { target: { value: 'Léa' } });
+  fireEvent.change(screen.getByLabelText('Nom'), { target: { value: 'Invitée' } });
+  fireEvent.change(screen.getByLabelText(/^Téléphone/), { target: { value: '06 12 34 56 78' } });
+  fireEvent.change(screen.getByLabelText('Adresse'), { target: { value: '1 rue Neuve' } });
+  fireEvent.change(screen.getByLabelText('Code postal'), { target: { value: '750' } });
+  fireEvent.change(screen.getByLabelText('Ville'), { target: { value: 'Paris' } });
+  expect(screen.queryByRole('checkbox', { name: 'Enregistrer dans mes adresses' })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
+  expect(await screen.findByText('Adresse de livraison : code postal invalide (5 chiffres en France).')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Payer/ })).toBeDisabled();
+  expect(createCheckout).not.toHaveBeenCalled();
+
+  fireEvent.change(screen.getByLabelText('Code postal'), { target: { value: '75001' } });
+  await waitFor(() => expect(screen.getByRole('button', { name: /Payer/ })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: /Payer/ }));
+  await waitFor(() => expect(createCheckout).toHaveBeenCalledWith(expect.objectContaining({
+    billingSameAsShipping: true, saveShippingAddress: false, refuseOffers: false,
+    shippingAddress: expect.objectContaining({ line1: '1 rue Neuve', postalCode: '75001', city: 'Paris', country: 'FR' }),
+  })));
+});
+
+test('offres : case de refus décochée par défaut, cochée elle est transmise', async () => {
+  renderCheckout(false);
+  const refuse = screen.getByRole('checkbox', { name: /Je ne souhaite pas recevoir par e-mail les nouveautés/ });
+  expect(refuse).not.toBeChecked();
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'invite@example.com' } });
+  fireEvent.change(screen.getByLabelText('Prénom'), { target: { value: 'Léa' } });
+  fireEvent.change(screen.getByLabelText('Nom'), { target: { value: 'Invitée' } });
+  fireEvent.change(screen.getByLabelText(/^Téléphone/), { target: { value: '+33 6 12 34 56 78' } });
+  fireEvent.change(screen.getByLabelText('Adresse'), { target: { value: '1 rue Neuve' } });
+  fireEvent.change(screen.getByLabelText('Code postal'), { target: { value: '75001' } });
+  fireEvent.change(screen.getByLabelText('Ville'), { target: { value: 'Paris' } });
+  fireEvent.click(refuse);
+  await pay();
+  await waitFor(() => expect(createCheckout).toHaveBeenCalledWith(expect.objectContaining({ refuseOffers: true })));
+});
+
+test('invité : téléphone obligatoire et vérifié avant tout envoi', async () => {
+  renderCheckout(false);
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'invite@example.com' } });
+  fireEvent.change(screen.getByLabelText('Prénom'), { target: { value: 'Léa' } });
+  fireEvent.change(screen.getByLabelText('Nom'), { target: { value: 'Invitée' } });
+  fireEvent.change(screen.getByLabelText('Adresse'), { target: { value: '1 rue Neuve' } });
+  fireEvent.change(screen.getByLabelText('Code postal'), { target: { value: '75001' } });
+  fireEvent.change(screen.getByLabelText('Ville'), { target: { value: 'Paris' } });
+
+  fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
+  const button = screen.getByRole('button', { name: /Payer/ });
+  expect(await screen.findByText('Indiquez votre numéro de téléphone : il sert uniquement au livreur.')).toBeInTheDocument();
+  expect(button).toBeDisabled();
+  fireEvent.change(screen.getByLabelText(/^Téléphone/), { target: { value: '12ab' } });
+  expect(await screen.findByText('Le numéro de téléphone n’est pas valide.')).toBeInTheDocument();
+  expect(button).toBeDisabled();
+  expect(createCheckout).not.toHaveBeenCalled();
+
+  fireEvent.change(screen.getByLabelText(/^Téléphone/), { target: { value: '06 12 34 56 78' } });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  await waitFor(() => expect(createCheckout).toHaveBeenCalledWith(expect.objectContaining({ phone: '06 12 34 56 78' })));
+});
+
+test('client connecté : coordonnées du compte en lecture seule ; sans téléphone, renvoi vers « Mes informations »', async () => {
+  getAddresses.mockResolvedValue({ data: { shipping: [maison], billing: null, billingSameAsShipping: true } });
+  renderCheckout(true, { ...profile, phone: null });
+
+  const contact = screen.getByRole('group', { name: 'Vos coordonnées' });
+  expect(within(contact).queryByRole('textbox')).not.toBeInTheDocument();
+  expect(within(contact).getByText('Camille')).toBeInTheDocument();
+  expect(within(contact).getByRole('alert')).toHaveTextContent('téléphone sont nécessaires');
+  expect(within(contact).getByRole('link', { name: /Mes informations/ })).toHaveAttribute('href', '/account');
+
+  fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
+  expect(screen.getByRole('button', { name: /Payer/ })).toBeDisabled();
+  expect(createCheckout).not.toHaveBeenCalled();
+});
+
+test('le bouton « Payer » reste grisé tant que les conditions générales de vente ne sont pas acceptées', async () => {
+  getAddresses.mockResolvedValue({ data: { shipping: [maison], billing: null, billingSameAsShipping: true } });
+  renderCheckout(true);
+  const button = await screen.findByRole('button', { name: /Payer/ });
+  await screen.findByRole('radio', { name: /^Maison/ });
+  expect(button).toBeDisabled();
+  expect(screen.getByText('Acceptez les conditions générales de vente pour continuer.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
+  await waitFor(() => expect(button).toBeEnabled());
+});

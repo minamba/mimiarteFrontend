@@ -1,0 +1,348 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { Link, useNavigate } from '../../lib/i18n/router';
+import { useT } from '../../lib/i18n/I18nProvider';
+import Logo from '../Logo';
+import Icon from '../Icons';
+import ArtImage from '../ArtImage';
+import Room3D from './Room3D';
+import SituationView, { DEFAULT_PHOTO_ROOM } from './SituationView';
+import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
+import ZoomViewer from '../ZoomViewer';
+import GalleryAmbience from '../../lib/audio/galleryAmbience';
+import { fetchCollections } from '../../lib/actions/collectionActions';
+import { fetchArtworks } from '../../lib/actions/artworkActions';
+import { exhibitionBySlug } from '../../lib/content/exhibitions';
+
+const MOVE_MS = 1500;   // durée d'un déplacement de la caméra (identique au CSS)
+const DWELL_MS = 7000;  // temps passé devant chaque œuvre pendant la visite guidée
+const SOUND_KEY = 'mimiarte:son';
+
+// Exposition virtuelle plein écran : salle 3D à parcourir œuvre par œuvre, et mise en situation chez soi.
+// Où en était le visiteur, par exposition : en revenant d'une fiche œuvre (« Acheter »), il retrouve exactement
+// le même écran (œuvre, salle 3D ou « Chez moi », pièce, photo). Gardé le temps de la visite (navigation dans le site).
+const visits = new Map();
+
+const ExhibitionPage = () => {
+  const t = useT();
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { items, loaded } = useSelector((s) => s.collection);
+  const artworks = useSelector((s) => s.artwork);
+  const exhibition = exhibitionBySlug(items, slug, artworks.items);
+
+  const saved = visits.get(slug);
+  const [view, setView] = useState(saved?.view ?? 'intro');        // 'intro' | 'overview' | index de l'œuvre
+  const [mode, setMode] = useState(saved?.mode ?? 'room');         // 'room' | 'situation'
+  const [selected, setSelected] = useState(saved?.selected ?? 0);  // œuvre affichée en mise en situation
+  const [tour, setTour] = useState(false);          // visite guidée en cours
+  const [paused, setPaused] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off');
+  const [photoRoom, setPhotoRoom] = useState(saved?.photoRoom ?? DEFAULT_PHOTO_ROOM);
+  const [zoomed, setZoomed] = useState(null);   // œuvre ouverte dans la loupe   // « Ma pièce » : photo + placement de l'œuvre
+  const timer = useRef(0);
+  const touch = useRef(null);
+  const ambience = useRef(null);
+  const lastView = useRef(view);
+  const rootRef = useRef(null);
+  const panelRef = useRef(null);
+
+  useEffect(() => { if (!loaded) dispatch(fetchCollections()); }, [loaded, dispatch]);
+  useEffect(() => { dispatch(fetchArtworks()); }, [dispatch]);
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    ambience.current?.close();
+  }, []);
+  // Mémorise l'écran à chaque changement. La photo du visiteur (URL locale) reste valable le temps de la visite :
+  // elle n'est libérée que lorsqu'il la remplace ou la retire.
+  const snapshot = useRef(null);
+  snapshot.current = { view, mode, selected, photoRoom };
+  useEffect(() => () => { if (slug) visits.set(slug, snapshot.current); }, [slug]);
+
+  // ---- Ambiance sonore
+  const sound = () => {
+    if (!ambience.current) ambience.current = new GalleryAmbience();
+    return ambience.current;
+  };
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    localStorage.setItem(SOUND_KEY, next ? 'on' : 'off');
+    if (next) sound().start(); else ambience.current?.stop();
+  };
+  // Pas du visiteur à chaque déplacement de la caméra.
+  useEffect(() => {
+    if (lastView.current !== view && view !== 'intro' && mode === 'room') ambience.current?.walk(MOVE_MS);
+    lastView.current = view;
+  }, [view, mode]);
+  // Silence quand l'onglet est masqué.
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden) ambience.current?.stop();
+      else if (soundOn && view !== 'intro') ambience.current?.start();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [soundOn, view]);
+  useEffect(() => {
+    document.title = exhibition ? t('Exposition {name} · Mimiarte', { name: exhibition.name }) : t('Exposition · Mimiarte');
+  }, [exhibition, t]);
+
+  const count = exhibition?.artworks.length ?? 0;
+  const current = typeof view === 'number' ? view : null;
+
+  const goTo = useCallback((i) => {
+    clearTimeout(timer.current);
+    setView(i);
+    if (typeof i === 'number') setSelected(i);
+  }, []);
+
+  // Entrée : la caméra franchit l'ouverture, puis rejoint la première œuvre (ou lance la visite guidée).
+  const enter = (guided = false) => {
+    if (soundOn) sound().start();
+    goTo('overview');
+    if (guided) { setTour(true); setPaused(false); return; }
+    timer.current = setTimeout(() => goTo(0), MOVE_MS + 300);
+  };
+
+  // ---- Visite guidée : la caméra passe seule d'une œuvre à l'autre.
+  useEffect(() => {
+    if (!tour || paused || mode !== 'room' || view === 'intro') return undefined;
+    let id;
+    if (typeof view !== 'number') id = setTimeout(() => setView(0), 1200);
+    else if (view >= count - 1) id = setTimeout(() => { setTour(false); setView('overview'); }, MOVE_MS + DWELL_MS);
+    else id = setTimeout(() => setView(view + 1), MOVE_MS + DWELL_MS);
+    return () => clearTimeout(id);
+  }, [tour, paused, mode, view, count]);
+  // L'œuvre regardée dans la salle devient celle de « Chez moi » — sauf au retour sur la page (écran mémorisé).
+  const viewSeen = useRef(view);
+  useEffect(() => {
+    if (view === viewSeen.current) return;   // pas de vrai changement (premier affichage, retour sur la page)
+    viewSeen.current = view;
+    if (typeof view === 'number') setSelected(view);
+  }, [view]);
+
+  const toggleTour = () => {
+    if (!tour) { setMode('room'); setTour(true); setPaused(false); return; }
+    setPaused((p) => !p);
+  };
+  // Toute navigation manuelle arrête la visite guidée.
+  const manual = (fn) => (...args) => { setTour(false); setPaused(false); fn(...args); };
+
+  const stepRaw = useCallback((d) => {
+    if (!count) return;
+    if (mode === 'situation') { setSelected((s) => (s + d + count) % count); return; }
+    const from = current ?? (d > 0 ? -1 : count);
+    goTo((from + d + count) % count);
+  }, [count, current, goTo, mode]);
+  const step = manual(stepRaw);
+  const goManualBase = manual(goTo);
+  // Un clic sur l'œuvre déjà regardée ouvre la loupe ; sur une autre, la caméra s'en approche.
+  const goManual = (i) => {
+    if (typeof i === 'number' && i === current && exhibition?.artworks[i]?.image) { setTour(false); setZoomed(exhibition.artworks[i]); return; }
+    goManualBase(i);
+  };
+
+  // Retour à la page précédente du site (ou à l'accueil si on arrive directement sur l'exposition).
+  const leave = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'));
+
+  // Clavier : flèches pour passer d'une œuvre à l'autre, Échap pour reculer.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (view === 'intro') return;
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'Escape') {
+        if (mode === 'situation') setMode('room');
+        else if (tour) setTour(false);
+        else if (current != null) goTo('overview');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });  // eslint-disable-line react-hooks/exhaustive-deps
+
+  // « Chez moi » : les réglages commencent sous la carte de l'œuvre, quelle que soit sa hauteur
+  // (titre sur deux lignes, écran bas…) : la position réelle du bas de la carte est passée au CSS.
+  useEffect(() => {
+    const panel = panelRef.current;
+    const root = rootRef.current;
+    if (mode !== 'situation' || !panel || !root || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => root.style.setProperty('--panel-bottom', `${Math.round(panel.getBoundingClientRect().bottom)}px`);
+    const ro = new ResizeObserver(measure);
+    ro.observe(panel);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, [mode, exhibition]);
+
+  // Offre de l'œuvre présentée : « Acheter » n'apparaît que si elle se vend vraiment.
+  const shownIndex = mode === 'situation' ? selected : (typeof view === 'number' ? view : null);
+  const artOffer = useArtworkOffer(shownIndex != null ? exhibition?.artworks?.[shownIndex]?.slug : null);
+
+  if (!exhibition) {
+    return (
+      <div className="expo expo--empty">
+        <div className="expo__empty">
+          {loaded ? (
+            <>
+              <p className="eyebrow">{t('Exposition introuvable')}</p>
+              <h1>{t('Cette exposition n’existe pas ou plus.')}</h1>
+              <Link to="/expositions" className="btn btn--gold">{t('Voir les expositions')} <Icon name="arrowRight" size={18} className="btn__arrow" /></Link>
+            </>
+          ) : <p className="eyebrow">{t('Ouverture de l’exposition…')}</p>}
+        </div>
+      </div>
+    );
+  }
+
+  const shown = mode === 'situation' ? selected : current;
+  const art = shown != null ? exhibition.artworks[shown] : null;
+
+  return (
+    <div ref={rootRef} className={`expo expo--${mode} ${view === 'intro' ? 'is-intro' : ''} ${tour ? 'is-touring' : ''}`}
+      onTouchStart={(e) => {
+        // Dans la scène « Chez moi » (zoom, déplacement, œuvre déplaçable), le doigt sert à la scène, pas à changer d'œuvre.
+        touch.current = e.target.closest?.('.situ__scene, .myroom, .zoomv') ? null : e.touches[0].clientX;
+      }}
+      onTouchEnd={(e) => {
+        if (touch.current == null || view === 'intro') return;
+        const dx = e.changedTouches[0].clientX - touch.current;
+        if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+        touch.current = null;
+      }}
+    >
+      <header className="expo__bar">
+        <Logo withTagline={false} className="expo__logo" />
+        <p className="expo__where"><span>{t('Exposition virtuelle')}</span>{exhibition.name}</p>
+        <div className="expo__tools">
+          {view !== 'intro' && (
+            <div className="expo__modes" role="group" aria-label={t('Mode de visite')}>
+              <button type="button" className={mode === 'room' ? 'is-active' : ''} aria-pressed={mode === 'room'} onClick={() => setMode('room')}>
+                <Icon name="cube" size={16} /> <span>{t('Salle 3D')}</span>
+              </button>
+              <button type="button" className={mode === 'situation' ? 'is-active' : ''} aria-pressed={mode === 'situation'}
+                onClick={() => { setTour(false); setMode('situation'); if (current != null) setSelected(current); }}>
+                <Icon name="sofa" size={16} /> <span>{t('Chez moi')}</span>
+              </button>
+            </div>
+          )}
+          <button type="button" className="expo__sound" onClick={toggleSound} aria-pressed={soundOn}
+            aria-label={soundOn ? t('Couper l’ambiance sonore') : t('Activer l’ambiance sonore')} title={soundOn ? t('Couper le son') : t('Activer le son')}>
+            <Icon name={soundOn ? 'sound' : 'mute'} size={18} />
+          </button>
+          <button type="button" className="expo__quit" onClick={leave} aria-label={t('Quitter l’exposition')}>
+            <span>{t('Quitter')}</span> <Icon name="close" size={18} />
+          </button>
+        </div>
+      </header>
+
+      <div className="expo__stage">
+        {mode === 'room'
+          ? <Room3D exhibition={exhibition} view={view} onSelect={goManual} />
+          : <SituationView artwork={exhibition.artworks[selected]} room={photoRoom} onRoomChange={setPhotoRoom} />}
+      </div>
+
+      {/* Écran d'accueil de l'exposition */}
+      {view === 'intro' && (
+        <div className="expo__intro">
+          <p className="eyebrow eyebrow--line">{t('Exposition virtuelle')}</p>
+          <h1 className="expo__intro-title">{exhibition.name}</h1>
+          <p className="expo__intro-tagline">{exhibition.tagline ? t(exhibition.tagline) : null}</p>
+          <p className="expo__intro-text">{exhibition.intro ? t(exhibition.intro) : null}</p>
+          <div className="expo__intro-actions">
+            <button type="button" className="btn btn--gold" onClick={() => enter(false)} autoFocus>
+              {t('Entrer dans l’exposition')} <Icon name="arrowRight" size={18} className="btn__arrow" />
+            </button>
+            <button type="button" className="btn btn--outline" onClick={() => enter(true)}>
+              <Icon name="play" size={16} /> {t('Visite guidée')}
+            </button>
+          </div>
+          <p className="expo__intro-hint">
+            {t('{count} œuvres · flèches du clavier ou glisser du doigt', { count })} · {soundOn ? t('ambiance sonore activée') : t('son coupé')}
+          </p>
+        </div>
+      )}
+
+      {/* Cartel de l'œuvre regardée */}
+      {view !== 'intro' && (
+        <aside ref={panelRef} className={`expo__panel ${art ? 'is-open' : ''}`} aria-live="polite">
+          {art ? (
+            <div key={art.slug} className="expo__panel-inner">
+              <p className="eyebrow">{t('Œuvre {n} / {count}', { n: shown + 1, count })}</p>
+              <h2 className="expo__art-title">{art.title}</h2>
+              <p className="expo__art-meta">{exhibition.name} · {t(art.technique)}</p>
+              {mode === 'room' && <p className="expo__art-note">{art.note}</p>}
+              {tour && mode === 'room' && (
+                <span key={`${shown}-${paused}`} className={`expo__tour-bar ${paused ? 'is-paused' : ''}`}
+                  style={{ '--dwell': `${DWELL_MS}ms`, '--move': `${MOVE_MS}ms` }} aria-hidden="true" />
+              )}
+              <div className="expo__panel-actions">
+                {mode === 'room' ? (
+                  <button type="button" className="btn btn--outline" onClick={() => { setTour(false); setSelected(shown); setMode('situation'); }}>
+                    <Icon name="sofa" size={18} /> {t('Voir chez moi')}
+                  </button>
+                ) : null}
+                {mode === 'room' && art.image ? (
+                  <button type="button" className="btn btn--outline expo__zoom" onClick={() => { setTour(false); setZoomed(art); }}>
+                    <Icon name="search" size={18} /> {t('Zoomer')}
+                  </button>
+                ) : null}
+                {/* Bouton d'achat seulement si l'œuvre se vend vraiment (offre du fournisseur) */}
+                {artOffer.loading || artOffer.offer?.supports?.length ? (
+                  <Link to={`/artworks/${art.slug}`} className="btn btn--gold expo__buy">
+                    {t('Acheter l’œuvre')} <Icon name="arrowRight" size={18} className="btn__arrow" />
+                  </Link>
+                ) : (
+                  <p className="expo__soon">{t('Bientôt disponible à la vente')}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="expo__hint">{t('Choisissez une œuvre ou avancez avec les flèches.')}</p>
+          )}
+        </aside>
+      )}
+
+      {view !== 'intro' && (
+        <nav className="expo__nav" aria-label={t('Œuvres de l’exposition')}>
+          <button type="button" className="expo__arrow" onClick={() => step(-1)} aria-label={t('Œuvre précédente')}>
+            <Icon name="arrowLeft" size={20} />
+          </button>
+          <ol className="expo__thumbs">
+            {exhibition.artworks.map((a, i) => (
+              <li key={a.slug}>
+                <button type="button" className={`expo__thumb ${i === shown ? 'is-active' : ''}`}
+                  onClick={() => (mode === 'room' ? goManual(i) : setSelected(i))}
+                  aria-label={t('{title} ({n} sur {count})', { title: a.title, n: i + 1, count })} aria-current={i === shown ? 'true' : undefined}>
+                  <ArtImage image={a.image} placeholder={a.placeholder} framing={a.framing} className={`expo__thumb-img art-var-${a.variant}`} />
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button type="button" className="expo__arrow" onClick={() => step(1)} aria-label={t('Œuvre suivante')}>
+            <Icon name="arrowRight" size={20} />
+          </button>
+          {mode === 'room' && (
+            <div className="expo__side">
+              <button type="button" className={`expo__overview ${tour ? 'is-active' : ''}`} onClick={toggleTour}
+                aria-label={!tour ? t('Lancer la visite guidée') : paused ? t('Reprendre la visite guidée') : t('Mettre la visite guidée en pause')}>
+                <Icon name={tour && !paused ? 'pause' : 'play'} size={16} />
+                <span>{!tour ? t('Visite guidée') : paused ? t('Reprendre') : t('Pause')}</span>
+              </button>
+              <button type="button" className="expo__overview" onClick={() => goManual('overview')} disabled={view === 'overview'}
+                aria-label={t('Vue d’ensemble')}>
+                <Icon name="overview" size={18} /> <span>{t('Vue d’ensemble')}</span>
+              </button>
+            </div>
+          )}
+        </nav>
+      )}
+      {zoomed && <ZoomViewer src={zoomed.image} alt={zoomed.alt || zoomed.title} title={zoomed.title} onClose={() => setZoomed(null)} />}
+    </div>
+  );
+};
+
+export default ExhibitionPage;
