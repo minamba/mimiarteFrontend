@@ -259,9 +259,6 @@ const ArtworkPage = () => {
                   </span>
                 </label>
               </div>
-              {!choice.size.exact && (
-                <p className="pdp__note">{t('Format le plus proche des proportions de l’œuvre : l’image est très légèrement recadrée.')}</p>
-              )}
 
               <fieldset className="pdp__frames">
                 <legend>{t('Encadrement')}</legend>

@@ -4390,7 +4390,6 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .pdp__swatch--darkwood { border: 7px solid #4f3726; border-right-width: 3px; border-bottom-width: 3px; }
 .pdp__frame-list--many { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .pdp__frame-list--many .pdp__frame-opt { min-height: 72px; }
-.pdp__note { margin: -0.6rem 0 1.2rem; font-size: 0.85rem; color: var(--muted); }
 .pdp__mat {
   display: flex;
   align-items: flex-start;
