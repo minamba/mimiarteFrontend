@@ -234,7 +234,14 @@ const AnalyticsAdminPage = () => {
                     </table>
                   )}
                   {!data.geoIp?.available && (
-                    <p className="freq-note">Base de géolocalisation absente sur le serveur : les pays sans en-tête de proxy restent « inconnus ».</p>
+                    <p className="freq-note">
+                      Base des pays pas encore chargée sur le serveur : les nouvelles visites restent « inconnues » en attendant.
+                      {data.geoIp?.problem
+                        ? <> Dernier essai{data.geoIp.lastAttemptAt ? ` (${new Date(data.geoIp.lastAttemptAt).toLocaleString('fr-FR')})` : ''} : <strong>{data.geoIp.problem}</strong>. Emplacement : <code>{data.geoIp.path}</code>. Nouvel essai automatique toutes les heures.</>
+                        : data.geoIp?.lastAttemptAt
+                          ? <> Téléchargement en cours ou à venir (emplacement : <code>{data.geoIp.path}</code>).</>
+                          : <> Si ce message reste après le redémarrage de l’API, l’API en ligne n’a pas encore la mise à jour qui télécharge la base.</>}
+                    </p>
                   )}
                 </Card>
 
