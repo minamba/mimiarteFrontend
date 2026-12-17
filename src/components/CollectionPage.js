@@ -68,7 +68,7 @@ const CollectionPage = () => {
           <p className="cpage__meta">
             {works.length > 0 && <span>{works.length > 1 ? t('{n} œuvres', { n: works.length }) : t('{n} œuvre', { n: works.length })}</span>}
             {from != null && Number.isFinite(from) && <span>{t('À partir de {price}', { price: price(from) })}</span>}
-            <span>{t('Impressions Fine Art numérotées')}</span>
+            <span>{t('Impressions Fine Art')}</span>
           </p>
           <div className="cpage__actions">
             <Link to={`/expositions/${ex.slug}`} className="btn btn--gold"><Icon name="cube" size={18} /> {t('Entrer dans l’exposition')}</Link>
