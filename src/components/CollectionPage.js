@@ -45,7 +45,8 @@ const CollectionPage = () => {
 
   const works = ex.hasRealArtworks ? ex.artworks : [];
   const loadingWorks = !artworks.loaded;
-  const from = works.length ? Math.min(...works.map((w) => w.price ?? Infinity)) : null;
+  // « À partir de » de la collection : calculé par le serveur (minimum des œuvres publiées) ; absent = rien affiché.
+  const from = raw?.fromPrice ?? null;
 
   return (
     <div className="cpage">
@@ -67,7 +68,7 @@ const CollectionPage = () => {
           {raw?.description && <p className="cpage__text">{raw.description}</p>}
           <p className="cpage__meta">
             {works.length > 0 && <span>{works.length > 1 ? t('{n} œuvres', { n: works.length }) : t('{n} œuvre', { n: works.length })}</span>}
-            {from != null && Number.isFinite(from) && <span>{t('À partir de {price}', { price: price(from) })}</span>}
+            {from != null && <span>{t('À partir de {price}', { price: price(from) })}</span>}
             <span>{t('Impressions Fine Art')}</span>
           </p>
           <div className="cpage__actions">
@@ -107,7 +108,7 @@ const CollectionPage = () => {
                     <span className="artcard__body">
                       <span className="artcard__title">{w.title}</span>
                       <span className="artcard__tech">{t(w.technique)}</span>
-                      {w.price != null && <span className="artcard__price">{t('À partir de {price}', { price: price(w.price) })}</span>}
+                      {w.fromPrice != null && <span className="artcard__price">{t('À partir de {price}', { price: price(w.fromPrice) })}</span>}
                     </span>
                   </Link>
                 </li>

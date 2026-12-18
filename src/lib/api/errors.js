@@ -1,3 +1,6 @@
+// Le serveur refuse le paiement parce que le site est en maintenance (409 { code: 'PAIEMENT_MAINTENANCE' }).
+export const isPaymentMaintenance = (error) => error?.response?.data?.code === 'PAIEMENT_MAINTENANCE';
+
 // Transforme une erreur axios en message lisible pour l'utilisateur.
 // Gère { message } (nos controllers) et { errors: { champ: [..] } } (validation ASP.NET).
 export const getErrorMessage = (error) => {

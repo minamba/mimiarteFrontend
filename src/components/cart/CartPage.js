@@ -10,7 +10,7 @@ import { useFormat } from '../../lib/i18n/format';
 import { tk } from '../../lib/i18n/keys';
 import useArtworkNames from '../../lib/hooks/useArtworkNames';
 import { ApproxPrice, CurrencyNote } from '../common/ApproxPrice';
-import useSiteMode, { MODE_TEXTS, reopenText } from '../../lib/hooks/useSiteMode';
+import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 
 // Panier recalculé par le serveur à chaque changement : les prix affichés sont ceux de l'offre réelle,
 // jamais un prix gardé dans le navigateur.
@@ -38,6 +38,8 @@ export const useCartQuote = (items) => {
 export const closedText = (site, quote, t = (x) => x) => {
   if (site.canBuy && (quote?.canBuy ?? true)) return null;
   const mode = quote && !quote.canBuy ? quote.siteMode : site.mode;
+  // Maintenance : le panier marche, seul le paiement attend (message clair, traduit).
+  if (isMaintenance({ mode }) || isMaintenance(site)) return t(PAYMENT_MAINTENANCE_TEXT);
   return [site.message || quote?.siteMessage || (MODE_TEXTS[mode]?.banner ? t(MODE_TEXTS[mode].banner) : t('Les commandes sont momentanément suspendues.')), reopenText(site.reopenAt)]
     .filter(Boolean).join(' ');
 };

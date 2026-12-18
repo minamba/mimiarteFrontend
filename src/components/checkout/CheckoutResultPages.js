@@ -4,7 +4,8 @@ import { useSearchParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../lib/i18n/router';
 import { clearCart } from '../../lib/actions/cartActions';
 import { confirmTestPayment, trackOrder } from '../../lib/api/orderApi';
-import { getErrorMessage } from '../../lib/api/errors';
+import { getErrorMessage, isPaymentMaintenance } from '../../lib/api/errors';
+import useSiteMode, { PAYMENT_MAINTENANCE_TEXT, isMaintenance } from '../../lib/hooks/useSiteMode';
 import { trackEvent } from '../../lib/analytics/tracker';
 import { useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
@@ -114,6 +115,8 @@ export const TestPaymentPage = () => {
   const [order, setOrder] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const site = useSiteMode();
+  const maintenance = isMaintenance(site);   // paiement simulé bloqué aussi (le serveur le refuse de toute façon)
 
   useEffect(() => { document.title = `${t('Paiement de test')} · Mimiarte`; }, [t]);
   useEffect(() => {
@@ -129,7 +132,7 @@ export const TestPaymentPage = () => {
       const q = `commande=${encodeURIComponent(number)}&jeton=${encodeURIComponent(token)}`;
       navigate(success ? `/commande/merci?${q}` : `/commande/annulee?${q}`, { replace: true });
     } catch (e) {
-      setError(getErrorMessage(e));
+      setError(isPaymentMaintenance(e) ? t(PAYMENT_MAINTENANCE_TEXT) : getErrorMessage(e));
       setBusy(false);
     }
   };
@@ -147,9 +150,10 @@ export const TestPaymentPage = () => {
           <div><dt>{t('Commande')}</dt><dd>{number}</dd></div>
           <div><dt>{t('Montant')}</dt><dd>{order ? money(order.total) : '…'}</dd></div>
         </dl>
+        {maintenance && !error && <p className="alert alert--info" role="status">{t(PAYMENT_MAINTENANCE_TEXT)}</p>}
         {error && <p className="alert alert--error" role="alert">{error}</p>}
         <div className="testpay__actions">
-          <button type="button" className="btn btn--gold" disabled={busy || !token} onClick={() => answer(true)}>{t('Simuler un paiement réussi')}</button>
+          <button type="button" className="btn btn--gold" disabled={busy || !token || maintenance} onClick={() => answer(true)}>{t('Simuler un paiement réussi')}</button>
           <button type="button" className="abtn abtn--ghost" disabled={busy || !token} onClick={() => answer(false)}>{t('Abandonner le paiement')}</button>
         </div>
       </div>

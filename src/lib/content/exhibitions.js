@@ -92,7 +92,9 @@ export const toArtwork = (a, placeholder = 'abstract', index = 0) => ({
   variant: index,
   ratio: a.imageWidth && a.imageHeight ? a.imageWidth / a.imageHeight : 1.33,
   technique: a.technique || DEFAULT_TECHNIQUE,
-  price: a.price ?? null,
+  // « À partir de » : plus petit prix réellement proposé, calculé par le serveur comme l'offre (null : rien à vendre).
+  // Jamais `a.price` (prix de base papier encadré, souvent plus cher que la toile sans cadre).
+  fromPrice: a.fromPrice ?? null,
   note: firstSentence(a.description),
   real: true,
 });

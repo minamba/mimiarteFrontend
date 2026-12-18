@@ -647,6 +647,7 @@
   "Paiement de test": "Test payment",
   "Paiement en attente.": "Payment pending.",
   "Paiement indisponible pour le moment.": "Payment unavailable at the moment.",
+  "Paiement indisponible pendant la maintenance du site. Votre panier est conservé : revenez très bientôt.": "Payment unavailable during site maintenance. Your cart is saved: please come back very soon.",
   "Paiement indisponible pour le moment. Réessayez un peu plus tard.": "Payment unavailable at the moment. Please try again a little later.",
   "Paiement sécurisé (Stripe)": "Secure payment (Stripe)",
   "Paiement sécurisé avec": "Secure payment with",

@@ -676,6 +676,7 @@
   "Paiement de test",
   "Paiement en attente.",
   "Paiement indisponible pour le moment.",
+  "Paiement indisponible pendant la maintenance du site. Votre panier est conservé : revenez très bientôt.",
   "Paiement indisponible pour le moment. Réessayez un peu plus tard.",
   "Paiement sécurisé (Stripe)",
   "Paiement sécurisé avec",

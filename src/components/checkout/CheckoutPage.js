@@ -4,14 +4,14 @@ import { Link, Navigate } from '../../lib/i18n/router';
 import { fetchAccount } from '../../lib/actions/accountActions';
 import { isAuthenticated } from '../../lib/reducers/authReducer';
 import { createCheckout, toCheckoutLine } from '../../lib/api/orderApi';
-import { getErrorMessage } from '../../lib/api/errors';
+import { getErrorMessage, isPaymentMaintenance } from '../../lib/api/errors';
 import { trackEvent } from '../../lib/analytics/tracker';
 import { mediaUrl } from '../../lib/images/media';
 import { useLang, useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
 import { COUNTRIES } from '../account/countries';
 import { countryName } from '../../lib/content/residenceCountries';
-import useSiteMode from '../../lib/hooks/useSiteMode';
+import useSiteMode, { PAYMENT_MAINTENANCE_TEXT, refreshSiteMode } from '../../lib/hooks/useSiteMode';
 import useArtworkNames from '../../lib/hooks/useArtworkNames';
 import { ApproxPrice } from '../common/ApproxPrice';
 import { getAddresses } from '../../lib/api/accountApi';
@@ -168,7 +168,8 @@ const CheckoutPage = () => {
       const { data } = await createCheckout({ ...form, ...addresses.payload, acceptTerms: terms, refuseOffers, language: lang, lines: items.map(toCheckoutLine) });
       goTo(data.redirectUrl);
     } catch (err) {
-      setError(getErrorMessage(err));
+      // Maintenance décidée pendant la saisie : message traduit, et le mode est relu (le bouton « Payer » se grise).
+      if (isPaymentMaintenance(err)) { setError(t(PAYMENT_MAINTENANCE_TEXT)); refreshSiteMode(); } else setError(getErrorMessage(err));
       setSending(false);
     }
   };

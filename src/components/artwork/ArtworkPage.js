@@ -18,7 +18,7 @@ import { placeholderFor } from '../../lib/content/homeData';
 import { mediaUrl } from '../../lib/images/media';
 import useFavorites from '../../lib/hooks/useFavorites';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
-import useSiteMode, { MODE_TEXTS, reopenText } from '../../lib/hooks/useSiteMode';
+import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, canAddToCart, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 import { ApproxPrice } from '../common/ApproxPrice';
 import ArtworkReviewsSection, { RatingSummaryLink, useArtworkReviews } from '../reviews/ArtworkReviews';
 import {
@@ -139,7 +139,7 @@ const ArtworkPage = () => {
   const viewerProps = { art, tone, mat: Boolean(sel?.mat), longCm };
 
   const add = () => {
-    if (price == null || !site.canBuy) return;
+    if (price == null || !canAddToCart(site)) return;   // maintenance : l'ajout reste permis (le paiement, non)
     // « add_to_cart » est mesuré automatiquement par AnalyticsTracker quand le panier grossit.
     dispatch(addToCart({
       artworkId: raw.id,
@@ -292,10 +292,10 @@ const ArtworkPage = () => {
 
               {!site.canBuy && (
                 <p className="alert alert--info" role="status">
-                  {[site.message || (MODE_TEXTS[site.mode]?.banner ? t(MODE_TEXTS[site.mode].banner) : t('Les commandes sont momentanément suspendues.')), reopenText(site.reopenAt)].filter(Boolean).join(' ')}
+                  {isMaintenance(site) ? t(PAYMENT_MAINTENANCE_TEXT) : [site.message || (MODE_TEXTS[site.mode]?.banner ? t(MODE_TEXTS[site.mode].banner) : t('Les commandes sont momentanément suspendues.')), reopenText(site.reopenAt)].filter(Boolean).join(' ')}
                 </p>
               )}
-              <button type="button" className="pdp__cta" onClick={add} disabled={price == null || !site.canBuy}>
+              <button type="button" className="pdp__cta" onClick={add} disabled={price == null || !canAddToCart(site)}>
                 <Icon name="cart" size={22} />
                 <span>{t('Ajouter au panier')}</span>
                 {price != null && <span className="pdp__cta-price">— {formatPrice(price)}</span>}

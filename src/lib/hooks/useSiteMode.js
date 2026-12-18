@@ -42,6 +42,14 @@ export default function useSiteMode() {
   return { ...(state ?? OPEN), loading: !state };
 }
 
+// Maintenance (règle de Min's, 18/12/2026) : seuls les admins voient le site ; le PANIER reste utilisable
+// (« Ajouter au panier » actif) mais le PAIEMENT est bloqué, ici et surtout par le serveur (409 PAIEMENT_MAINTENANCE).
+export const PAYMENT_MAINTENANCE = 'PAIEMENT_MAINTENANCE';
+export const PAYMENT_MAINTENANCE_TEXT = tk('Paiement indisponible pendant la maintenance du site. Votre panier est conservé : revenez très bientôt.');
+export const isMaintenance = (site) => site?.mode === 'maintenance';
+// Ajout au panier : permis quand on peut acheter, et TOUJOURS en maintenance (jamais grisé à cause d'elle).
+export const canAddToCart = (site) => Boolean(site?.canBuy) || isMaintenance(site);
+
 // Textes par défaut de chaque mode (le message saisi dans l'admin les remplace).
 // Marqués tk() : traduits à l'affichage avec t(texte).
 export const MODE_TEXTS = {

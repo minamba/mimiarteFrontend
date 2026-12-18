@@ -647,6 +647,7 @@
   "Paiement de test": "Pagamento di prova",
   "Paiement en attente.": "Pagamento in attesa.",
   "Paiement indisponible pour le moment.": "Pagamento non disponibile al momento.",
+  "Paiement indisponible pendant la maintenance du site. Votre panier est conservé : revenez très bientôt.": "Pagamento non disponibile durante la manutenzione del sito. Il suo carrello è conservato: torni molto presto.",
   "Paiement indisponible pour le moment. Réessayez un peu plus tard.": "Pagamento non disponibile al momento. Riprovi un po’ più tardi.",
   "Paiement sécurisé (Stripe)": "Pagamento sicuro (Stripe)",
   "Paiement sécurisé avec": "Pagamento sicuro con",

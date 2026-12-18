@@ -647,6 +647,7 @@
   "Paiement de test": "Testzahlung",
   "Paiement en attente.": "Zahlung ausstehend.",
   "Paiement indisponible pour le moment.": "Bezahlung derzeit nicht möglich.",
+  "Paiement indisponible pendant la maintenance du site. Votre panier est conservé : revenez très bientôt.": "Bezahlung während der Wartung der Website nicht möglich. Ihr Warenkorb bleibt erhalten: Schauen Sie bald wieder vorbei.",
   "Paiement indisponible pour le moment. Réessayez un peu plus tard.": "Bezahlung derzeit nicht möglich. Bitte versuchen Sie es etwas später noch einmal.",
   "Paiement sécurisé (Stripe)": "Sichere Zahlung (Stripe)",
   "Paiement sécurisé avec": "Sichere Zahlung mit",

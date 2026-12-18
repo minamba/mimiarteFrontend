@@ -647,6 +647,7 @@
   "Paiement de test": "دفع تجريبي",
   "Paiement en attente.": "الدفع قيد الانتظار.",
   "Paiement indisponible pour le moment.": "الدفع غير متاح حاليًا.",
+  "Paiement indisponible pendant la maintenance du site. Votre panier est conservé : revenez très bientôt.": "الدفع غير متاح أثناء صيانة الموقع. سلّتكم محفوظة: عودوا قريبًا جدًا.",
   "Paiement indisponible pour le moment. Réessayez un peu plus tard.": "الدفع غير متاح حاليًا. أعيدوا المحاولة بعد قليل.",
   "Paiement sécurisé (Stripe)": "دفع آمن (Stripe)",
   "Paiement sécurisé avec": "دفع آمن عبر",

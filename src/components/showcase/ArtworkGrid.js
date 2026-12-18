@@ -22,7 +22,7 @@ const ArtworkGrid = ({ works, badge, label }) => {
               {w.collection
                 ? <span className="artcard__tech">{t('Collection {name}', { name: w.collection })}</span>
                 : <span className="artcard__tech">{t(w.technique)}</span>}
-              {w.price != null && <span className="artcard__price">{t('À partir de {price}', { price: money(w.price) })}</span>}
+              {w.fromPrice != null && <span className="artcard__price">{t('À partir de {price}', { price: money(w.fromPrice) })}</span>}
             </span>
           </Link>
         </li>
