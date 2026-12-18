@@ -37,6 +37,15 @@ export const sunPosition = ({ sunAzimuthDeg, sunElevationDeg }, distance = 60) =
   return [distance * Math.sin(a) * Math.cos(e), distance * Math.sin(e), -distance * Math.cos(a) * Math.cos(e)];
 };
 
+// Réglages du rendu : AgX + sRGB ; exposition = 2^exposureEv (config.scene.exposureEv, 0 par défaut = ×1).
+// toneMappingExposure n'agit que sur les matériaux tone-mappés (décor) : les toiles (toneMapped = false) ne bougent pas.
+export const applyRendererSettings = (gl, exposureEv = 0) => {
+  gl.toneMapping = AgXToneMapping;
+  gl.outputColorSpace = SRGBColorSpace;
+  gl.toneMappingExposure = 2 ** (Number.isFinite(exposureEv) ? exposureEv : 0);
+  return gl;
+};
+
 // Caméra : glisse vers la cible (easeInOutCubic, durée du JSON) ; mouvement réduit ou fondu → saut direct.
 const CameraRig = ({ target, reduced }) => {
   const { camera, invalidate } = useThree();
@@ -125,10 +134,7 @@ const ExhibitionEngine = ({ model, view, onSelect }) => {
         shadows={false}
         gl={{ antialias: quality.antialias, powerPreference: 'high-performance' }}
         camera={{ fov, near: 0.1, far: 500, position: target?.position ?? [0, 1.65, 0] }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = AgXToneMapping;      // décor : AgX ; toiles : toneMapped = false
-          gl.outputColorSpace = SRGBColorSpace;
-        }}
+        onCreated={({ gl }) => applyRendererSettings(gl, baseConfig.exposureEv)}
       >
         <color attach="background" args={[palette.sky]} />
         {procedural && (

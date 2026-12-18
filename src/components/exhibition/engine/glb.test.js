@@ -5,11 +5,11 @@ import { TextDecoder, TextEncoder } from 'util';
 import { useEffect } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import {
-  BoxGeometry, BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Texture,
+  AgXToneMapping, BoxGeometry, BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SRGBColorSpace, Texture,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import HEMICYCLE from '../__fixtures__/exposition-defaut.json';
-import { isSafeSceneUrl, SCENE_HARD_CAP_BYTES, toEngineConfig } from '../../../lib/content/exhibitionConfig';
+import { isSafeSceneUrl, readExposureEv, SCENE_HARD_CAP_BYTES, toEngineConfig } from '../../../lib/content/exhibitionConfig';
 import {
   checkStructure, FRAME_MAX_BORDER_M, FRAME_RATIO_TOLERANCE, frameFits, glbLayout, hangOnGlbSlots, nodesFromGltfJson, readGlbCameras, readGlbSlots,
 } from './glbSlots';
@@ -22,6 +22,7 @@ import { applyGlbFrame } from './Artwork';
 import { loadGlbDecor } from './scene/GlbScene';
 import Decor, { pickDecor } from './scene/Decor';
 import { createArtworkMaterial } from './materials';
+import { applyRendererSettings } from './ExhibitionEngine';
 
 // Décor GLB du moteur unique (E4) : configuration, emplacements, lumière cuite, collisions, repli procédural.
 // GLB de test : blockout-v2.glb (copie du blockout d'une exposition, Y-up, sans UV ni lightmap) et
@@ -596,4 +597,55 @@ test('lightmap : JSON du vrai GLB Alluvions v7 (forme copiée) → les 7 LM_* on
   const images = names.flatMap((n) => [{ name: n, mimeType: 'image/ktx2' }, { name: n.replace('LM_', 'ALB_'), mimeType: 'image/ktx2' }]);
   const textures = images.map((_, i) => ({ sampler: 0, extensions: { KHR_texture_basisu: { source: i } } }));
   expect(names.map((n) => lightmapTextureIndex({ images, textures }, n))).toEqual([0, 2, 4, 6, 8, 10, 12]);
+});
+
+// Exposition du rendu (config.scene.exposureEv) : générique, 0 par défaut, bornes -6..+6, invalide = 0 + avertissement.
+describe('exposition du rendu (scene.exposureEv)', () => {
+  const withEv = (exposureEv) => ({ exhibition: { config: { scene: { kind: 'procedural', exposureEv } } } });
+  const fakeGl = () => ({ toneMapping: null, outputColorSpace: null, toneMappingExposure: null });
+  let warn;
+  beforeEach(() => { warn = jest.spyOn(console, 'warn').mockImplementation(() => {}); });
+  afterEach(() => warn.mockRestore());
+
+  test('absente → 0 EV, toneMappingExposure = 1, aucun avertissement', () => {
+    expect(readExposureEv({})).toBe(0);
+    expect(toEngineConfig({ exhibition: { config: {} } }).exposureEv).toBe(0);
+    const { toneMappingExposure, toneMapping, outputColorSpace } = applyRendererSettings(fakeGl(), toEngineConfig({ exhibition: { config: {} } }).exposureEv);
+    expect(toneMappingExposure).toBe(1);
+    expect(toneMapping).toBe(AgXToneMapping);
+    expect(outputColorSpace).toBe(SRGBColorSpace);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  test('3,4 EV → toneMappingExposure = 2^3,4 ; bornes -6 et +6 acceptées', () => {
+    const ev = toEngineConfig(withEv(3.4)).exposureEv;
+    expect(ev).toBe(3.4);
+    expect(applyRendererSettings(fakeGl(), ev).toneMappingExposure).toBeCloseTo(2 ** 3.4, 12);
+    expect(applyRendererSettings(fakeGl(), ev).toneMappingExposure).toBeCloseTo(10.556, 3);
+    expect(readExposureEv({ scene: { exposureEv: -6 } })).toBe(-6);
+    expect(readExposureEv({ scene: { exposureEv: 6 } })).toBe(6);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  test.each([['texte', '3.4'], ['hors bornes haut', 6.01], ['hors bornes bas', -6.5], ['NaN', NaN], ['infini', Infinity], ['booléen', true], ['objet', { ev: 3 }]])(
+    'invalide (%s) → 0 EV, toneMappingExposure = 1, avertissement console', (_, v) => {
+      const ev = toEngineConfig(withEv(v)).exposureEv;
+      expect(ev).toBe(0);
+      expect(applyRendererSettings(fakeGl(), ev).toneMappingExposure).toBe(1);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('scene.exposureEv invalide'));
+    });
+
+  test('les toiles ne bougent pas : toneMapped === false, et three n’applique le tone mapping (donc l’exposition) qu’aux matériaux tone-mappés', () => {
+    const { toneMappingExposure } = applyRendererSettings(fakeGl(), 3.4);
+    const m = createArtworkMaterial(new Texture());
+    expect(m.toneMapped).toBe(false);
+    expect(toneMappingExposure).toBeGreaterThan(10);
+    // Règle de three (WebGLPrograms.getParameters) : NoToneMapping si material.toneMapped est faux ; exposition lue
+    // seulement dans les fonctions de tone mapping. Si three changeait cette règle, ce test le signalerait.
+    const three = path.dirname(require.resolve('three/package.json'));
+    const programs = fs.readFileSync(path.join(three, 'src/renderers/webgl/WebGLPrograms.js'), 'utf8');
+    expect(programs).toMatch(/let toneMapping = NoToneMapping;\s*if \( material\.toneMapped \) \{/);
+    const pars = fs.readFileSync(path.join(three, 'src/renderers/shaders/ShaderChunk/tonemapping_pars_fragment.glsl.js'), 'utf8');
+    expect(pars).toMatch(/uniform float toneMappingExposure;/);
+  });
 });

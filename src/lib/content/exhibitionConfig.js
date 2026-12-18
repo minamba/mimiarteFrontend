@@ -161,6 +161,21 @@ export const readScene = (info, config, missing) => {
   return { kind: 'glb', ...main, ...(mobile ? { mobile } : {}), budget };
 };
 
+/**
+ * Exposition du rendu (EV) lue dans config.scene.exposureEv : nombre fini entre -6 et +6, sinon 0.
+ * Absente = 0 sans message ; présente mais invalide (type, NaN, hors bornes) = 0 + avertissement console.
+ * Générique : le lookdev d'un décor cuit peut être rendu à +x EV, le moteur reprend la même exposition.
+ */
+export const EXPOSURE_EV_BOUNDS = Object.freeze({ min: -6, max: 6 });
+export const readExposureEv = (config) => {
+  const v = config?.scene && typeof config.scene === 'object' ? config.scene.exposureEv : undefined;
+  if (v === undefined || v === null) return 0;
+  if (typeof v === 'number' && Number.isFinite(v) && v >= EXPOSURE_EV_BOUNDS.min && v <= EXPOSURE_EV_BOUNDS.max) return v;
+  // eslint-disable-next-line no-console
+  console.warn(`[exposition] scene.exposureEv invalide (${JSON.stringify(v)}) : nombre de ${EXPOSURE_EV_BOUNDS.min} à +${EXPOSURE_EV_BOUNDS.max} attendu, 0 utilisé`);
+  return 0;
+};
+
 // Emplacements nommés du JSON (artworks[].id) : œuvre du catalogue attendue (slug / id), rôle, mur utilisable.
 const readArtworkRefs = (raw) => (Array.isArray(raw) ? raw : [])
   .filter((a) => typeof a?.id === 'string' && a.id.trim())
@@ -292,6 +307,7 @@ export const toEngineConfig = (response) => {
     sceneKind,
     sceneUrl: scene.kind === 'glb' ? scene.url : null,
     scene,
+    exposureEv: readExposureEv(config),
     artworkRefs: readArtworkRefs(config.artworks),
     geometry,
     modes: readModes(rulesBlock.capacityModes, missing),
