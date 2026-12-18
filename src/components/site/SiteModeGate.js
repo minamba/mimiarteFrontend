@@ -116,10 +116,14 @@ const ALWAYS_OPEN = ['/desinscription'];
 const SiteModeGate = ({ children }) => {
   const site = useSiteMode();
   const admin = useSelector((s) => isAdmin(s.auth));
+  const authReady = useSelector((s) => Boolean(s.auth?.initialized));
   const { rest: pathname } = splitLangPath(useLocation().pathname);   // adresse sans le préfixe de langue
   // Tant que le mode n'est pas connu (premier chargement, une fraction de seconde), rien n'est affiché :
   // aucune page ne « clignote » avant d'être remplacée par la maintenance. Si l'API ne répond pas, le site s'ouvre.
   if (site.loading && !admin) return <div className="sitegate-wait" aria-busy="true" />;
+  // En maintenance, on attend aussi d'avoir relu la session : sinon un admin qui ouvre un nouvel onglet (« Voir ↗ »)
+  // était pris pour un visiteur et renvoyé vers « Bientôt de retour » avant même d'être reconnu.
+  if (site.mode === 'maintenance' && !admin && !authReady) return <div className="sitegate-wait" aria-busy="true" />;
   if (site.mode === 'maintenance' && !admin && !ALWAYS_OPEN.includes(pathname)) {
     // Adresse tapée à la main (panier, compte, œuvre…) : renvoi forcé à l'accueil, qui affiche la maintenance.
     if (pathname !== '/') return <Navigate to="/" replace />;

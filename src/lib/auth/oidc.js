@@ -9,8 +9,25 @@ export const authority =
   (process.env.NODE_ENV === 'development' ? DEV_AUTH_URL : window.location.origin);
 
 // Flux « authorization code + PKCE » : le mot de passe est saisi uniquement sur la page
-// du serveur d'identité, jamais dans React. La session est gardée dans sessionStorage
-// (fermée avec l'onglet) ; le cookie du serveur d'identité permet de revenir sans retaper.
+// du serveur d'identité, jamais dans React.
+// Session gardée dans localStorage, PARTAGÉE ENTRE LES ONGLETS (demande de l'utilisateur, 2026-12-18) : avant, elle
+// était dans sessionStorage (propre à chaque onglet), et « Voir ↗ » depuis l'admin ouvrait un onglet non connecté ;
+// pendant la maintenance, l'admin y tombait sur la page « Bientôt de retour ».
+const store = (() => {
+  try {
+    // Une session ouverte avant ce changement (sessionStorage) est reprise : pas besoin de se reconnecter.
+    for (let i = 0; i < window.sessionStorage.length; i += 1) {
+      const key = window.sessionStorage.key(i);
+      if (key?.startsWith('oidc.user:') && !window.localStorage.getItem(key)) {
+        window.localStorage.setItem(key, window.sessionStorage.getItem(key));
+      }
+    }
+    return window.localStorage;
+  } catch {
+    return window.sessionStorage;   // stockage local interdit (navigation très restreinte)
+  }
+})();
+
 export const userManager = new UserManager({
   authority,
   client_id: 'mimiarte-spa',
@@ -20,7 +37,7 @@ export const userManager = new UserManager({
   scope: 'openid profile email roles offline_access mimiarte_api',
   automaticSilentRenew: true,       // renouvelle le jeton avec le refresh token avant expiration
   loadUserInfo: false,
-  userStore: new WebStorageStateStore({ store: window.sessionStorage }),
+  userStore: new WebStorageStateStore({ store }),
 });
 
 // Pages du compte hébergées par le serveur d'identité (le mot de passe n'est jamais saisi dans React).

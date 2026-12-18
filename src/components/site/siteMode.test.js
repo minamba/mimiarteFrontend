@@ -10,9 +10,11 @@ import { getAdminSiteMode, getSiteMode, updateSiteMode } from '../../lib/api/sit
 jest.mock('../../lib/api/siteModeApi', () => ({ getSiteMode: jest.fn(), getAdminSiteMode: jest.fn(), updateSiteMode: jest.fn() }));
 
 const future = new Date(Date.now() + 3600 * 1000).toISOString();
-const store = (admin) => createStore(() => ({ auth: admin ? { accessToken: 't', expiresAt: future, user: { roles: ['Admin'] } } : { accessToken: null } }));
-const renderSite = (admin = false) => render(
-  <Provider store={store(admin)}>
+const store = (admin, initialized = true) => createStore(() => ({ auth: admin
+  ? { initialized, accessToken: 't', expiresAt: future, user: { roles: ['Admin'] } }
+  : { initialized, accessToken: null } }));
+const renderSite = (admin = false, initialized = true) => render(
+  <Provider store={store(admin, initialized)}>
     <MemoryRouter>
       <SiteModeGate><SiteModeBanner /><p>Contenu du site</p></SiteModeGate>
     </MemoryRouter>
@@ -28,6 +30,13 @@ test('maintenance : le public voit « Bientôt de retour », pas le site', async
   expect(screen.getByText('Nouvelle collection en préparation.')).toBeInTheDocument();
   expect(screen.queryByText('Contenu du site')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Accès équipe' })).toHaveAttribute('href', '/admin/login');
+});
+
+test('maintenance : tant que la session n’est pas relue (nouvel onglet), on attend au lieu d’afficher « Bientôt de retour »', () => {
+  setSiteMode({ mode: 'maintenance', canBuy: false });
+  renderSite(false, false);
+  expect(screen.queryByRole('heading', { name: /Bientôt de retour/ })).not.toBeInTheDocument();
+  expect(screen.queryByText('Contenu du site')).not.toBeInTheDocument();
 });
 
 test('maintenance : l’équipe connectée voit le site avec un rappel', () => {
