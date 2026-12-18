@@ -23,8 +23,13 @@ const LEGACY_TECHNIQUES = [
   '艺术微喷 · Fine Art 艺术纸（含框）或画布',
 ];
 
+// Valeur française saisie par Min's en base (18/12/2026) : même texte que la clé, mais avec l'apostrophe droite.
+// Reconnue comme la clé (apostrophe typographique) pour être traduite par les dictionnaires si elle arrive non traduite.
+export const TECHNIQUE_LABEL_BASE_FR = "Tirage d'art · papier beaux-arts, encadré ou sur toile";
+
 export const RENAMED = Object.freeze({
   ...Object.fromEntries(LEGACY_TECHNIQUES.map((old) => [old, TECHNIQUE_LABEL])),
+  [TECHNIQUE_LABEL_BASE_FR]: TECHNIQUE_LABEL,
   'Papier fine art mat 230 g, cadre en bois et plexiglas de protection. Livré prêt à accrocher.': PAPER_DESCRIPTION,
 });
 

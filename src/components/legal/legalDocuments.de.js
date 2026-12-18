@@ -117,7 +117,7 @@ const cgv = {
         <>
           <p>
             {I.brand} verkauft Reproduktionen originaler digitaler Werke, die zum Zeitpunkt der Bestellung als Einzelstück
-            gedruckt werden: „Gerahmter Kunstdruck“ (mattes Fine-Art-Papier, Holzrahmen, Schutzglas aus Acryl,
+            gedruckt werden: „Gerahmter Kunstdruck“ (mattes Künstlerpapier, Holzrahmen, Schutzglas aus Acryl,
             Passepartout je nach Format optional) und „Leinwand“ (auf Keilrahmen gespannt oder gerahmt). Die Werke werden
             von {I.brand} mithilfe digitaler Gestaltungswerkzeuge, darunter künstliche Intelligenz, geschaffen.
           </p>

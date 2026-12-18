@@ -116,7 +116,7 @@ const cgv = {
         <>
           <p>
             {I.brand} vende riproduzioni di opere digitali originali, stampate singolarmente al momento
-            dell’ordine: «Stampa d’arte incorniciata» (carta fine art opaca, cornice in legno, plexiglas di protezione,
+            dell’ordine: «Stampa d’arte incorniciata» (carta per belle arti opaca, cornice in legno, plexiglas di protezione,
             passe-partout opzionale a seconda del formato) e «Tela» (montata su telaio o incorniciata). Le opere sono
             create da {I.brand} con l’ausilio di strumenti di creazione digitale, tra cui l’intelligenza artificiale.
           </p>

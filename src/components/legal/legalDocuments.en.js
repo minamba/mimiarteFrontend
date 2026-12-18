@@ -115,7 +115,7 @@ const cgv = {
         <>
           <p>
             {I.brand} sells reproductions of original digital works, printed individually at the time of the
-            order: “Framed art print” (matt fine art paper, wooden frame, protective acrylic glazing, optional mount
+            order: “Framed art print” (matt art paper, wooden frame, protective acrylic glazing, optional mount
             depending on the size) and “Canvas” (stretched on a frame or framed). The works are created by {I.brand}
             using digital creation tools, including artificial intelligence.
           </p>
