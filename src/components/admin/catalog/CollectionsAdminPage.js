@@ -133,8 +133,8 @@ const CollectionsAdminPage = () => {
 
                 <div className="clist__actions">
                   <button type="button" className={`abtn abtn--sm ${c.isShowcase ? 'abtn--primary' : 'abtn--ghost'}`} aria-pressed={Boolean(c.isShowcase)}
-                    disabled={showcaseBusy === c.id} onClick={() => setShowcaseFor(c)}
-                    title={c.isShowcase ? 'Changer la peinture de la vitrine, ou la retirer' : 'Mettre cette collection en avant sur l’accueil'}>
+                    disabled={showcaseBusy === c.id} onClick={() => (c.isShowcase ? setShowcaseFor(c) : saveShowcase(c, true))}
+                    title={c.isShowcase ? 'Changer l’image de la vitrine, ou la retirer' : 'Mettre cette collection en vitrine sur l’accueil (une seule à la fois), puis choisir son image'}>
                     {c.isShowcase ? '★ En vitrine' : 'Vitrine'}
                   </button>
                   <Link to={`/admin/artworks?collection=${c.id}`} className="abtn abtn--ghost abtn--sm">Œuvres</Link>
