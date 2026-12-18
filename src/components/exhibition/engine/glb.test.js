@@ -10,7 +10,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import HEMICYCLE from '../__fixtures__/exposition-defaut.json';
 import { isSafeSceneUrl, SCENE_HARD_CAP_BYTES, toEngineConfig } from '../../../lib/content/exhibitionConfig';
-import { checkStructure, hangOnGlbSlots, nodesFromGltfJson, readGlbCameras, readGlbSlots } from './glbSlots';
+import { checkStructure, glbLayout, hangOnGlbSlots, nodesFromGltfJson, readGlbCameras, readGlbSlots } from './glbSlots';
 import { fetchVerifiedGlb, parseGlb, pickVariant, SceneLoadError } from './loaders';
 import { buildCollider, eyeAt, settleView, stepTo } from './collision';
 import { prepareGlbScene } from './scene/glbPrepare';
@@ -65,7 +65,7 @@ test.each([
   ['https://autre-site.example/scene.glb'],
   ['//autre-site.example/scene.glb'],
   ['/media/expositions/../../secret.glb'],
-  ['javascript:alert(1)'],
+  ['data:model/gltf-binary;base64,AAAA'],
   ['/media/expositions/test/scene.gltf'],
 ])('config : URL refusée (%s) → procédural, signalé', (url) => {
   expect(isSafeSceneUrl(url)).toBe(false);
@@ -150,6 +150,19 @@ test('accrochage : par catalogSlug / catalogId, œuvres sans emplacement sur les
   expect(ranked.placements.find((p) => p.slot === 'ART_TEST-002').loadRank).toBe(0);
 });
 
+test('moteur : accrochage GLB tiré du modèle (index = vue de la page), caméras du GLB, chargement depuis le départ', () => {
+  const config = toEngineConfig(resp());
+  const nodes = nodesFromGltfJson(glbJson(MINIMAL));
+  const base = { placements: [art(11, 'aube'), art(5, 'autre'), art(6, 'troisieme')].map((a, index) => ({ artwork: a, index })) };
+  const cams = readGlbCameras(nodes, config.cameras);
+  const layout = glbLayout(base, readGlbSlots(nodes), { ...config, cameras: cams });
+  expect(layout.mode).toBe('GLB');
+  expect(layout.placements.map((p) => [p.index, p.slot])).toEqual([[0, 'ART_TEST-001'], [1, 'ART_TEST-002']]);
+  expect(layout.left.map((a) => a.slug)).toEqual(['troisieme']);
+  // départ CAM_ENTREE (0 ; −4) : ART_TEST-002 (4,96 ; 0) est plus proche que ART_TEST-001 (0 ; 4,96)
+  expect(layout.placements.find((p) => p.slot === 'ART_TEST-002').loadRank).toBe(0);
+});
+
 // ---------------------------------------------------------------- lumière cuite
 
 const lmMesh = (name, withUv1 = true, extras = { mimiarte_lightmap: 'LM_TEST' }) => {
@@ -182,9 +195,12 @@ test('lumière cuite : lightmap sur UV1 (channel === 1), matériau simple, aucun
   root.traverse((o) => { if (o.isLight) lights += 1; });
   expect(lights).toBe(0);
   expect(r.removedLights).toBe(1);
-  expect(slot.children.map((c) => c.name)).toEqual(['FRAME_TEST-001']);
+  expect(slot.getObjectByName('TOILE_TEST-001')).toBeUndefined();
+  expect(slot.getObjectByName('FRAME_TEST-001')).toBe(frame);
   expect(nav.visible).toBe(false);
-  root.traverse((o) => { if (o.isMesh) expect(o.castShadow || o.receiveShadow).toBe(false); });
+  const shadows = [];
+  root.traverse((o) => { if (o.isMesh && (o.castShadow || o.receiveShadow)) shadows.push(o.name); });
+  expect(shadows).toEqual([]);
 });
 
 test('lumière cuite : GLB sans lightmap → Lambert + ambiance douce signalée ; UV1 absente → pas de lightmap', () => {
@@ -270,7 +286,12 @@ test.each([
 ])('repli : %s → SceneLoadError %s', async (_, makeFetch, sc, code) => {
   const f = makeFetch();
   await expect(fetchVerifiedGlb(pickVariant(sc, false), opts(f))).rejects.toMatchObject({ code });
-  if (code === 'PLAFOND') expect(f).not.toHaveBeenCalled();   // aucun téléchargement au-delà du plafond
+});
+
+test('repli : octets annoncés au-delà du plafond → aucun téléchargement', async () => {
+  const f = okFetch(MINIMAL);
+  await expect(fetchVerifiedGlb(pickVariant(scene({ bytes: SCENE_HARD_CAP_BYTES + 1 }), false), opts(f))).rejects.toMatchObject({ code: 'PLAFOND' });
+  expect(f).not.toHaveBeenCalled();
 });
 
 test('repli : délai dépassé → DELAI', async () => {

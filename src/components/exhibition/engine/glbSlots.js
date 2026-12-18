@@ -170,3 +170,11 @@ export const hangOnGlbSlots = (artworks, slots, config, startPosition = null) =>
   const empty = slots.filter((s) => ![...taken.keys()].includes(s.name)).map((s) => s.name);
   return { mode: 'GLB', reason: null, bays: [], alcoves: [], doubled: [], placements, left, emptySlots: empty };
 };
+
+// Accrochage du moteur sur un décor GLB chargé : œuvres du modèle (réponse publique), index = vue de la page
+// (même ordre que model.artworks) ; chargement depuis la caméra de départ (CAM_* du GLB, sinon JSON).
+export const glbLayout = (baseLayout, slots, config) => {
+  const start = config.cameras.find((c) => c.id === config.navigation.start)?.position ?? null;
+  const list = [...baseLayout.placements].sort((a, b) => a.index - b.index).map((p) => p.artwork);
+  return hangOnGlbSlots(list, slots, config, start);
+};

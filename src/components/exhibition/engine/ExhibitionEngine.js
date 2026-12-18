@@ -5,7 +5,7 @@ import Decor from './scene/Decor';
 import Artwork from './Artwork';
 import { decorPalette } from './materials';
 import { cameraForView, easeInOutCubic } from './cameras';
-import { hangOnGlbSlots } from './glbSlots';
+import { glbLayout } from './glbSlots';
 import { settleView } from './collision';
 import { useT } from '../../../lib/i18n/I18nProvider';
 
@@ -99,13 +99,7 @@ const ExhibitionEngine = ({ model, view, onSelect }) => {
   // Décor GLB prêt : caméras du GLB (sinon du JSON), accrochage sur ses emplacements.
   const useGlb = status.decor === 'glb' && glb;
   const config = useMemo(() => (useGlb && glb.cameras.length ? { ...baseConfig, cameras: glb.cameras } : baseConfig), [useGlb, glb, baseConfig]);
-  const layout = useMemo(() => {
-    if (!useGlb) return baseLayout;
-    const start = config.cameras.find((c) => c.id === config.navigation.start)?.position ?? null;
-    return // Œuvres du catalogue (réponse publique), index = vue de la page (même ordre que model.artworks).
-    const list = [...baseLayout.placements].sort((a, b) => a.index - b.index).map((p) => p.artwork);
-    return hangOnGlbSlots(list, glb.slots, config, start);
-  }, [useGlb, glb, config, baseLayout]);
+  const layout = useMemo(() => (useGlb ? glbLayout(baseLayout, glb.slots, config) : baseLayout), [useGlb, glb, config, baseLayout]);
   useEffect(() => {
     if (useGlb && layout.left.length) {
       // eslint-disable-next-line no-console
