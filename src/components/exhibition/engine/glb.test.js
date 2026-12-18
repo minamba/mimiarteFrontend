@@ -1,0 +1,344 @@
+import fs from 'fs';
+import path from 'path';
+import { createHash, webcrypto } from 'crypto';
+import { TextDecoder, TextEncoder } from 'util';
+import { useEffect } from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
+import {
+  BoxGeometry, BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Texture,
+} from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import HEMICYCLE from '../__fixtures__/exposition-defaut.json';
+import { isSafeSceneUrl, SCENE_HARD_CAP_BYTES, toEngineConfig } from '../../../lib/content/exhibitionConfig';
+import { checkStructure, hangOnGlbSlots, nodesFromGltfJson, readGlbCameras, readGlbSlots } from './glbSlots';
+import { fetchVerifiedGlb, parseGlb, pickVariant, SceneLoadError } from './loaders';
+import { buildCollider, eyeAt, settleView, stepTo } from './collision';
+import { prepareGlbScene } from './scene/glbPrepare';
+import { loadGlbDecor } from './scene/GlbScene';
+import Decor, { pickDecor } from './scene/Decor';
+import { createArtworkMaterial } from './materials';
+
+// Décor GLB du moteur unique (E4) : configuration, emplacements, lumière cuite, collisions, repli procédural.
+// GLB de test : blockout-v2.glb (copie du blockout d'une exposition, Y-up, sans UV ni lightmap) et
+// scene-minimale.glb (scripts/glb-test/fabriquer-glb-minimal.mjs : NAV_FLOOR, WALL_A/B, COL_A, 2 ART_, LM_TEST).
+
+global.TextDecoder = global.TextDecoder ?? TextDecoder;
+global.TextEncoder = global.TextEncoder ?? TextEncoder;
+
+const fixture = (name) => fs.readFileSync(path.join(__dirname, '__fixtures__', name));
+const BLOCKOUT = fixture('blockout-v2.glb');
+const MINIMAL = fixture('scene-minimale.glb');
+const sha = (buf) => createHash('sha256').update(buf).digest('hex');
+const glbJson = (buf) => JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'));
+const asArrayBuffer = (buf) => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+
+// JSON d'exposition minimal (sans nom d'exposition) : emplacements nommés, caméras, visite, règles.
+const EXPO = {
+  artworks: [
+    { id: 'ART_TEST-001', catalogSlug: 'aube', catalogId: 11, role: 'SIGNATURE' },
+    { id: 'ART_TEST-002', catalogSlug: 'reserve-non-publiee', catalogId: 99 },
+  ],
+  cameras: [{ id: 'CAM_ENTREE', position_m: { x: 0, y: -4, z: 1.65 }, lookAt_m: { x: 0, y: 5, z: 1.6 }, verticalFov_deg: 50 }],
+  navigation: { start: 'CAM_ENTREE', eyeHeight_m: 1.65, collisionMargin_m: 0.45, guidedTour: ['CAM_ENTREE', 'CAM_TEST-002', 'CAM_TEST-001'] },
+};
+const scene = (over = {}) => ({ kind: 'glb', url: '/media/expositions/test/scene-8fdea15d3e60.glb', sha256: sha(MINIMAL), bytes: MINIMAL.length, ...over });
+const resp = (exhibition = {}, config = EXPO) => ({ exhibition: { sceneKind: 'Procedural', sceneUrl: null, config, settings: {}, ...exhibition }, artworks: [] });
+const art = (id, slug, w = 3000, h = 4000) => ({ id, slug, imagePath: `/media/${slug}.jpg`, imageWidth: w, imageHeight: h, isPublished: true });
+
+// ---------------------------------------------------------------- configuration
+
+test('config : bloc scene valide (API) → décor GLB, empreinte et taille gardées, budget par défaut', () => {
+  const c = toEngineConfig(resp({ scene: scene() }));
+  expect(c.sceneKind).toBe('Glb');
+  expect(c.scene).toMatchObject({ kind: 'glb', url: scene().url, sha256: sha(MINIMAL), bytes: MINIMAL.length });
+  expect(c.scene.budget).toEqual({ desktopBytes: 4 * 1024 * 1024, mobileBytes: 2.5 * 1024 * 1024, timeoutS: 20 });
+  expect(c.sceneUrl).toBe(scene().url);
+  expect(c.navigation.collisionMargin).toBe(0.45);
+  expect(c.artworkRefs[0]).toMatchObject({ slot: 'ART_TEST-001', catalogSlug: 'aube', catalogId: 11, role: 'SIGNATURE' });
+  expect(pickDecor(c)).toBe('Glb');
+  // bloc scene du JSON de l'exposition, variante mobile
+  const j = toEngineConfig(resp({}, { ...EXPO, scene: scene({ mobile: scene({ url: '/media/expositions/test/m.glb' }) }) }));
+  expect(j.scene.mobile.url).toBe('/media/expositions/test/m.glb');
+});
+
+test.each([
+  ['https://autre-site.example/scene.glb'],
+  ['//autre-site.example/scene.glb'],
+  ['/media/expositions/../../secret.glb'],
+  ['javascript:alert(1)'],
+  ['/media/expositions/test/scene.gltf'],
+])('config : URL refusée (%s) → procédural, signalé', (url) => {
+  expect(isSafeSceneUrl(url)).toBe(false);
+  const c = toEngineConfig(resp({ scene: scene({ url }) }));
+  expect(c.sceneKind).toBe('Procedural');
+  expect(c.missing).toContain('scene.url');
+  expect(pickDecor(c)).toBe('Procedural');
+});
+
+test('config : sha256 absent ou faux, sceneKind Glb d’E1 sans empreinte → procédural, signalé', () => {
+  expect(toEngineConfig(resp({ scene: scene({ sha256: undefined }) })).missing).toContain('scene.sha256');
+  expect(toEngineConfig(resp({ scene: scene({ sha256: 'xyz' }) })).sceneKind).toBe('Procedural');
+  const e1 = toEngineConfig(resp({ sceneKind: 'Glb', sceneUrl: '/media/expositions/test/a.glb' }));
+  expect(e1.sceneKind).toBe('Procedural');
+  expect(e1.missing).toContain('scene.sha256');
+});
+
+test('config : exposition sans scene (JSON par défaut) → strictement procédurale, rien de signalé en plus', () => {
+  const c = toEngineConfig(resp({}, HEMICYCLE));
+  expect(c.sceneKind).toBe('Procedural');
+  expect(c.sceneUrl).toBeNull();
+  expect(c.scene.kind).toBe('procedural');
+  expect(c.missing).toEqual([]);
+  expect(pickDecor(c)).toBe('Procedural');
+});
+
+// ---------------------------------------------------------------- emplacements et caméras
+
+test('glbSlots : blockout-v2 (Y-up) → ART_ALV-002 à (0 ; 1,6 ; −5,46) ± 1 cm (position_m du JSON), tourné vers l’entrée', () => {
+  // Le JSON de l'exposition place la toile à y = 5,46 (lookAt des caméras : 5,45) ; le GLB en float32 : −5,4600000381.
+  const nodes = nodesFromGltfJson(glbJson(BLOCKOUT));
+  const n = nodes.find((x) => x.name === 'ART_ALV-002');
+  expect(Math.abs(n.position[0] - 0)).toBeLessThanOrEqual(0.01);
+  expect(Math.abs(n.position[1] - 1.6)).toBeLessThanOrEqual(0.01);
+  expect(Math.abs(n.position[2] - -5.46)).toBeLessThanOrEqual(0.01);
+  expect(Math.abs(n.position[2] - -5.45)).toBeLessThanOrEqual(0.0101);   // valeur de la fiche, à 1 cm (arrondi float32)
+  const slots = readGlbSlots(nodes);
+  expect(slots.map((s) => s.name)).toEqual(['ART_ALV-002', 'ART_ALV-008']);
+  const s = slots[0];
+  expect(s.center.z).toBeCloseTo(1.6, 2);       // repère du JSON : Z vers le haut
+  expect(s.facing).toEqual({ x: 0, y: -1 });    // regarde le visiteur (vers l'entrée)
+  const st = checkStructure(nodes);
+  expect(st).toMatchObject({ ok: true, nav: false });
+  expect(st.warnings.join(' ')).toMatch(/NAV_FLOOR absent/);
+  expect(readGlbCameras(nodes).map((c) => c.id)).toEqual(expect.arrayContaining(['CAM_00_ENTREE', 'CAM_01_HALL', 'CAM_ALV-002']));
+});
+
+test('glbSlots : scène minimale → 2 emplacements, faces vers la salle, NAV_FLOOR et caméra du GLB', () => {
+  const nodes = nodesFromGltfJson(glbJson(MINIMAL));
+  const slots = readGlbSlots(nodes);
+  expect(slots).toEqual([
+    { name: 'ART_TEST-001', center: { x: 0, y: 4.96, z: 1.6 }, facing: { x: 0, y: -1 } },
+    { name: 'ART_TEST-002', center: { x: 4.96, y: 0, z: 1.5 }, facing: { x: -1, y: 0 } },
+  ]);
+  expect(checkStructure(nodes)).toMatchObject({ ok: true, nav: true, slots: 2 });
+  const cams = readGlbCameras(nodes, toEngineConfig(resp()).cameras);
+  expect(cams[0]).toMatchObject({ id: 'CAM_ENTREE', position: { x: 0, y: -4, z: 1.65 }, fov: 50 });
+  expect(checkStructure([{ name: 'WALL_A' }]).ok).toBe(false);   // ni ART_* ni sol
+});
+
+test('accrochage : par catalogSlug / catalogId, œuvres sans emplacement sur les libres (ordre de visite), débordement compté', () => {
+  const config = toEngineConfig(resp());
+  const slots = readGlbSlots(nodesFromGltfJson(glbJson(MINIMAL)));
+  // « aube » a son emplacement ; « reserve-non-publiee » n'est pas publiée → son emplacement est libre.
+  const r = hangOnGlbSlots([art(5, 'autre'), art(11, 'aube'), art(6, 'troisieme', 4000, 2000)], slots, config);
+  expect(r.placements.map((p) => [p.slot, p.artwork.slug, p.index])).toEqual([['ART_TEST-002', 'autre', 0], ['ART_TEST-001', 'aube', 1]]);
+  expect(r.left.map((a) => a.slug)).toEqual(['troisieme']);
+  const aube = r.placements.find((p) => p.slot === 'ART_TEST-001');
+  expect(aube.role).toBe('SIGNATURE');
+  expect(aube.height / aube.width).toBeCloseTo(4000 / 3000, 9);   // ratio du fichier réel, jamais étiré
+  expect(aube.fixedZ).toBe(true);
+  expect(aube.center).toEqual({ x: 0, y: 4.96, z: 1.6 });
+  // par catalogId seul
+  const byId = hangOnGlbSlots([art(11, 'slug-renomme')], slots, config);
+  expect(byId.placements[0].slot).toBe('ART_TEST-001');
+  // une seule œuvre publiée : l'autre emplacement reste VIDE (aucune œuvre de démonstration)
+  const one = hangOnGlbSlots([art(11, 'aube')], slots, config);
+  expect(one.placements).toHaveLength(1);
+  expect(one.emptySlots).toEqual(['ART_TEST-002']);
+  // chargement : la toile la plus proche du départ d'abord
+  const ranked = hangOnGlbSlots([art(5, 'autre'), art(11, 'aube')], slots, config, { x: 4, y: 0 });
+  expect(ranked.placements.find((p) => p.slot === 'ART_TEST-002').loadRank).toBe(0);
+});
+
+// ---------------------------------------------------------------- lumière cuite
+
+const lmMesh = (name, withUv1 = true, extras = { mimiarte_lightmap: 'LM_TEST' }) => {
+  const g = new PlaneGeometry(1, 1);
+  if (withUv1) g.setAttribute('uv1', new BufferAttribute(new Float32Array(8), 2));
+  const m = new MeshStandardMaterial({ color: '#d4c9bc' });
+  m.userData = { ...extras };
+  const mesh = new Mesh(g, m);
+  mesh.name = name;
+  return mesh;
+};
+
+test('lumière cuite : lightmap sur UV1 (channel === 1), matériau simple, aucune lumière du GLB, toile du GLB retirée', () => {
+  const root = new Group();
+  const wall = lmMesh('WALL_A');
+  const light = new PointLight('#fff', 10); light.name = 'L_SPOT';
+  const slot = new Group(); slot.name = 'ART_TEST-001';
+  const frame = new Mesh(new BoxGeometry(1, 1, 0.03), new MeshStandardMaterial()); frame.name = 'FRAME_TEST-001';
+  const canvas = new Mesh(new PlaneGeometry(1, 1), new MeshStandardMaterial()); canvas.name = 'TOILE_TEST-001';
+  slot.add(frame, canvas);
+  const nav = lmMesh('NAV_FLOOR');
+  root.add(wall, light, slot, nav);
+  const lm = new Texture();
+  const r = prepareGlbScene(root, new Map([['LM_TEST', lm]]));
+  expect(wall.material).toBeInstanceOf(MeshBasicMaterial);
+  expect(wall.material.lightMap).toBe(lm);
+  expect(lm.channel).toBe(1);
+  expect(wall.material.color.getHexString()).toBe('d4c9bc');
+  let lights = 0;
+  root.traverse((o) => { if (o.isLight) lights += 1; });
+  expect(lights).toBe(0);
+  expect(r.removedLights).toBe(1);
+  expect(slot.children.map((c) => c.name)).toEqual(['FRAME_TEST-001']);
+  expect(nav.visible).toBe(false);
+  root.traverse((o) => { if (o.isMesh) expect(o.castShadow || o.receiveShadow).toBe(false); });
+});
+
+test('lumière cuite : GLB sans lightmap → Lambert + ambiance douce signalée ; UV1 absente → pas de lightmap', () => {
+  const root = new Group();
+  const plain = lmMesh('WALL_B', false, {});
+  const noUv1 = lmMesh('WALL_C', false);
+  root.add(plain, noUv1);
+  const r = prepareGlbScene(root, new Map([['LM_TEST', new Texture()]]));
+  expect(r.baked).toBe(false);
+  expect(plain.material.type).toBe('MeshLambertMaterial');
+  expect(noUv1.material.lightMap ?? null).toBeNull();
+  expect(r.warnings.join(' ')).toMatch(/UV1 absente/);
+  expect(r.warnings.join(' ')).toMatch(/ambiance douce/);
+});
+
+test('toiles fidèles inchangées : MeshBasicMaterial, toneMapped === false, sRGB', () => {
+  const m = createArtworkMaterial(new Texture());
+  expect(m).toBeInstanceOf(MeshBasicMaterial);
+  expect(m.toneMapped).toBe(false);
+  expect(m.map.colorSpace).toBe('srgb');
+});
+
+// ---------------------------------------------------------------- collisions
+
+const room = () => {
+  const root = new Group();
+  const floor = new Mesh(new PlaneGeometry(10, 10).rotateX(-Math.PI / 2), new MeshBasicMaterial()); floor.name = 'NAV_FLOOR';
+  const step = new Mesh(new BoxGeometry(2, 0.2, 2).translate(3, 0.1, 3), new MeshBasicMaterial()); step.name = 'NAV_FLOOR';
+  const wall = new Mesh(new PlaneGeometry(10, 3).translate(0, 1.5, -4), new MeshBasicMaterial()); wall.name = 'COL_A';
+  const visible = new Mesh(new PlaneGeometry(10, 3).translate(0, 1.5, -4.5), new MeshBasicMaterial()); visible.name = 'WALL_A';
+  root.add(floor, step, wall, visible);
+  prepareGlbScene(root);
+  return buildCollider(root);
+};
+
+test('collisions : COL_* prioritaire sur WALL_*, le mur arrête à la marge, le sol est suivi, hors du sol refusé', () => {
+  const c = room();
+  expect(c.walls.map((w) => w.name)).toEqual(['COL_A']);
+  expect(eyeAt(c, 0, 0, 1.65)).toBeCloseTo(1.65, 6);
+  expect(eyeAt(c, 3, 3, 1.65)).toBeCloseTo(1.85, 6);                 // marche de 20 cm : yeux relevés
+  const blocked = stepTo(c, [0, 1.65, 0], [0, 1.65, -6], { margin: 0.45, eyeHeight: 1.65 });
+  expect(blocked.blocked).toBe(true);
+  expect(blocked.position[2]).toBeCloseTo(-3.55, 6);                  // mur à −4, marge 0,45
+  const free = stepTo(c, [0, 1.65, 0], [2, 1.65, 2], { margin: 0.45, eyeHeight: 1.65 });
+  expect(free).toMatchObject({ blocked: false, refused: false });
+  expect(stepTo(c, [0, 1.65, 0], [0, 1.65, 9], {}).refused).toBe(true);   // hors du sol
+  // point de vue calculé derrière un mur : ramené devant
+  const v = settleView(c, { position: [0, 1.6, -7], lookAt: [0, 1.6, 1] }, { margin: 0.45, eyeHeight: 1.65 });
+  expect(v.position[2]).toBeCloseTo(-3.55, 6);
+});
+
+test('collisions : sans COL_*, les murs WALL_* servent', () => {
+  const root = new Group();
+  const wall = new Mesh(new PlaneGeometry(4, 3), new MeshBasicMaterial()); wall.name = 'WALL_X';
+  root.add(wall);
+  expect(buildCollider(root).walls).toEqual([wall]);
+});
+
+// ---------------------------------------------------------------- chargement et repli
+
+const stream = (buf, size = 4096) => ({
+  getReader: () => {
+    let at = 0;
+    return { read: async () => (at >= buf.length ? { done: true } : { done: false, value: new Uint8Array(buf.subarray(at, (at += size))) }) };
+  },
+});
+const okFetch = (buf) => jest.fn(async () => ({ ok: true, status: 200, headers: { get: () => String(buf.length) }, body: stream(buf) }));
+const opts = (fetchImpl, extra = {}) => ({ fetchImpl, subtle: webcrypto.subtle, resolveUrl: (u) => u, ...extra });
+
+test('chargement : flux avec progression réelle, sha256 vérifié avant analyse', async () => {
+  const progress = [];
+  const buf = await fetchVerifiedGlb(pickVariant(scene(), false), opts(okFetch(MINIMAL), { onProgress: (p) => progress.push(p) }));
+  expect(buf.byteLength).toBe(MINIMAL.length);
+  expect(progress.length).toBeGreaterThan(1);
+  expect(progress[progress.length - 1]).toBe(1);
+});
+
+test.each([
+  ['404', () => jest.fn(async () => ({ ok: false, status: 404, headers: { get: () => null } })), scene(), 'HTTP'],
+  ['sha256 différent', () => okFetch(MINIMAL), scene({ sha256: 'b'.repeat(64) }), 'SHA256'],
+  ['octets annoncés > plafond', () => okFetch(MINIMAL), scene({ bytes: SCENE_HARD_CAP_BYTES + 1 }), 'PLAFOND'],
+  ['réseau', () => jest.fn(async () => { throw new Error('hors ligne'); }), scene(), 'RESEAU'],
+])('repli : %s → SceneLoadError %s', async (_, makeFetch, sc, code) => {
+  const f = makeFetch();
+  await expect(fetchVerifiedGlb(pickVariant(sc, false), opts(f))).rejects.toMatchObject({ code });
+  if (code === 'PLAFOND') expect(f).not.toHaveBeenCalled();   // aucun téléchargement au-delà du plafond
+});
+
+test('repli : délai dépassé → DELAI', async () => {
+  const hang = jest.fn((url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))));
+  await expect(fetchVerifiedGlb(pickVariant(scene(), false), opts(hang, { timeoutMs: 30 }))).rejects.toMatchObject({ code: 'DELAI' });
+});
+
+test('repli : octets reçus au-delà du plafond en cours de flux → PLAFOND', async () => {
+  const f = jest.fn(async () => ({ ok: true, status: 200, headers: { get: () => null }, body: stream(MINIMAL, 1000) }));
+  await expect(fetchVerifiedGlb(pickVariant(scene({ bytes: null }), false), opts(f, { maxBytes: 2000 }))).rejects.toMatchObject({ code: 'PLAFOND' });
+});
+
+test('repli : GLB corrompu → ANALYSE', async () => {
+  const bad = Buffer.from(MINIMAL); bad.write('XXXX', 0, 'ascii');
+  await expect(parseGlb(asArrayBuffer(bad), new GLTFLoader())).rejects.toBeInstanceOf(SceneLoadError);
+  await expect(parseGlb(asArrayBuffer(bad.subarray(0, 40)), new GLTFLoader())).rejects.toMatchObject({ code: expect.stringMatching(/ANALYSE|EXTENSION/) });
+});
+
+test('variante mobile choisie sur petit écran si elle existe, budget signalé', () => {
+  const sc = toEngineConfig(resp({ scene: scene({ bytes: 5 * 1024 * 1024, mobile: scene({ url: '/media/expositions/t/m.glb', bytes: 3 * 1024 * 1024 }) }) })).scene;
+  expect(pickVariant(sc, true)).toMatchObject({ url: '/media/expositions/t/m.glb', mobile: true, overBudget: true });
+  expect(pickVariant(sc, false)).toMatchObject({ mobile: false, overBudget: true });
+  expect(pickVariant({ ...sc, mobile: undefined }, true).mobile).toBe(false);
+});
+
+test('chaîne complète : blockout-v2 → vérifié, analysé, emplacements et sol (FLOOR_*) ; toile du GLB retirée', async () => {
+  const sc = { kind: 'glb', url: '/media/expositions/t/b.glb', sha256: sha(BLOCKOUT), bytes: BLOCKOUT.length, budget: { timeoutS: 20 } };
+  const d = await loadGlbDecor({ scene: sc, mobile: false, loader: new GLTFLoader(), fetchOptions: opts(okFetch(BLOCKOUT)) });
+  expect(d.slots.map((s) => s.name)).toEqual(['ART_ALV-002', 'ART_ALV-008']);
+  expect(d.collider.floors.length).toBeGreaterThan(0);
+  expect(d.baked).toBe(false);
+  expect(d.warnings.join(' ')).toMatch(/NAV_FLOOR absent/);
+  expect(d.root.getObjectByName('TOILE_ALV-002')).toBeUndefined();
+  expect(d.root.getObjectByName('FRAME_ALV-002')).toBeDefined();
+  let lights = 0;
+  d.root.traverse((o) => { if (o.isLight) lights += 1; });
+  expect(lights).toBe(0);
+});
+
+test('chaîne complète : sha256 faux → rien n’est analysé', async () => {
+  const loader = new GLTFLoader();
+  const parse = jest.spyOn(loader, 'parse');
+  await expect(loadGlbDecor({ scene: scene({ sha256: 'c'.repeat(64) }), loader, fetchOptions: opts(okFetch(MINIMAL)) }))
+    .rejects.toMatchObject({ code: 'SHA256' });
+  expect(parse).not.toHaveBeenCalled();
+});
+
+test('repli dans le moteur : le décor GLB signale une erreur → décor procédural, statut et code pour l’admin', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const Failing = ({ onFail }) => {
+    useEffect(() => { onFail(new SceneLoadError('SHA256', 'empreinte différente')); }, [onFail]);
+    return <p>décor glb</p>;
+  };
+  const statuses = [];
+  const config = toEngineConfig(resp({ scene: scene() }));
+  render(<Decor config={config} loader={() => Promise.resolve({ default: Failing })}
+    procedural={() => <p>décor procédural</p>} onStatus={(s) => statuses.push(s)} />);
+  expect(await screen.findByText('décor procédural')).toBeInTheDocument();
+  await waitFor(() => expect(statuses[statuses.length - 1]).toEqual({ decor: 'procedural', error: 'SHA256' }));
+  expect(warn.mock.calls[0][0]).toMatch(/SHA256/);
+  warn.mockRestore();
+});
+
+test('GLB de test : scène minimale déterministe (< 30 Ko), blockout-v2 identique à la source', () => {
+  expect(MINIMAL.length).toBeLessThan(30 * 1024);
+  expect(sha(MINIMAL)).toBe('8fdea15d3e60bbb2ef5050e6cac10f2e34554ec5082642d68780e20c2c36a49a');
+  expect(sha(BLOCKOUT)).toBe('df785bac5da3353487bb45d1198cb14d0ea69059aff4967e9020314b24dc1502');
+  const j = glbJson(MINIMAL);
+  expect(j.materials[0].extras.mimiarte_lightmap).toBe('LM_TEST');
+  expect(Object.keys(j.meshes[0].primitives[0].attributes)).toEqual(['POSITION', 'NORMAL', 'TEXCOORD_0', 'TEXCOORD_1']);
+});

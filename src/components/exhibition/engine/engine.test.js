@@ -190,20 +190,22 @@ test('réglage d’enduit : change le décor, jamais la couleur des toiles', () 
 
 // ---------------------------------------------------------------- décor et caméras
 
-test('décor : sceneKind GLB sans chargeur ou sceneUrl vide → décor procédural', () => {
-  expect(GLB_DECOR_LOADER).toBeNull();
+test('décor : sceneKind GLB sans chargeur, sans empreinte ou sceneUrl vide → décor procédural', () => {
+  expect(typeof GLB_DECOR_LOADER).toBe('function');   // E4 : chargeur GLB en morceau paresseux
   const loader = () => Promise.resolve({ default: () => null });
+  const scene = { sha256: 'a'.repeat(64) };
   expect(pickDecor({ sceneKind: 'Procedural' })).toBe('Procedural');
-  expect(pickDecor({ sceneKind: 'Glb', sceneUrl: '/scenes/a.glb' })).toBe('Procedural');   // pas de chargeur (E4)
-  expect(pickDecor({ sceneKind: 'Glb', sceneUrl: null }, loader)).toBe('Procedural');
+  expect(pickDecor({ sceneKind: 'Glb', sceneUrl: '/scenes/a.glb', scene }, null)).toBe('Procedural');   // pas de chargeur
+  expect(pickDecor({ sceneKind: 'Glb', sceneUrl: '/scenes/a.glb' }, loader)).toBe('Procedural');        // pas d'empreinte
+  expect(pickDecor({ sceneKind: 'Glb', sceneUrl: null, scene }, loader)).toBe('Procedural');
   expect(pickDecor(toEngineConfig(response([], {}, { sceneKind: 'Glb', sceneUrl: '   ' })), loader)).toBe('Procedural');
-  expect(pickDecor({ sceneKind: 'Glb', sceneUrl: '/scenes/a.glb' }, loader)).toBe('Glb');
+  expect(pickDecor({ sceneKind: 'Glb', sceneUrl: '/scenes/a.glb', scene }, loader)).toBe('Glb');
 });
 
 test('décor : GLB en échec de chargement → repli sur le décor procédural sans casser la page', async () => {
   const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
   const Procedural = () => <p>décor procédural</p>;
-  render(<Decor config={{ sceneKind: 'Glb', sceneUrl: '/scenes/absent.glb' }} loader={() => Promise.reject(new Error('404'))}
+  render(<Decor config={{ sceneKind: 'Glb', sceneUrl: '/scenes/absent.glb', scene: { sha256: 'a'.repeat(64) } }} loader={() => Promise.reject(new Error('404'))}
     procedural={Procedural} />);
   expect(await screen.findByText('décor procédural')).toBeInTheDocument();
   await new Promise((r) => setTimeout(r, 20));
@@ -245,7 +247,7 @@ test('un seul moteur : aucun nom ni code d’exposition dans engine/ ni dans l�
   walk(__dirname);
   files.push(path.join(__dirname, '../../../lib/content/exhibitionConfig.js'));
   expect(files.length).toBeGreaterThanOrEqual(9);
-  const forbidden = /EXPO-[A-Z]|H[ée]micycle|Hemicycle|Alluvions|Horizons/i;
+  const forbidden = /EXPO-[A-Z]|H[ée]micycle|Hemicycle|Alluvions|Horizons|ALV-\d/i;
   const found = files.filter((f) => forbidden.test(fs.readFileSync(f, 'utf8'))).map((f) => path.basename(f));
   expect(found).toEqual([]);
 });

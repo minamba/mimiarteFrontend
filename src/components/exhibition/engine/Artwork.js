@@ -75,9 +75,11 @@ const Artwork = ({ placement, url, rules, lightColor, enabled, maxTexture, onLoa
     return () => { alive = false; };
   }, [enabled, url, maxTexture]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const size = loaded?.texture && loaded.width && loaded.height
+  const fitted = loaded?.texture && loaded.width && loaded.height
     ? fitToFile(placement, loaded.width, loaded.height, rules)
     : { width: placement.width, height: placement.height, z: placement.center.z };
+  // Emplacement d'un décor GLB : hauteur du centre = celle de l'emplacement (fixedZ), pas la ligne d'accrochage.
+  const size = placement.fixedZ ? { ...fitted, z: placement.center.z } : fitted;
 
   const material = useMemo(() => (loaded?.texture ? createArtworkMaterial(loaded.texture) : null), [loaded]);
   const waiting = useMemo(() => new MeshBasicMaterial({ color: '#e9e4da', toneMapped: false }), []);

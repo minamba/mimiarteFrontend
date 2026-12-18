@@ -7,7 +7,8 @@ import { toThree } from '../../../lib/content/exhibitionConfig';
 
 const horizontal = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-const asTarget = (cam, fallbackFov) => ({
+const asTarget = (cam, fallbackFov, computed = false) => ({
+  computed,   // point de vue calculé (pas une caméra nommée) : seul lui peut être recalé par les collisions
   position: toThree(cam.position),
   lookAt: toThree(cam.lookAt),
   fov: cam.fov ?? fallbackFov,
@@ -24,7 +25,7 @@ export const cameraForView = (view, config, layout) => {
   const fallbackFov = start?.fov ?? 50;
 
   if (typeof view === 'number') {
-    const p = layout.placements[view];
+    const p = layout.placements.find((x) => x.index === view);
     if (!p) return start ? asTarget(start, fallbackFov) : null;
     // Caméra du JSON qui regarde cet emplacement (à 1,5 m près : deux œuvres par travée restent sur la même caméra).
     const near = cams
@@ -40,7 +41,7 @@ export const cameraForView = (view, config, layout) => {
     // Aucune caméra prévue : recul proportionné à l'œuvre, à hauteur des yeux, dans l'axe du mur.
     const distance = Math.max(3.5, 1.7 * Math.max(p.width, p.height));
     const position = { x: p.center.x + p.facing.x * distance, y: p.center.y + p.facing.y * distance, z: config.navigation.eyeHeight - 0.03 };
-    return asTarget({ position, lookAt: { ...p.center }, fov: 45 }, fallbackFov);
+    return asTarget({ position, lookAt: { ...p.center }, fov: 45 }, fallbackFov, true);
   }
 
   if (view === 'overview') {

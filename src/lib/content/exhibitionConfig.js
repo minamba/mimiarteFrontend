@@ -30,6 +30,7 @@ export const DEFAULTS = Object.freeze({
   mullionWidth: 0.08,
   alcove: { width: 3.2, depth: 0.9, height: 2.6, benchHeight: 0.45, benchDepth: 0.55, slitWidth: 0.3, slitHeight: 2.4, slitSill: 0.6 },
   eyeHeight: 1.65,
+  collisionMargin: 0.45,
   hangingCenter: 1.55,
   tallThreshold: 1.5,
   tallBottom: 0.8,
@@ -104,13 +105,73 @@ const readCameras = (raw, missing) => {
   }));
 };
 
-// Visite guidée écrite en texte : on garde, dans l'ordre, les identifiants de caméras qui existent vraiment.
+// Visite guidée écrite en texte (ou en liste) : on garde, dans l'ordre, les identifiants de caméras qui existent vraiment.
 export const tourIds = (text, cameras) => {
-  if (typeof text !== 'string') return [];
+  const source = Array.isArray(text) ? text.filter((s) => typeof s === 'string').join(' ') : text;
+  if (typeof source !== 'string') return [];
   const known = new Set(cameras.map((c) => c.id));
-  return [...text.matchAll(/[A-Za-z][A-Za-z0-9_+-]*/g)].map((m) => m[0]).filter((id) => known.has(id))
+  return [...source.matchAll(/[A-Za-z][A-Za-z0-9_+-]*/g)].map((m) => m[0]).filter((id) => known.has(id))
     .filter((id, i, all) => all.indexOf(id) === i);
 };
+
+// ---------------------------------------------------------------- décor GLB (E4)
+// Contrat : cerveau/memoire/fiches/conventions-glb-exposition.md. Le décor GLB n'est choisi que si l'URL est sûre
+// (chemin du site, jamais un domaine tiers) ET si l'empreinte sha256 est connue (vérifiée avant l'analyse).
+export const SCENE_HARD_CAP_BYTES = 10 * 1024 * 1024;   // plafond dur : au-delà, aucun téléchargement
+export const SCENE_DEFAULT_BUDGET = Object.freeze({ desktopBytes: 4 * 1024 * 1024, mobileBytes: 2.5 * 1024 * 1024, timeoutS: 20 });
+
+// URL acceptée : chemin relatif au site (« /… », jamais « //… »), sans « .. », sans schéma ni domaine.
+export const isSafeSceneUrl = (url) => typeof url === 'string'
+  && /^\/(?!\/)[A-Za-z0-9._~\-/%]+\.glb$/i.test(url.trim())
+  && !url.split('/').includes('..');
+
+const SHA256 = /^[0-9a-f]{64}$/;
+
+const readVariant = (raw, path, missing) => {
+  if (!raw || typeof raw !== 'object') { missing.push(path); return null; }
+  const url = typeof raw.url === 'string' ? raw.url.trim() : null;
+  const sha256 = typeof raw.sha256 === 'string' ? raw.sha256.trim().toLowerCase() : null;
+  const bytes = Number.isInteger(raw.bytes) && raw.bytes > 0 ? raw.bytes : null;
+  if (!isSafeSceneUrl(url)) { missing.push(`${path}.url`); return null; }
+  if (!sha256 || !SHA256.test(sha256)) { missing.push(`${path}.sha256`); return null; }
+  if (bytes === null) missing.push(`${path}.bytes`);
+  return { url, sha256, bytes };
+};
+
+/**
+ * Bloc scene : réponse de l'API (exhibition.scene) d'abord, puis JSON de l'exposition (config.scene), puis
+ * sceneKind/sceneUrl d'E1 (sans empreinte : refusé, signalé). Tout champ manquant ou invalide → procédural.
+ * @returns {{ kind:'procedural'|'glb', url?, sha256?, bytes?, mobile?, budget }}
+ */
+export const readScene = (info, config, missing) => {
+  const raw = (info?.scene && typeof info.scene === 'object' ? info.scene : null)
+    ?? (config?.scene && typeof config.scene === 'object' ? config.scene : null)
+    ?? (String(info?.sceneKind ?? '').toLowerCase() === 'glb' ? { kind: 'glb', url: info.sceneUrl } : null);
+  const b = raw?.budget ?? {};
+  const budget = {
+    desktopBytes: num(b.desktopBytes) ?? SCENE_DEFAULT_BUDGET.desktopBytes,
+    mobileBytes: num(b.mobileBytes) ?? SCENE_DEFAULT_BUDGET.mobileBytes,
+    timeoutS: num(b.timeoutS) ?? SCENE_DEFAULT_BUDGET.timeoutS,
+  };
+  const procedural = { kind: 'procedural', budget };
+  if (!raw || String(raw.kind ?? '').toLowerCase() !== 'glb') return procedural;
+  const main = readVariant(raw, 'scene', missing);
+  if (!main) return procedural;
+  const mobile = raw.mobile ? readVariant(raw.mobile, 'scene.mobile', missing) : null;
+  return { kind: 'glb', ...main, ...(mobile ? { mobile } : {}), budget };
+};
+
+// Emplacements nommés du JSON (artworks[].id) : œuvre du catalogue attendue (slug / id), rôle, mur utilisable.
+const readArtworkRefs = (raw) => (Array.isArray(raw) ? raw : [])
+  .filter((a) => typeof a?.id === 'string' && a.id.trim())
+  .map((a) => ({
+    slot: `ART_${a.id.trim().replace(/^ART_/, '')}`,
+    catalogSlug: typeof a.catalogSlug === 'string' ? a.catalogSlug : null,
+    catalogId: Number.isInteger(a.catalogId) ? a.catalogId : null,
+    role: a.role === 'SIGNATURE' ? 'SIGNATURE' : 'COLLECTION',
+    maxWidth: num(a.usableWall_m?.maxArtworkWidth),
+    maxHeight: num(a.usableWall_m?.maxArtworkHeight),
+  }));
 
 // Réglage → valeur de preset (couleur). Code inconnu : défaut du JSON, sinon défaut sûr.
 const presetHex = (params, key, value, fallback, missing) => {
@@ -198,6 +259,7 @@ export const toEngineConfig = (response) => {
   const navigation = {
     start: cameras.some((c) => c.id === nav.start) ? nav.start : (tour[0] ?? cameras[0]?.id ?? null),
     eyeHeight: num(nav.eyeHeight_m) ?? DEFAULTS.eyeHeight,
+    collisionMargin: num(nav.collisionMargin_m) ?? DEFAULTS.collisionMargin,
     tour,
   };
 
@@ -221,12 +283,16 @@ export const toEngineConfig = (response) => {
     sunElevationDeg: num(sun.elevation_deg) ?? 60,
   };
 
-  const sceneKind = typeof info.sceneKind === 'string' ? info.sceneKind : 'Procedural';
   if (typeof info.sceneKind !== 'string') missing.push('sceneKind');
+  // Décor : 'Glb' seulement si le bloc scene est complet et sûr (URL du site + sha256) ; sinon 'Procedural'.
+  const scene = readScene(info, config, missing);
+  const sceneKind = scene.kind === 'glb' ? 'Glb' : 'Procedural';
 
   return {
     sceneKind,
-    sceneUrl: typeof info.sceneUrl === 'string' && info.sceneUrl.trim() ? info.sceneUrl.trim() : null,
+    sceneUrl: scene.kind === 'glb' ? scene.url : null,
+    scene,
+    artworkRefs: readArtworkRefs(config.artworks),
     geometry,
     modes: readModes(rulesBlock.capacityModes, missing),
     slots: readSlots(config.artworks, missing),
