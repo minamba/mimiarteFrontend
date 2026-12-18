@@ -22,7 +22,7 @@ const order = {
 const purchases = () => (window.fbq?.queue ?? []).map((a) => Array.from(a)).filter((c) => c[0] === 'track' && c[1] === 'Purchase');
 const renderDone = () => render(
   <Provider store={createStore(rootReducer)}>
-    <MemoryRouter initialEntries={['/checkout/termine?jeton=abc&commande=MA-2026-0042']}><CheckoutDonePage /></MemoryRouter>
+    <MemoryRouter initialEntries={['/commande/merci?jeton=abc&commande=MA-2026-0042']}><CheckoutDonePage /></MemoryRouter>
   </Provider>,
 );
 
@@ -36,7 +36,7 @@ beforeEach(() => {
   // eslint-disable-next-line testing-library/no-node-access
   document.querySelectorAll('script[src*="facebook.net"]').forEach((s) => s.remove());
   navigator.sendBeacon = jest.fn(() => true);
-  window.history.replaceState({}, '', '/checkout/termine');
+  window.history.replaceState({}, '', '/commande/merci');
   trackOrder.mockReset();
   trackOrder.mockResolvedValue({ data: order });
 });

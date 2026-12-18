@@ -125,6 +125,20 @@ describe('pages vues', () => {
     expect(tracks()).toEqual([]);
   });
 
+  test('pages à jeton personnel (suivi, avis, désinscription, paiement test) : rien ; confirmation : pas de PageView', () => {
+    loadPixel(ID, GRANTED);
+    ['/suivi/abc123', '/en/suivi/abc123', '/avis/abc123', '/desinscription', '/commande/paiement-test', '/commande/merci']
+      .forEach((p) => { goTo(p); pixelPageView(p); });
+    goTo('/suivi/abc123');
+    trackEvent('add_to_cart', { slug: 'aube', value: 10 });
+    expect(tracks()).toEqual([]);
+    goTo('/commande/merci');
+    trackEvent('purchase', { value: 10, orderNumber: 'MA-1', slugs: ['aube'] });
+    expect(tracks().map((c) => c[1])).toEqual(['Purchase']);
+    goTo('/avis'); pixelPageView('/avis');   // liste publique des avis : autorisée
+    expect(tracks().map((c) => c[1])).toEqual(['Purchase', 'PageView']);
+  });
+
   test('sans pixel chargé : rien (pas de fbq créé)', () => {
     expect(pixelPageView('/')).toBe(false);
     expect(window.fbq).toBeUndefined();
@@ -150,7 +164,7 @@ describe('événements du suivi central', () => {
   });
 
   test('Purchase avec {eventID: numéro de commande}', () => {
-    goTo('/checkout/termine');
+    goTo('/commande/merci');
     trackEvent('purchase', { value: 250, orderNumber: 'MA-2026-0042', slugs: ['aube'] });
     expect(tracks()).toEqual([
       ['track', 'Purchase', { content_ids: ['aube'], content_type: 'product', value: 250, currency: 'EUR' }, { eventID: 'MA-2026-0042' }],
@@ -158,7 +172,7 @@ describe('événements du suivi central', () => {
   });
 
   test('liste blanche : un objet commande avec e-mail, nom, téléphone, adresse → aucun champ personnel', () => {
-    goTo('/checkout/termine');
+    goTo('/commande/merci');
     const order = {
       number: 'MA-2026-0043', total: 99, email: 'camille@example.com', firstName: 'Camille', lastName: 'Essai',
       phone: '+33612345678', address: '12 rue des Arts', city: 'Paris', postalCode: '75011',

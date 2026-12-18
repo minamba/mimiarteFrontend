@@ -1,3 +1,4 @@
+import { splitLangPath } from '../i18n/languages';
 import { isExcludedPath, isStaffDevice, pageInfo } from './tracker';
 
 // PIXEL META (Facebook, Instagram) — chargé UNIQUEMENT après la case « Publicité (Meta) » du bandeau (consentement
@@ -12,6 +13,12 @@ const PIXEL_ID = /^\d{10,20}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,149}$/i;
 const ORDER_NUMBER = /^[A-Za-z0-9-]{1,40}$/;
 const COOKIES = ['_fbp', '_fbc'];
+// Le vrai fbevents.js joint l'adresse complète de la page (paramètre dl) à chaque envoi : jamais de pixel sur une page
+// dont l'adresse porte un jeton personnel (suivi de commande, avis, désinscription, paiement test). La confirmation
+// (/commande/merci?jeton=…) n'envoie que Purchase, pas de PageView (voir le compte rendu : jeton dans dl).
+const TOKEN_PAGE = /^\/(suivi|avis)\/[^/]+|^\/desinscription(\/|$)|^\/commande\/paiement-test(\/|$)/;
+const NO_PAGEVIEW = /^\/commande\/merci(\/|$)/;
+const rest = (path) => splitLangPath(path ?? '').rest;
 
 // Noms d'événements Meta pour les événements du suivi central (tracker.trackEvent).
 const PIXEL_EVENTS = {
@@ -29,7 +36,7 @@ export const isPixelActive = () => state.loadedId !== null && state.granted && t
 export const resetPixel = () => { state.loadedId = null; state.granted = false; state.lastPath = null; };
 
 const currentPath = () => (typeof window !== 'undefined' ? window.location.pathname : '/');
-const excluded = (path) => isStaffDevice() || isExcludedPath(path);
+const excluded = (path) => isStaffDevice() || isExcludedPath(path) || TOKEN_PAGE.test(rest(path));
 
 // Stub officiel de Meta : les appels faits avant l'arrivée du script sont mis en file et rejoués par lui.
 const installStub = () => {
@@ -128,7 +135,7 @@ export const pixelEvent = (name, data = {}) => {
  * Une seule fois par adresse consécutive ; sur une page d'œuvre, ViewContent suit (sans prix : pas de value).
  */
 export const pixelPageView = (path = currentPath()) => {
-  if (!isPixelActive() || !path || excluded(path) || state.lastPath === path) return false;
+  if (!isPixelActive() || !path || excluded(path) || NO_PAGEVIEW.test(rest(path)) || state.lastPath === path) return false;
   state.lastPath = path;
   window.fbq('track', 'PageView');
   const { artworkSlug } = pageInfo(path);
