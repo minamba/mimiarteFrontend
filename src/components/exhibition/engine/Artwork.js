@@ -41,9 +41,10 @@ export const loadArtworkTexture = (url, maxSize) => new Promise((resolve, reject
   img.src = url;
 });
 
-// Taille finale : pixels du fichier chargé (la référence), mêmes bornes que l'accrochage.
+// Taille finale : pixels du fichier chargé (la référence), mêmes bornes et même format exposé que l'accrochage.
 export const fitToFile = (placement, fileW, fileH, rules) => {
-  const { width, height } = sizeFor({ area: placement.limits.area, pxW: fileW, pxH: fileH, maxW: placement.limits.maxW, maxH: placement.limits.maxH });
+  const { area, maxW, maxH, format = null } = placement.limits;
+  const { width, height } = sizeFor({ area, pxW: fileW, pxH: fileH, maxW, maxH, format });
   return { width, height, z: hangingZ(height, rules) };
 };
 

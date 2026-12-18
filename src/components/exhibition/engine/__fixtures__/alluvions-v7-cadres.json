@@ -1,0 +1,376 @@
+{
+ "_lisezmoi": "Données tirées des fichiers réels (outil extraire-fixture-alluvions-v7.mjs, Mins-PC 18/12/2026) : emplacements ART_* et cadres FRAME_* du GLB Alluvions v7 (bornes POSITION de leur maillage, nœud cadre sans transformation), artworks[] de exposition-alluvions.json (id, role, displayFormatCm tels quels), pixels des 8 images publiées. Ne pas retoucher à la main.",
+ "provenance": {
+  "glbSha256": "d304ec1e7c94971881635cf7f1627f790b06e721dc51c61dd9dead25fbddcf29",
+  "glbBytes": 4507716,
+  "configSha256": "4643cf52c30ce8d9ef8a46282caca0e9b564db682756e043ac168725bdf78ef7",
+  "configVersion": "0.2.0-blockout (18/12/2026, Zakariya) : arbitrages du blockout v1, voir validation-blockout-v1.md",
+  "oeuvresSha256": "0783aa5f6563bb64522d48c37a3d4285fea74b4eaffeb113bc75c38f3420a32a"
+ },
+ "slots": [
+  {
+   "name": "ART_ALV-001",
+   "translation": [
+    -4.6862998,
+    1.54999995,
+    -9.37699986
+   ],
+   "rotation": [
+    0,
+    0.866025388,
+    0,
+    0.49999997
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-001",
+     "min": [
+      -0.421005249,
+      -0.520996094,
+      -0.00500011444
+     ],
+     "max": [
+      0.421005249,
+      0.520996094,
+      0.029999733
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ART_ALV-002",
+   "translation": [
+    0,
+    1.60000002,
+    -5.46000004
+   ],
+   "rotation": [
+    0,
+    -1,
+    0,
+    4.37113883e-8
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-002",
+     "min": [
+      -0.54598999,
+      -0.721008301,
+      -0.00500011444
+     ],
+     "max": [
+      0.54598999,
+      0.721008301,
+      0.029999733
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ART_ALV-003",
+   "translation": [
+    -5,
+    1.5,
+    -16.0400009
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-003",
+     "min": [
+      -0.770996094,
+      -0.395996094,
+      -0.00500011444
+     ],
+     "max": [
+      0.770996094,
+      0.395996094,
+      0.029999733
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ART_ALV-004",
+   "translation": [
+    -7.4362998,
+    1.54999995,
+    -14.1400003
+   ],
+   "rotation": [
+    0,
+    0.866025388,
+    0,
+    0.49999997
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-004",
+     "min": [
+      -0.520996094,
+      -0.395996094,
+      -0.00500011444
+     ],
+     "max": [
+      0.520996094,
+      0.395996094,
+      0.029999733
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ART_ALV-005",
+   "translation": [
+    7.9362998,
+    1.54999995,
+    -15.0059996
+   ],
+   "rotation": [
+    0,
+    -0.866025388,
+    0,
+    0.49999997
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-005",
+     "min": [
+      -0.421005249,
+      -0.621002197,
+      -0.00500011444
+     ],
+     "max": [
+      0.421005249,
+      0.621002197,
+      0.029999733
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ART_ALV-006",
+   "translation": [
+    17.4717007,
+    1.5,
+    -4.88199997
+   ],
+   "rotation": [
+    0,
+    0.5,
+    0,
+    0.866025388
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-006",
+     "min": [
+      -0.520996094,
+      -0.520996094,
+      -0.00500011444
+     ],
+     "max": [
+      0.520996094,
+      0.520996094,
+      0.029999733
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ART_ALV-007",
+   "translation": [
+    5,
+    1.45000005,
+    -16.0400009
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-007",
+     "min": [
+      -0.470993042,
+      -0.380996704,
+      -0.00500011444
+     ],
+     "max": [
+      0.470993042,
+      0.380996704,
+      0.029999733
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ART_ALV-008",
+   "translation": [
+    4.6862998,
+    1.5,
+    -9.37699986
+   ],
+   "rotation": [
+    0,
+    -0.866025388,
+    0,
+    0.49999997
+   ],
+   "frames": [
+    {
+     "name": "FRAME_ALV-008",
+     "min": [
+      -0.621002197,
+      -0.421005249,
+      -0.00500011444
+     ],
+     "max": [
+      0.621002197,
+      0.421005249,
+      0.029999733
+     ]
+    }
+   ]
+  }
+ ],
+ "configArtworks": [
+  {
+   "id": "ART_ALV-002",
+   "role": "SIGNATURE",
+   "displayFormatCm": {
+    "width": 105,
+    "height": 140,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  },
+  {
+   "id": "ART_ALV-001",
+   "role": "ouverture des Crues",
+   "displayFormatCm": {
+    "width": 80,
+    "height": 100,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  },
+  {
+   "id": "ART_ALV-004",
+   "role": "panache",
+   "displayFormatCm": {
+    "width": 100,
+    "height": 75,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  },
+  {
+   "id": "ART_ALV-003",
+   "role": "nappe horizontale (pivot Crues/Laisses)",
+   "displayFormatCm": {
+    "width": 150,
+    "height": 75,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  },
+  {
+   "id": "ART_ALV-007",
+   "role": "echelle de la main (approche)",
+   "displayFormatCm": {
+    "width": 90,
+    "height": 72,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  },
+  {
+   "id": "ART_ALV-005",
+   "role": "un fil qui s'eteint",
+   "displayFormatCm": {
+    "width": 80,
+    "height": 120,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  },
+  {
+   "id": "ART_ALV-006",
+   "role": "oeuvre isolee, contemplation",
+   "displayFormatCm": {
+    "width": 100,
+    "height": 100,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  },
+  {
+   "id": "ART_ALV-008",
+   "role": "conclusion : une seule ligne d'eau",
+   "displayFormatCm": {
+    "width": 120,
+    "height": 80,
+    "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+   }
+  }
+ ],
+ "published": [
+  {
+   "slot": "ART_ALV-001",
+   "id": 7,
+   "slug": "alluvions-i",
+   "imageWidth": 1920,
+   "imageHeight": 2400
+  },
+  {
+   "slot": "ART_ALV-002",
+   "id": 1,
+   "slug": "confluence",
+   "imageWidth": 1800,
+   "imageHeight": 2400
+  },
+  {
+   "slot": "ART_ALV-003",
+   "id": 10,
+   "slug": "crue",
+   "imageWidth": 2000,
+   "imageHeight": 1000
+  },
+  {
+   "slot": "ART_ALV-004",
+   "id": 8,
+   "slug": "embouchure",
+   "imageWidth": 2000,
+   "imageHeight": 1500
+  },
+  {
+   "slot": "ART_ALV-005",
+   "id": 42,
+   "slug": "etiage",
+   "imageWidth": 1600,
+   "imageHeight": 2400
+  },
+  {
+   "slot": "ART_ALV-006",
+   "id": 9,
+   "slug": "bras-mort",
+   "imageWidth": 2000,
+   "imageHeight": 2000
+  },
+  {
+   "slot": "ART_ALV-007",
+   "id": 28,
+   "slug": "ridules",
+   "imageWidth": 2000,
+   "imageHeight": 1600
+  },
+  {
+   "slot": "ART_ALV-008",
+   "id": 2,
+   "slug": "laisse-de-crue",
+   "imageWidth": 2000,
+   "imageHeight": 1333
+  }
+ ]
+}

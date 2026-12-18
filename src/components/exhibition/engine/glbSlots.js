@@ -132,7 +132,8 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
  *     puis par nom ;
  *  3. plus d'œuvres que d'emplacements : les restantes ne sont pas accrochées (left, comptées) ;
  *  4. emplacement sans œuvre publiée : vide (jamais d'œuvre de démonstration).
- * Taille : règles d'E3 (surface cible, mur utilisable, ratio du fichier réel). Centre = origine de l'emplacement.
+ * Taille : format exposé artworks[].displayFormatCm s'il est donné (largeur du format, hauteur des pixels réels),
+ * sinon règles d'E3 (surface cible, mur utilisable, ratio du fichier réel). Centre = origine de l'emplacement.
  * Ordre de chargement (loadRank) : toiles les plus proches de la caméra de départ d'abord.
  * @param artworks œuvres dans l'ordre du modèle (index = vue de la page)
  */
@@ -173,7 +174,14 @@ export const hangOnGlbSlots = (artworks, slots, config, startPosition = null) =>
     const maxW = ref?.maxWidth ?? DEFAULTS.maxArtworkWidth;
     const maxH = ref?.maxHeight ?? DEFAULTS.maxArtworkHeight;
     const a = list[i];
-    const sized = sizeFor({ area, pxW: a.imageWidth, pxH: a.imageHeight, maxW, maxH });
+    // Format exposé de l'exposition (displayFormatCm) s'il est donné, sinon règle des m² (signature à part).
+    const format = ref?.displayFormatCm ?? null;
+    const sized = sizeFor({ area, pxW: a.imageWidth, pxH: a.imageHeight, maxW, maxH, format });
+    if (sized.overFormat) {
+      // eslint-disable-next-line no-console
+      console.warn(`[exposition] ${name} : image ${a.imageWidth}×${a.imageHeight} px et format exposé ${format.width}×${format.height} cm `
+        + `s'écartent de ${(sized.formatGap * 100).toFixed(2).replace('.', ',')} % (> 3 %) : largeur du format, hauteur tirée des pixels (jamais d'étirement)`);
+    }
     return {
       artwork: a,
       index: i,
@@ -185,7 +193,7 @@ export const hangOnGlbSlots = (artworks, slots, config, startPosition = null) =>
       height: sized.height,   // = largeur × px H / px L du fichier réel
       ratioKnown: sized.ratioKnown,
       area: round(sized.width * sized.height, 4),
-      limits: { area, maxW, maxH },
+      limits: { area, maxW, maxH, format },
       center: { ...slot.center },
       fixedZ: true,           // hauteur donnée par l'emplacement du décor
       facing: slot.facing,

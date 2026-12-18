@@ -78,6 +78,22 @@ const readModes = (raw, missing) => {
   return Object.keys(modes).length ? modes : { ...DEFAULTS.capacityModes };
 };
 
+/**
+ * Format exposé d'une œuvre (artworks[].displayFormatCm = { width, height } en cm), lecture PURE.
+ * Valide = deux nombres finis > 0 (type vérifié). Absent (undefined / null) : null sans message (règle des m²).
+ * Présent mais invalide (texte, 0, négatif, champ manquant, pas un objet) : null + avertissement console.
+ * @returns {{width:number, height:number}|null}
+ */
+export const readDisplayFormatCm = (raw, where = 'artworks[]') => {
+  if (raw === undefined || raw === null) return null;
+  const ok = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  if (typeof raw === 'object' && !Array.isArray(raw) && ok(raw.width) && ok(raw.height)) return { width: raw.width, height: raw.height };
+  if (where === null) return null;   // déjà signalé par l'appelant
+  // eslint-disable-next-line no-console
+  console.warn(`[exposition] ${where}.displayFormatCm invalide (${JSON.stringify(raw)}) : { width, height } en cm, nombres > 0 attendus ; règle des m² utilisée`);
+  return null;
+};
+
 // Emplacements d'accrochage décrits dans le JSON (artworks[]) : position, orientation, mur utilisable, rôle.
 const readSlots = (raw, missing) => {
   if (!Array.isArray(raw)) { missing.push('artworks'); return []; }
@@ -89,6 +105,8 @@ const readSlots = (raw, missing) => {
     facing: Array.isArray(s.facing) && s.facing.length >= 2 ? { x: s.facing[0], y: s.facing[1] } : null,
     maxWidth: num(s.usableWall_m?.maxArtworkWidth),
     maxHeight: num(s.usableWall_m?.maxArtworkHeight),
+    // entrée avec un id : déjà signalée par readArtworkRefs (un seul avertissement par œuvre)
+    displayFormatCm: readDisplayFormatCm(s.displayFormatCm, typeof s.id === 'string' && s.id.trim() ? null : `travée ${s.bay}`),
   }));
 };
 
@@ -186,6 +204,7 @@ const readArtworkRefs = (raw) => (Array.isArray(raw) ? raw : [])
     role: a.role === 'SIGNATURE' ? 'SIGNATURE' : 'COLLECTION',
     maxWidth: num(a.usableWall_m?.maxArtworkWidth),
     maxHeight: num(a.usableWall_m?.maxArtworkHeight),
+    displayFormatCm: readDisplayFormatCm(a.displayFormatCm, a.id.trim()),
   }));
 
 // Réglage → valeur de preset (couleur). Code inconnu : défaut du JSON, sinon défaut sûr.

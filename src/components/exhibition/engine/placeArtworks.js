@@ -14,8 +14,34 @@
 const rad = (deg) => (deg * Math.PI) / 180;
 const round = (v, d = 4) => Math.round(v * 10 ** d) / 10 ** d;
 
-// Taille affichée : surface cible, bornée par le mur ; hauteur tirée de la largeur et des pixels réels (ratio exact).
-export const sizeFor = ({ area, pxW, pxH, maxW, maxH }) => {
+// Format exposé donné par l'exposition (artworks[].displayFormatCm, lu et vérifié par exhibitionConfig.js) :
+// générique, aucune règle propre à une exposition ; absent ou invalide = règle des m².
+export const FORMAT_RATIO_TOLERANCE = 0.03;   // même tolérance qu'un format vendu (règle des proportions)
+
+/**
+ * Taille d'une toile au format exposé (fonction PURE). Largeur = format.width / 100 ; hauteur = largeur × px H / px L
+ * du fichier réel (jamais d'étirement, règle prioritaire des proportions) : elle vaut format.height / 100 quand les
+ * proportions coïncident. Pixels inconnus : format exact, provisoire. formatGap = |ratio image ÷ ratio format − 1| ;
+ * au-delà de 3 %, overFormat = true (à signaler : frameFits jugera le cadre).
+ */
+export const sizeForFormat = (format, pxW, pxH) => {
+  const width = format.width / 100;
+  if (!(pxW > 0 && pxH > 0)) return { width, height: format.height / 100, ratioKnown: false, source: 'format', formatGap: null, overFormat: false };
+  const formatGap = Math.abs((pxW / pxH) / (format.width / format.height) - 1);
+  return {
+    width,
+    height: (width * pxH) / pxW,
+    ratioKnown: true,
+    source: 'format',
+    formatGap,
+    overFormat: formatGap > FORMAT_RATIO_TOLERANCE,
+  };
+};
+
+// Taille affichée : format exposé s'il est donné (displayFormatCm), sinon surface cible bornée par le mur ;
+// hauteur tirée de la largeur et des pixels réels (ratio exact).
+export const sizeFor = ({ area, pxW, pxH, maxW, maxH, format = null }) => {
+  if (format) return sizeForFormat(format, pxW, pxH);
   if (!(pxW > 0 && pxH > 0)) {
     // Pixels inconnus : carré provisoire, recalculé par la toile dès que le fichier réel est chargé.
     const side = Math.min(Math.sqrt(area), maxW, maxH);
@@ -69,6 +95,7 @@ const slotFor = (bay, config) => {
     facing,
     maxWidth: fromJson?.maxWidth ?? config.rules.maxArtworkWidth ?? 2.6,
     maxHeight: fromJson?.maxHeight ?? config.rules.maxArtworkHeight ?? 1.7,
+    format: fromJson?.displayFormatCm ?? null,   // format exposé (exhibitionConfig.readDisplayFormatCm)
   };
 };
 
@@ -112,9 +139,11 @@ export const placeArtworks = (artworks, config) => {
 
     const area = slot.role === 'SIGNATURE' ? rules.signatureArea : rules.targetArea;
     const maxW = group.length > 1 ? Math.min(slot.maxWidth, rules.overflowMaxWidth) : slot.maxWidth;
+    // Format exposé : seulement pour une œuvre seule dans sa travée (deux œuvres côte à côte : règle des m²).
+    const format = group.length === 1 ? slot.format : null;
     const sized = group.map((g) => ({
       ...g,
-      ...sizeFor({ area, pxW: g.artwork.imageWidth, pxH: g.artwork.imageHeight, maxW, maxH: slot.maxHeight }),
+      ...sizeFor({ area, pxW: g.artwork.imageWidth, pxH: g.artwork.imageHeight, maxW, maxH: slot.maxHeight, format }),
     }));
     // Deux œuvres côte à côte : écart fixe entre les bords ; à droite du visiteur = (−facing.y, facing.x).
     const right = { x: -slot.facing.y, y: slot.facing.x };
@@ -132,7 +161,7 @@ export const placeArtworks = (artworks, config) => {
         height: s.height,   // = largeur × px H / px L, jamais arrondie (ratio exact)
         ratioKnown: s.ratioKnown,
         area: round(s.width * s.height, 4),
-        limits: { area, maxW, maxH: slot.maxHeight },   // bornes reprises par la toile avec les pixels du fichier chargé
+        limits: { area, maxW, maxH: slot.maxHeight, format },   // bornes reprises par la toile avec les pixels du fichier chargé
         center: {
           x: round(slot.position.x + right.x * offset),
           y: round(slot.position.y + right.y * offset),

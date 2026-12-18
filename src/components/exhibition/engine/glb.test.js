@@ -9,16 +9,21 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import HEMICYCLE from '../__fixtures__/exposition-defaut.json';
-import { isSafeSceneUrl, readExposureEv, SCENE_HARD_CAP_BYTES, toEngineConfig } from '../../../lib/content/exhibitionConfig';
+import ALV_V7 from './__fixtures__/alluvions-v7-cadres.json';
 import {
-  checkStructure, FRAME_MAX_BORDER_M, FRAME_RATIO_TOLERANCE, frameFits, glbLayout, hangOnGlbSlots, nodesFromGltfJson, readGlbCameras, readGlbSlots,
+  isSafeSceneUrl, readDisplayFormatCm, readExposureEv, SCENE_HARD_CAP_BYTES, toEngineConfig,
+} from '../../../lib/content/exhibitionConfig';
+import {
+  checkStructure, FRAME_MAX_BORDER_M, FRAME_RATIO_TOLERANCE, frameFits, glbLayout, hangOnGlbSlots, nodesFromGltfJson, nodesFromObject3D, readGlbCameras,
+  readGlbSlots,
 } from './glbSlots';
 import { fetchVerifiedGlb, parseGlb, pickVariant, SceneLoadError } from './loaders';
 import { buildCollider, eyeAt, settleView, stepTo } from './collision';
 import {
   fitFrameToCanvas, frameBoxInSlot, hiddenFrames, lightmapTextureIndex, prepareGlbScene, reportHiddenFrames,
 } from './scene/glbPrepare';
-import { applyGlbFrame } from './Artwork';
+import { applyGlbFrame, fitToFile } from './Artwork';
+import { FORMAT_RATIO_TOLERANCE, sizeFor } from './placeArtworks';
 import { loadGlbDecor } from './scene/GlbScene';
 import Decor, { pickDecor } from './scene/Decor';
 import { createArtworkMaterial } from './materials';
@@ -647,5 +652,170 @@ describe('exposition du rendu (scene.exposureEv)', () => {
     expect(programs).toMatch(/let toneMapping = NoToneMapping;\s*if \( material\.toneMapped \) \{/);
     const pars = fs.readFileSync(path.join(three, 'src/renderers/shaders/ShaderChunk/tonemapping_pars_fragment.glsl.js'), 'utf8');
     expect(pars).toMatch(/uniform float toneMappingExposure;/);
+  });
+});
+
+// ---------------------------------------------------------------- format exposé (artworks[].displayFormatCm), 18/12
+// Décision du 18/12 (voie c) : le GLB a des cadres au format exposé du JSON + 2,1 cm par côté ; la toile du moteur
+// prend ce format quand l'exposition le donne, sinon la règle des m². Contrôle des 3 % (frameFits) inchangé.
+describe('format exposé (displayFormatCm)', () => {
+  const quiet = () => jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  test('lecture : valide → { width, height } ; absent → null sans message', () => {
+    const warn = quiet();
+    expect(readDisplayFormatCm({ width: 105, height: 140, note: 'x' })).toEqual({ width: 105, height: 140 });
+    expect(readDisplayFormatCm(undefined)).toBeNull();
+    expect(readDisplayFormatCm(null)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  test.each([
+    ['texte', '105 x 140'],
+    ['largeur en texte', { width: '105', height: 140 }],
+    ['zéro', { width: 0, height: 140 }],
+    ['négatif', { width: 105, height: -140 }],
+    ['hauteur manquante', { width: 105 }],
+    ['NaN', { width: Number.NaN, height: 140 }],
+    ['infini', { width: Number.POSITIVE_INFINITY, height: 140 }],
+    ['liste', [105, 140]],
+  ])('lecture : invalide (%s) → null + avertissement', (_, raw) => {
+    const warn = quiet();
+    expect(readDisplayFormatCm(raw, 'ART_X')).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toMatch(/^\[exposition\] ART_X\.displayFormatCm invalide .* règle des m² utilisée$/);
+    warn.mockRestore();
+  });
+
+  test('taille : 105 × 140 cm (pixels 1800 × 2400) → toile 1,05 × 1,40 m exacte, quelle que soit la surface cible', () => {
+    const s = sizeFor({ area: 1.6, pxW: 1800, pxH: 2400, maxW: 2.6, maxH: 1.7, format: { width: 105, height: 140 } });
+    expect(s.width).toBe(1.05);
+    expect(s.height).toBeCloseTo(1.4, 12);
+    expect(s).toMatchObject({ ratioKnown: true, source: 'format', overFormat: false });
+    // pixels pas encore connus : format exact, provisoire
+    expect(sizeFor({ area: 1, format: { width: 105, height: 140 } })).toMatchObject({ width: 1.05, height: 1.4, ratioKnown: false });
+  });
+
+  test('taille : absent → règle des m² inchangée (surface cible, ratio des pixels)', () => {
+    const s = sizeFor({ area: 1, pxW: 1800, pxH: 2400, maxW: 2.6, maxH: 1.7 });
+    expect(s.width).toBeCloseTo(Math.sqrt(0.75), 12);
+    expect(s.width * s.height).toBeCloseTo(1, 12);
+    expect(sizeFor({ area: 1, pxW: 1800, pxH: 2400, maxW: 2.6, maxH: 1.7, format: null })).toEqual(s);
+  });
+
+  test('jamais d’étirement : écart image / format > 3 % → largeur du format, hauteur des pixels, signalé ; bornes 2,9 / 3,1 %', () => {
+    const s = sizeFor({ area: 1, pxW: 2000, pxH: 1000, format: { width: 100, height: 100 } });
+    expect(s).toMatchObject({ width: 1, height: 0.5, overFormat: true });
+    const at = (gap) => sizeFor({ area: 1, pxW: 1000 * (1 + gap), pxH: 1000, format: { width: 100, height: 100 } });
+    expect(at(0.029)).toMatchObject({ overFormat: false });
+    expect(at(0.031)).toMatchObject({ overFormat: true });
+    expect(at(0.029).height).toBeCloseTo(1 / 1.029, 12);   // même sous 3 % : hauteur des pixels, jamais étirée
+    expect(FORMAT_RATIO_TOLERANCE).toBe(0.03);
+  });
+
+  const alvConfig = ({ withFormat = true, formats = null } = {}) => ({
+    artworks: ALV_V7.configArtworks.map((a) => {
+      const o = ALV_V7.published.find((p) => p.slot === a.id);
+      const displayFormatCm = formats ? formats[a.id] : a.displayFormatCm;
+      return { id: a.id, role: a.role, catalogId: o.id, catalogSlug: o.slug, ...(withFormat ? { displayFormatCm } : {}) };
+    }),
+    navigation: { guidedTour: [] },
+  });
+  const ALV_ARTWORKS = ALV_V7.published.map((o) => ({ id: o.id, slug: o.slug, imageWidth: o.imageWidth, imageHeight: o.imageHeight, isPublished: true }));
+
+  // Décor du vrai GLB v7 : ART_* (translation + rotation du GLB) et FRAME_* enfant direct, maillage = bornes POSITION.
+  const alluvionsDecor = () => {
+    const root = new Group();
+    ALV_V7.slots.forEach((s) => {
+      const slot = new Group();
+      slot.name = s.name;
+      slot.position.fromArray(s.translation);
+      slot.quaternion.fromArray(s.rotation);
+      s.frames.forEach((f) => {
+        const size = f.max.map((v, i) => v - f.min[i]);
+        const geo = new BoxGeometry(...size);
+        geo.translate(...f.max.map((v, i) => (v + f.min[i]) / 2));
+        const frame = new Mesh(geo, new MeshBasicMaterial());
+        frame.name = f.name;
+        slot.add(frame);
+      });
+      root.add(slot);
+    });
+    root.updateMatrixWorld(true);
+    prepareGlbScene(root);
+    const slots = readGlbSlots(nodesFromObject3D(root)).map((s) => ({ ...s, node: root.getObjectByName(s.name) }));
+    return { root, slots };
+  };
+  // Chaîne du moteur : accrochage → taille finale avec les pixels du fichier (fitToFile) → cadre (applyGlbFrame).
+  const hangAlluvions = (exhibitionConfig) => {
+    const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+    const { root, slots } = alluvionsDecor();
+    const config = toEngineConfig(resp({}, exhibitionConfig));
+    const layout = hangOnGlbSlots(ALV_ARTWORKS, slots, config);
+    const el = document.createElement('div');
+    const sizes = {};
+    const decisions = layout.placements.flatMap((p) => {
+      const t = fitToFile(p, p.artwork.imageWidth, p.artwork.imageHeight, config.rules);
+      sizes[p.slot] = t;
+      return applyGlbFrame(p.node, { w: t.width, h: t.height }, el);
+    });
+    info.mockRestore();
+    return { root, layout, decisions, sizes, hidden: el.getAttribute('data-frames-hidden') };
+  };
+
+  test('vrai GLB Alluvions v7 + config Alluvions + 8 images publiées → frameFits vrai pour les 8, compteur 0', () => {
+    expect(ALV_V7.provenance.glbSha256).toBe('d304ec1e7c94971881635cf7f1627f790b06e721dc51c61dd9dead25fbddcf29');
+    expect(ALV_V7.slots).toHaveLength(8);
+    const { root, layout, decisions, sizes, hidden } = hangAlluvions(alvConfig());
+    expect(layout.placements).toHaveLength(8);
+    layout.placements.forEach((p) => expect(p.slot).toBe(ALV_V7.published.find((o) => o.id === p.artwork.id).slot));
+    expect(decisions).toHaveLength(8);
+    decisions.forEach((d) => expect([d.frame, d.keep, d.reason]).toEqual([d.frame, true, null]));
+    decisions.forEach((d) => {
+      expect(d.gap).toBeLessThan(0.0005);                     // ouverture du cadre = format exposé
+      expect(d.border).toBeCloseTo(0.021, 3);                 // 2,1 cm par côté
+    });
+    expect(hidden).toBe('0');
+    ALV_V7.slots.forEach((s) => expect(root.getObjectByName(s.frames[0].name).visible).toBe(true));
+    expect(sizes['ART_ALV-002'].width).toBe(1.05);
+    expect(sizes['ART_ALV-002'].height).toBeCloseTo(1.4, 12);
+  });
+
+  test('même décor SANS displayFormatCm (règle des m²) → 5 cadres masqués : 4 débordent, ALV-003 à 3,03 % (le défaut corrigé)', () => {
+    const { decisions, hidden } = hangAlluvions(alvConfig({ withFormat: false }));
+    expect(hidden).toBe('5');
+    const off = Object.fromEntries(decisions.filter((d) => !d.keep).map((d) => [d.frame, d.reason]));
+    expect(off).toEqual({
+      'FRAME_ALV-001': 'la toile déborde du cadre',
+      'FRAME_ALV-002': 'la toile déborde du cadre',
+      'FRAME_ALV-003': 'format différent (écart 3,03 % > 3 %)',
+      'FRAME_ALV-004': 'la toile déborde du cadre',
+      'FRAME_ALV-007': 'la toile déborde du cadre',
+    });
+  });
+
+  test('config : displayFormatCm invalide sur une œuvre → règle des m² pour elle seule + avertissement', () => {
+    const warn = quiet();
+    const formats = Object.fromEntries(ALV_V7.configArtworks.map((a) => [a.id, a.displayFormatCm]));
+    formats['ART_ALV-002'] = { width: '105', height: 140 };
+    const { sizes, decisions } = hangAlluvions(alvConfig({ formats }));
+    expect(warn.mock.calls.map((c) => c[0])).toEqual([
+      '[exposition] ART_ALV-002.displayFormatCm invalide ({"width":"105","height":140}) : { width, height } en cm, nombres > 0 attendus ; règle des m² utilisée',
+    ]);
+    expect(sizes['ART_ALV-002'].width * sizes['ART_ALV-002'].height).toBeCloseTo(1.6, 9);   // signature : 1,6 m²
+    expect(decisions.filter((d) => !d.keep).map((d) => d.frame)).toEqual(['FRAME_ALV-002']);
+    warn.mockRestore();
+  });
+
+  test('accrochage : écart image / format > 3 % signalé une fois (largeur du format, hauteur des pixels)', () => {
+    const warn = quiet();
+    const formats = Object.fromEntries(ALV_V7.configArtworks.map((a) => [a.id, a.displayFormatCm]));
+    formats['ART_ALV-003'] = { width: 150, height: 100 };   // 3:2 pour une image 2:1
+    const { sizes } = hangAlluvions(alvConfig({ formats }));
+    expect(warn.mock.calls.map((c) => c[0])).toEqual([
+      '[exposition] ART_ALV-003 : image 2000×1000 px et format exposé 150×100 cm s\'écartent de 33,33 % (> 3 %) : largeur du format, hauteur tirée des pixels (jamais d\'étirement)',
+    ]);
+    expect(sizes['ART_ALV-003']).toMatchObject({ width: 1.5, height: 0.75 });
+    warn.mockRestore();
   });
 });
