@@ -19,5 +19,8 @@ test('affiche le hero et les collections sur la page d’accueil', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: /l’art d’exception/i })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /explorer les collections/i })).toHaveAttribute('href', '/collections');
   expect(screen.getByRole('heading', { name: /nos collections/i })).toBeInTheDocument();
-  expect(screen.getAllByRole('link', { name: /^abstrait$/i })[0]).toHaveAttribute('href', '/collections/abstrait');
+  // Anciennes collections de démonstration retirées (18/12/2026) : sans Api, aucun lien vers elles.
+  expect(screen.queryByRole('link', { name: /^abstrait$/i })).not.toBeInTheDocument();
+  // Bannière « Nouvelle collection » : Alluvions.
+  expect(screen.getByRole('heading', { name: 'Alluvions' })).toBeInTheDocument();
 });

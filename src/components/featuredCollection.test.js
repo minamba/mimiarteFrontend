@@ -26,5 +26,5 @@ test('vitrine : la collection choisie dans l’admin remplit la section de l’a
 
 test('sans vitrine : le contenu par défaut', () => {
   renderWith([{ id: 1, name: 'Alluvions', slug: 'alluvions', isShowcase: false }]);
-  expect(screen.getByRole('heading', { name: 'Horizons' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Alluvions' })).toBeInTheDocument();   // contenu par défaut : Alluvions (18/12/2026)
 });

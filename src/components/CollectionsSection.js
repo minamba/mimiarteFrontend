@@ -25,6 +25,8 @@ const CollectionsSection = () => {
         </Link>
       </div>
 
+      {/* Aucune collection (Api vide ou injoignable) : pas de grille, pas de lien vers une collection disparue. */}
+      {collections.length > 0 && (
       <ul className="collections__grid">
         {collections.map((c, i) => (
           <li key={c.slug} className={`collections__item collections__item--${i + 1}`}>
@@ -41,6 +43,7 @@ const CollectionsSection = () => {
           </li>
         ))}
       </ul>
+      )}
     </div>
   </section>
   );

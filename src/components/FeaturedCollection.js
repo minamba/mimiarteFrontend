@@ -28,11 +28,14 @@ const FeaturedCollection = () => {
   // à défaut, la couverture de la collection en vitrine.
   const banner = mediaUrl(custom?.imagePath);
   const cover = !banner && showcase?.coverImagePath ? mediaUrl(showcase.coverImagePath) : null;
-  const image = preview?.src ?? banner ?? cover ?? f.image;
+  const image = preview?.src ?? banner ?? cover ?? mediaUrl(f.image);
   const framing = preview?.framing ?? (banner ? custom?.framing : cover ? showcase.coverFraming : undefined);
   const title = showcase?.name ?? f.title;
   const text = showcase ? clip(showcase.description) : t(f.text);
   const slug = showcase?.slug ?? f.exhibition;
+  // Exposition : celle de la vitrine ; sans vitrine, f.exhibition (null = bouton masqué : l'exposition d'Alluvions
+  // n'est pas encore publiée, pas de lien vers une page qui ne la montre pas).
+  const exhibition = showcase ? showcase.slug : f.exhibition;
   const alt = preview?.alt || (banner ? custom?.altText : null) || (cover ? showcase.coverAlt || showcase.name : null) || t(f.alt);
   const parallaxRef = useParallax();
   const safeRef = useRef(null);
@@ -54,9 +57,11 @@ const FeaturedCollection = () => {
       <h2 id="featured-title" className="featured__title">{title}</h2>
       {text && <p className="featured__text">{text}</p>}
       <div className="featured__actions">
-        <Link to={`/expositions/${slug}`} className="btn btn--gold">
-          <Icon name="cube" size={18} /> {t('Entrer dans l’exposition')}
-        </Link>
+        {exhibition && (
+          <Link to={`/expositions/${exhibition}`} className="btn btn--gold">
+            <Icon name="cube" size={18} /> {t('Entrer dans l’exposition')}
+          </Link>
+        )}
         <Link to={showcase ? `/collections/${slug}` : f.cta.to} className="btn btn--outline">
           {t(f.cta.label)} <Icon name="arrowRight" size={18} className="btn__arrow" />
         </Link>

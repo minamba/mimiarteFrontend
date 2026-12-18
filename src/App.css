@@ -750,7 +750,7 @@ ul { list-style: none; margin: 0; padding: 0; }
     linear-gradient(135deg, #f07a12, #c41f3a 50%, #2049a8);
 }
 
-/* Bannière Horizons : salon + tableau de coucher de soleil */
+/* Bannière « Nouvelle collection » (ancien visuel de remplacement « horizons » : salon + coucher de soleil) */
 .art--horizons {
   background:
     linear-gradient(0deg, #e9dccb 0 22%, transparent 22%),
@@ -3394,7 +3394,7 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .abtn__plus { color: var(--gold-light); font-size: 1.15em; font-weight: 400; line-height: 1; margin-right: 0.2rem; }
 .slot__thumb--login { aspect-ratio: 16 / 9; }
 
-/* Bannière Horizons sur téléphone : la zone d'image a les proportions exactes de la photo (rien n'est coupé),
+/* Bannière « Nouvelle collection » sur téléphone : la zone d'image a les proportions exactes de la photo (rien n'est coupé),
    et l'image ne glisse pas avec la parallaxe (sinon les bords apparaîtraient). */
 @media (max-width: 899px) {
   .featured__media { min-height: 0; aspect-ratio: var(--img-ratio, 4 / 3); }

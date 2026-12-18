@@ -64,6 +64,7 @@ export const CollectionsIndexPage = () => {
       <ShowcaseHead eyebrow={t('La galerie')} title={t('Toutes nos')} accent={t('collections')}
         text={t('Chaque collection est un univers : parcourez-la œuvre par œuvre ou visitez son exposition virtuelle.')} />
       {!collections.loaded && <p className="cpage__empty">{t('Chargement des collections…')}</p>}
+      {collections.loaded && list.length === 0 && <Empty><p>{t('De nouvelles œuvres arrivent très bientôt.')}</p></Empty>}
       <ul className="showcase__collections" aria-label={t('Collections')}>
         {list.map((c) => {
           const n = counts.get(c.id) ?? 0;

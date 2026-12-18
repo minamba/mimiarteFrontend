@@ -99,8 +99,9 @@ export const toArtwork = (a, placeholder = 'abstract', index = 0) => ({
   real: true,
 });
 
-// Ambiance et textes d'une collection qui n'a pas de visuel de démonstration propre.
-const SLUG_THEMES = { horizons: 'nature' };
+// Ambiance et textes d'une collection qui n'a pas de visuel de démonstration propre (slug → univers).
+// Horizons (seule entrée jusqu'au 18/12/2026) a été retirée du site : plus aucune correspondance.
+const SLUG_THEMES = {};
 
 const toExhibition = (c, preview = {}, artworks = []) => {
   const placeholder = placeholderFor(c.slug);

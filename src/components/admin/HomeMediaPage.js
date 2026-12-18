@@ -93,7 +93,7 @@ const HomeMediaPage = () => {
       <div className="slots slots--one">
         <ImageSlot
           slot={{ type: 'home', key: 'featured' }}
-          title={`Image de la bannière ${showcaseName ?? 'Horizons'}`}
+          title={`Image de la bannière ${showcaseName ?? 'Alluvions'}`}
           hint="Format paysage, 1800 px de large. L’image occupe la partie gauche de la bannière."
           variant="featured"
           isCustom={Boolean(featured?.imagePath)}
