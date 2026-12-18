@@ -28,6 +28,9 @@ import AiJobPage from '../../components/admin/catalog/AiJobPage';
 import PricingAdminPage from '../../components/admin/PricingAdminPage';
 import CustomersAdminPage from '../../components/admin/customers/CustomersAdminPage';
 import SiteModePage from '../../components/admin/SiteModePage';
+import ExhibitionsAdminPage from '../../components/admin/exhibitions/ExhibitionsAdminPage';
+import ExhibitionFormPage from '../../components/admin/exhibitions/ExhibitionFormPage';
+import CollectionExhibitionSettingsPage from '../../components/admin/exhibitions/CollectionExhibitionSettingsPage';
 import SiteModeGate, { SiteModeBanner } from '../../components/site/SiteModeGate';
 import CustomerDetailPage from '../../components/admin/customers/CustomerDetailPage';
 import RolesAdminPage from '../../components/admin/users/RolesAdminPage';
@@ -187,6 +190,9 @@ export const BaseApp = () => (
       <Route path="pricing" element={<PricingAdminPage />} />
       <Route path="customers" element={<CustomersAdminPage />} />
       <Route path="mode" element={<SiteModePage />} />
+      <Route path="expositions" element={<ExhibitionsAdminPage />} />
+      <Route path="expositions/collections/:id" element={<CollectionExhibitionSettingsPage />} />
+      <Route path="expositions/:id" element={<ExhibitionFormPage />} />
       <Route path="customers/:id" element={<CustomerDetailPage />} />
       <Route path="avis" element={<ReviewsAdminPage />} />
       <Route path="avis/:id" element={<ReviewAdminDetailPage />} />

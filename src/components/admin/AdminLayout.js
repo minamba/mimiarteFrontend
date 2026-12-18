@@ -7,7 +7,8 @@ import { AdminAccessProvider, useAdminAccess } from './AdminAccess';
 import { permissionForPath } from './users/permissions';
 import ReviewsMenuBadge from './reviews/ReviewsMenuBadge';
 
-const menu = [
+// Exporté pour les tests (ex. entrée « Expositions 3D » selon le droit « expositions »).
+export const menu = [
   { group: 'Catalogue' },
   { to: '/admin/collections', label: 'Collections', ready: true },
   { to: '/admin/artworks', label: 'Œuvres', ready: true },
@@ -19,6 +20,7 @@ const menu = [
   { to: '/admin/pricing', label: 'Tarifs', ready: true },
   { group: 'Site' },
   { to: '/admin/home', label: 'Page d’accueil', ready: true },
+  { to: '/admin/expositions', label: 'Expositions 3D', ready: true },
   { to: '/admin/mode', label: 'Mode', ready: true },
   { to: '/admin/frequentation', label: 'Fréquentation', ready: true },
   // Admin · E-mails (comme School IA : « Mails » avec ses signatures, puis « Historique des mails » à côté).
