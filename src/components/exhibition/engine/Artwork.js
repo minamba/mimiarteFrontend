@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useThree } from '@react-three/fiber';
 import { CanvasTexture, LinearMipmapLinearFilter, MeshBasicMaterial, MeshStandardMaterial, Texture } from 'three';
 import { toThree } from '../../../lib/content/exhibitionConfig';
 import { createArtworkMaterial } from './materials';
 import { hangingZ, sizeFor } from './placeArtworks';
+import { fitFrameToCanvas } from './scene/glbPrepare';
 
 // Une toile : image du catalogue sur un plan exactement à ses proportions (largeur × px H / px L du fichier réel),
 // matériau non éclairé, toneMapped = false, sRGB. Aucun passe-partout, aucun recadrage : la texture couvre tout
@@ -45,6 +47,24 @@ export const fitToFile = (placement, fileW, fileH, rules) => {
   return { width, height, z: hangingZ(height, rules) };
 };
 
+// Cadre FRAME_* d'un décor GLB : règle des 3 % appliquée dès que la taille réelle de la toile est connue ; cadres
+// masqués comptés sur le nœud racine du décor et signalés (console + data-frames-hidden sur la salle).
+export const applyGlbFrame = (node, toile, statusElement) => {
+  const decision = fitFrameToCanvas(node, toile);
+  if (!decision) return null;
+  let root = node;
+  while (root.parent) root = root.parent;
+  const hidden = root.userData.framesHidden ?? new Set();
+  root.userData.framesHidden = hidden;
+  if (decision.keep) hidden.delete(decision.frame);
+  else {
+    if (!hidden.has(decision.frame)) console.info(`[exposition] cadre ${decision.frame} masqué : ${decision.reason}`);   // eslint-disable-line no-console
+    hidden.add(decision.frame);
+  }
+  statusElement?.setAttribute('data-frames-hidden', String(hidden.size));
+  return decision;
+};
+
 let haloTexture = null;
 const halo = () => {
   if (haloTexture || typeof document === 'undefined') return haloTexture;
@@ -80,6 +100,14 @@ const Artwork = ({ placement, url, rules, lightColor, enabled, maxTexture, onLoa
     : { width: placement.width, height: placement.height, z: placement.center.z };
   // Emplacement d'un décor GLB : hauteur du centre = celle de l'emplacement (fixedZ), pas la ligne d'accrochage.
   const size = placement.fixedZ ? { ...fitted, z: placement.center.z } : fitted;
+
+  const { gl, invalidate } = useThree();
+  useEffect(() => {
+    if (!placement.node || !loaded?.texture) return;
+    const status = gl?.domElement?.closest?.('[data-decor]') ?? gl?.domElement ?? null;
+    applyGlbFrame(placement.node, { w: size.width, h: size.height }, status);
+    invalidate?.();
+  }, [placement.node, loaded, size.width, size.height]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const material = useMemo(() => (loaded?.texture ? createArtworkMaterial(loaded.texture) : null), [loaded]);
   const waiting = useMemo(() => new MeshBasicMaterial({ color: '#e9e4da', toneMapped: false }), []);

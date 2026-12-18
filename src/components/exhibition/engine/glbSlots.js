@@ -92,6 +92,36 @@ export const readGlbCameras = (nodes, jsonCameras = []) => nodes
     };
   });
 
+// ---------------------------------------------------------------- cadre FRAME_* du décor contre la toile réelle
+
+// Règle des 3 % (même tolérance que pour un format vendu) : un cadre du GLB est taillé pour l'œuvre prévue ; si la
+// toile accrochée n'a pas son format, il flotterait à côté (contrôle d'Omar, 18/12). Jamais étiré : gardé et recentré,
+// ou masqué (aucun cadre de remplacement fabriqué).
+export const FRAME_RATIO_TOLERANCE = 0.03;
+export const FRAME_MAX_BORDER_M = 0.10;   // bordure au-delà : cadre bien plus grand que la toile
+
+/**
+ * Décision PURE pour un cadre FRAME_* et la toile réelle du moteur.
+ * @param frame { w, h, cx, cy } boîte du cadre dans le plan de l'emplacement (mètres, centre relatif à l'emplacement)
+ * @param toile { w, h } taille réelle de la toile (ratio du fichier réel)
+ * @returns {{ keep:boolean, reason:string|null, border:number, gap:number, offset:{x:number,y:number} }}
+ *   offset = déplacement à appliquer au cadre (dans le plan de l'emplacement) pour le centrer sur la toile.
+ */
+export const frameFits = (frame, toile) => {
+  const ok = (v) => Number.isFinite(v) && v > 0;
+  if (!frame || !toile || !ok(frame.w) || !ok(frame.h) || !ok(toile.w) || !ok(toile.h)) {
+    return { keep: false, reason: 'tailles inconnues', border: NaN, gap: NaN, offset: { x: 0, y: 0 } };
+  }
+  const border = Math.min(frame.w - toile.w, frame.h - toile.h) / 2;
+  const offset = { x: -(frame.cx ?? 0), y: -(frame.cy ?? 0) };
+  if (border < 0) return { keep: false, reason: 'la toile déborde du cadre', border, gap: NaN, offset };
+  const opening = (frame.w - 2 * border) / (frame.h - 2 * border);
+  const gap = Math.abs(opening / (toile.w / toile.h) - 1);
+  if (gap > FRAME_RATIO_TOLERANCE) return { keep: false, reason: `format différent (${(gap * 100).toFixed(1)} % > 3 %)`, border, gap, offset };
+  if (border > FRAME_MAX_BORDER_M) return { keep: false, reason: `bordure de ${(border * 100).toFixed(1)} cm > 10 cm`, border, gap, offset };
+  return { keep: true, reason: null, border, gap, offset };
+};
+
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
@@ -159,6 +189,7 @@ export const hangOnGlbSlots = (artworks, slots, config, startPosition = null) =>
       fixedZ: true,           // hauteur donnée par l'emplacement du décor
       facing: slot.facing,
       azimuth: null,
+      node: slot.node ?? null, // nœud three de l'emplacement (décor chargé) : cadre FRAME_* ajusté à la toile réelle
       illustrative: true,
     };
   }).sort((p, q) => p.index - q.index);

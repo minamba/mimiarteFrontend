@@ -50,7 +50,8 @@ export const loadGlbDecor = async ({ scene, mobile, gl, signal, onProgress, fetc
     return {
       root,
       baked: prepared.baked,
-      slots: readGlbSlots(nodes),
+      // nœud three de chaque emplacement : son cadre FRAME_* sera ajusté à la toile réelle (règle des 3 %)
+      slots: readGlbSlots(nodes).map((s) => ({ ...s, node: root.getObjectByName(s.name) ?? null })),
       nodes,
       collider: buildCollider(root),
       warnings,

@@ -1,4 +1,5 @@
-import { DoubleSide, MeshBasicMaterial, MeshLambertMaterial, SRGBColorSpace } from 'three';
+import { Box3, DoubleSide, Matrix4, MeshBasicMaterial, MeshLambertMaterial, Quaternion, SRGBColorSpace, Vector3 } from 'three';
+import { frameFits } from '../glbSlots';
 
 // Préparation d'un décor GLB chargé (fonctions sans React, testables avec de petits objets three).
 //  - lumière CUITE : un matériau qui désigne une lightmap (extras.mimiarte_lightmap → material.userData) devient un
@@ -73,4 +74,50 @@ export const prepareGlbScene = (root, lightmaps = new Map()) => {
   if (stats.missingLightmap.size) warnings.push(`lightmap introuvable : ${[...stats.missingLightmap].join(', ')}`);
   if (stats.baked === 0) warnings.push('aucune lightmap : ambiance douce unique');
   return { baked: stats.baked > 0 && stats.unlit === 0, warnings, removedLights: remove.filter((o) => o.isLight).length };
+};
+
+// ---------------------------------------------------------------- cadre FRAME_* contre la toile réelle
+
+// Repère du plan de l'emplacement : position + rotation du nœud ART_*, SANS son échelle (mètres réels).
+const slotBasis = (slot) => {
+  slot.updateWorldMatrix(true, false);
+  const p = new Vector3(); const q = new Quaternion(); const s = new Vector3();
+  slot.matrixWorld.decompose(p, q, s);
+  return new Matrix4().compose(p, q, new Vector3(1, 1, 1));
+};
+
+/** Boîte du cadre dans le plan de l'emplacement : { w, h, cx, cy } (x = largeur, y = hauteur du mur), ou null. */
+export const frameBoxInSlot = (slot, frame) => {
+  if (!slot || !frame) return null;
+  const inv = slotBasis(slot).invert();
+  frame.updateWorldMatrix(true, true);
+  const box = new Box3();
+  frame.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    box.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)));
+  });
+  if (box.isEmpty()) return null;
+  return { w: box.max.x - box.min.x, h: box.max.y - box.min.y, cx: (box.max.x + box.min.x) / 2, cy: (box.max.y + box.min.y) / 2 };
+};
+
+/**
+ * Applique la règle des 3 % (frameFits) au cadre FRAME_* d'un emplacement, une fois la taille réelle de la toile connue :
+ * gardé → visible et recentré sur la toile (le centre de la toile = origine de l'emplacement) par une TRANSLATION seule
+ * (jamais d'échelle) ; sinon masqué (visible = false). Sans cadre : null.
+ */
+export const fitFrameToCanvas = (slot, toile) => {
+  const frame = slot?.children?.find((c) => /^FRAME_/.test(c.name));
+  if (!frame) return null;
+  const decision = frameFits(frameBoxInSlot(slot, frame), toile);
+  frame.visible = decision.keep;
+  if (decision.keep && (decision.offset.x || decision.offset.y)) {
+    const basis = slotBasis(slot);
+    const origin = new Vector3().applyMatrix4(basis);
+    const delta = new Vector3(decision.offset.x, decision.offset.y, 0).applyMatrix4(basis).sub(origin);
+    const world = frame.getWorldPosition(new Vector3()).add(delta);
+    frame.position.copy(frame.parent ? frame.parent.worldToLocal(world) : world);
+    frame.updateMatrixWorld(true);
+  }
+  return { frame: frame.name, ...decision };
 };

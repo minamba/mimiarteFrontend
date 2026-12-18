@@ -10,10 +10,13 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import HEMICYCLE from '../__fixtures__/exposition-defaut.json';
 import { isSafeSceneUrl, SCENE_HARD_CAP_BYTES, toEngineConfig } from '../../../lib/content/exhibitionConfig';
-import { checkStructure, glbLayout, hangOnGlbSlots, nodesFromGltfJson, readGlbCameras, readGlbSlots } from './glbSlots';
+import {
+  checkStructure, FRAME_MAX_BORDER_M, FRAME_RATIO_TOLERANCE, frameFits, glbLayout, hangOnGlbSlots, nodesFromGltfJson, readGlbCameras, readGlbSlots,
+} from './glbSlots';
 import { fetchVerifiedGlb, parseGlb, pickVariant, SceneLoadError } from './loaders';
 import { buildCollider, eyeAt, settleView, stepTo } from './collision';
-import { prepareGlbScene } from './scene/glbPrepare';
+import { fitFrameToCanvas, frameBoxInSlot, prepareGlbScene } from './scene/glbPrepare';
+import { applyGlbFrame } from './Artwork';
 import { loadGlbDecor } from './scene/GlbScene';
 import Decor, { pickDecor } from './scene/Decor';
 import { createArtworkMaterial } from './materials';
@@ -362,4 +365,104 @@ test('GLB de test : scène minimale déterministe (< 30 Ko), blockout-v2 identiq
   const j = glbJson(MINIMAL);
   expect(j.materials[0].extras.mimiarte_lightmap).toBe('LM_TEST');
   expect(Object.keys(j.meshes[0].primitives[0].attributes)).toEqual(['POSITION', 'NORMAL', 'TEXCOORD_0', 'TEXCOORD_1']);
+});
+
+// ---------------------------------------------------------------- cadre FRAME_* contre la toile réelle (réserve 2 d'Omar)
+
+test('cadre : même format → gardé ; bornes 2,9 % gardé / 3,1 % masqué (une seule constante, 3 %)', () => {
+  expect(FRAME_RATIO_TOLERANCE).toBe(0.03);
+  expect(FRAME_MAX_BORDER_M).toBe(0.1);
+  const toile = { w: 1, h: 1 };
+  expect(frameFits({ w: 1.1, h: 1.1, cx: 0, cy: 0 }, toile)).toMatchObject({ keep: true, reason: null });
+  // bordure 5 cm fixée par la hauteur ; ouverture (fw − 0,1) / 1 = 1,029 puis 1,031
+  const keep = frameFits({ w: 1.129, h: 1.1, cx: 0, cy: 0 }, toile);
+  expect(keep.gap).toBeCloseTo(0.029, 9);
+  expect(keep.keep).toBe(true);
+  const hide = frameFits({ w: 1.131, h: 1.1, cx: 0, cy: 0 }, toile);
+  expect(hide.gap).toBeCloseTo(0.031, 9);
+  expect(hide).toMatchObject({ keep: false, reason: 'format différent (3.1 % > 3 %)' });
+});
+
+test('cadre : portrait dans un cadre paysage (capture 3), toile qui déborde, bordure > 10 cm → masqué', () => {
+  expect(frameFits({ w: 1.5, h: 1.1, cx: 0, cy: 0 }, { w: 0.75, h: 1 }).keep).toBe(false);
+  expect(frameFits({ w: 1, h: 1, cx: 0, cy: 0 }, { w: 1.1, h: 0.9 })).toMatchObject({ keep: false, reason: 'la toile déborde du cadre' });
+  expect(frameFits({ w: 1.3, h: 1.3, cx: 0, cy: 0 }, { w: 1, h: 1 })).toMatchObject({ keep: false, reason: 'bordure de 15.0 cm > 10 cm' });
+  expect(frameFits({ w: 1.2, h: 1.2, cx: 0, cy: 0 }, { w: 1, h: 1 }).keep).toBe(true);   // 10 cm pile : gardé
+  expect(frameFits(null, { w: 1, h: 1 }).keep).toBe(false);
+  expect(frameFits({ w: 1.1, h: 1.1 }, { w: 0, h: 1 }).keep).toBe(false);
+});
+
+// Emplacement three tourné (comme ART_ALV-008) avec un cadre décentré de 3 cm / −2 cm, enfant de l'emplacement.
+const slotWithFrame = (fw, fh, cx = 0, cy = 0) => {
+  const root = new Group();
+  const slot = new Group();
+  slot.name = 'ART_T-1';
+  slot.position.set(4, 1.5, -9);
+  slot.rotation.set(0, -2.09, 0);
+  const frame = new Mesh(new BoxGeometry(fw, fh, 0.03), new MeshBasicMaterial());
+  frame.name = 'FRAME_T-1';
+  frame.position.set(cx, cy, 0.01);
+  slot.add(frame);
+  root.add(slot);
+  root.updateMatrixWorld(true);
+  return { root, slot, frame };
+};
+
+test('cadre : décentré de l’emplacement → gardé, recentré sur la toile par translation seule (jamais d’échelle)', () => {
+  const { slot, frame } = slotWithFrame(1.1, 1.1, 0.03, -0.02);
+  const box = frameBoxInSlot(slot, frame);
+  expect(box.w).toBeCloseTo(1.1, 6);
+  expect(box.h).toBeCloseTo(1.1, 6);
+  expect(box.cx).toBeCloseTo(0.03, 6);
+  expect(box.cy).toBeCloseTo(-0.02, 6);
+  const d = fitFrameToCanvas(slot, { w: 1, h: 1 });
+  expect(d).toMatchObject({ frame: 'FRAME_T-1', keep: true });
+  expect(frame.visible).toBe(true);
+  const after = frameBoxInSlot(slot, frame);
+  expect(after.cx).toBeCloseTo(0, 6);
+  expect(after.cy).toBeCloseTo(0, 6);
+  expect(after.w).toBeCloseTo(1.1, 6);   // même taille : rien d'étiré
+  expect(after.h).toBeCloseTo(1.1, 6);
+  expect(frame.position.z).toBeCloseTo(0.01, 9);   // profondeur inchangée
+  expect(frame.scale.toArray()).toEqual([1, 1, 1]);
+  // toile d'un autre format ensuite : masqué, toujours sans échelle
+  fitFrameToCanvas(slot, { w: 1.2, h: 0.6 });
+  expect(frame.visible).toBe(false);
+  expect(frame.scale.toArray()).toEqual([1, 1, 1]);
+});
+
+test('cadre : signalement console + data-frames-hidden (nombre de cadres masqués) sur la salle', () => {
+  const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+  const { slot } = slotWithFrame(1.5, 1.1);
+  const el = document.createElement('div');
+  applyGlbFrame(slot, { w: 0.75, h: 1 }, el);
+  expect(el.getAttribute('data-frames-hidden')).toBe('1');
+  expect(info.mock.calls[0][0]).toMatch(/cadre FRAME_T-1 masqué : format différent/);
+  applyGlbFrame(slot, { w: 0.75, h: 1 }, el);   // même décision : pas de doublon
+  expect(el.getAttribute('data-frames-hidden')).toBe('1');
+  expect(info).toHaveBeenCalledTimes(1);
+  applyGlbFrame(slot, { w: 1.4, h: 1.0 }, el);  // toile au format du cadre : de nouveau visible
+  expect(el.getAttribute('data-frames-hidden')).toBe('0');
+  expect(applyGlbFrame(new Group(), { w: 1, h: 1 }, el)).toBeNull();   // emplacement sans cadre
+  info.mockRestore();
+});
+
+test('cadre : blockout-v2, image d’un autre format que FRAME_ALV-002 → masqué ; au bon format → visible', async () => {
+  const sc = { kind: 'glb', url: '/media/expositions/t/b.glb', sha256: sha(BLOCKOUT), bytes: BLOCKOUT.length, budget: { timeoutS: 20 } };
+  const d = await loadGlbDecor({ scene: sc, mobile: false, loader: new GLTFLoader(), fetchOptions: opts(okFetch(BLOCKOUT)) });
+  const slot = d.slots.find((s) => s.name === 'ART_ALV-002');
+  expect(slot.node.name).toBe('ART_ALV-002');
+  const frame = d.root.getObjectByName('FRAME_ALV-002');
+  const box = frameBoxInSlot(slot.node, frame);
+  expect(box.w).toBeCloseTo(1.092, 3);   // cadre portrait 1,092 × 1,442 m du blockout
+  expect(box.h).toBeCloseTo(1.442, 3);
+  // l'accrochage transmet le nœud de l'emplacement à la toile
+  const layout = hangOnGlbSlots([art(1, 'paysage', 4000, 3000)], d.slots, toEngineConfig(resp()));
+  expect(layout.placements[0].node).toBe(slot.node);
+  const p = layout.placements[0];
+  expect(fitFrameToCanvas(p.node, { w: p.width, h: p.height }).keep).toBe(false);   // paysage dans un cadre portrait
+  expect(frame.visible).toBe(false);
+  expect(fitFrameToCanvas(slot.node, { w: 0.992, h: 1.342 }).keep).toBe(true);     // ouverture du cadre, bordure 5 cm
+  expect(frame.visible).toBe(true);
+  expect(frame.scale.toArray()).toEqual([1, 1, 1]);
 });
