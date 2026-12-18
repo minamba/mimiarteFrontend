@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../lib/i18n/router';
@@ -14,6 +14,7 @@ import GalleryAmbience from '../../lib/audio/galleryAmbience';
 import { fetchCollections } from '../../lib/actions/collectionActions';
 import { fetchArtworks } from '../../lib/actions/artworkActions';
 import { exhibitionBySlug } from '../../lib/content/exhibitions';
+import { getCollectionExhibition } from '../../lib/api/exhibitionApi';
 
 const MOVE_MS = 1500;   // durée d'un déplacement de la caméra (identique au CSS)
 const DWELL_MS = 7000;  // temps passé devant chaque œuvre pendant la visite guidée
@@ -31,7 +32,24 @@ const ExhibitionPage = () => {
   const dispatch = useDispatch();
   const { items, loaded } = useSelector((s) => s.collection);
   const artworks = useSelector((s) => s.artwork);
-  const exhibition = exhibitionBySlug(items, slug, artworks.items);
+  const legacy = exhibitionBySlug(items, slug, artworks.items);
+  // Exposition publiée de la collection : 200 → moteur unique (œuvres publiées du catalogue, ordre de visite) ;
+  // 404 ou erreur réseau → null : l'ancienne salle, strictement inchangée.
+  const [engine, setEngine] = useState('pending');
+  useEffect(() => {
+    let alive = true;
+    setEngine('pending');
+    // Adaptateur et accrochage chargés seulement si une exposition est publiée (morceau à part, pas dans main).
+    getCollectionExhibition(slug)
+      .then(({ data }) => import('./engine/model').then(({ buildEngineModel }) => buildEngineModel(data)))
+      .then((model) => { if (alive) setEngine(model); })
+      .catch(() => { if (alive) setEngine(null); });
+    return () => { alive = false; };
+  }, [slug]);
+  const exhibition = useMemo(
+    () => (legacy && engine && engine !== 'pending' ? { ...legacy, artworks: engine.artworks } : legacy),
+    [legacy, engine],
+  );
 
   const saved = visits.get(slug);
   const [view, setView] = useState(saved?.view ?? 'intro');        // 'intro' | 'overview' | index de l'œuvre
@@ -241,7 +259,7 @@ const ExhibitionPage = () => {
 
       <div className="expo__stage">
         {mode === 'room'
-          ? <Room3D exhibition={exhibition} view={view} onSelect={goManual} />
+          ? <Room3D exhibition={exhibition} view={view} onSelect={goManual} engine={engine} />
           : <SituationView artwork={exhibition.artworks[selected]} room={photoRoom} onRoomChange={setPhotoRoom} />}
       </div>
 
