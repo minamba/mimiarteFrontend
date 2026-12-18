@@ -1,4 +1,6 @@
-import { disablePixel, isPixelActive, loadPixel, pixelEvent, pixelPageView, resetPixel, PIXEL_SCRIPT_SRC } from './pixel';
+import {
+  disablePixel, flushPixelPending, hasPrivateParam, isPixelActive, loadPixel, pixelEvent, pixelPageView, resetPixel, PIXEL_SCRIPT_SRC,
+} from './pixel';
 import { resetTracker, setTrackingExcluded, trackEvent } from './tracker';
 import { loadMetaPixelId, resetGaMeasurementId } from './config';
 import { getAnalyticsConfig } from '../api/analyticsApi';
@@ -216,5 +218,107 @@ describe('retrait du consentement', () => {
     expect(loadPixel(ID, GRANTED)).toBe(true);
     expect(calls().filter((c) => c[0] === 'consent')).toEqual([['consent', 'grant'], ['consent', 'revoke'], ['consent', 'grant']]);
     expect(fbScripts()).toHaveLength(1);
+  });
+});
+
+describe('garde-fou : paramètre personnel dans l’adresse', () => {
+  const DIRTY = [
+    '/commande/merci?jeton=abc&commande=MA-1', '/?Token=x', '/collections?CODE=1', '/?email=a%40b.fr', '/?E-Mail=x',
+    '/?mail=x', '/?utm_source=fb&JETON=abc', '/#jeton=abc', '/#/route?email=a', '/commande/merci#token=x',
+  ];
+  test.each(DIRTY)('%s : 0 script, fbq indéfini, rien n’est envoyé', (url) => {
+    goTo(url);
+    expect(hasPrivateParam()).toBe(true);
+    expect(loadPixel(ID, GRANTED)).toBe(false);
+    expect(fbScripts()).toHaveLength(0);
+    expect(window.fbq).toBeUndefined();
+    expect(pixelPageView(url.split(/[?#]/)[0])).toBe(false);
+    trackEvent('purchase', { value: 10, orderNumber: 'MA-1', slugs: ['aube'] });
+    expect(window.fbq).toBeUndefined();
+  });
+
+  test.each(['/', '/?utm_source=fb&utm_campaign=noel', '/#section-2', '/?jetonnage=1', '/?codes=1', '/?mailing=oui'])(
+    '%s : adresse propre (noms exacts seulement)', (url) => {
+      goTo(url);
+      expect(hasPrivateParam()).toBe(false);
+    },
+  );
+
+  test('pixel actif puis adresse à jeton : ni PageView ni événement ; Purchase en attente, envoyé une fois après nettoyage', () => {
+    loadPixel(ID, GRANTED);
+    goTo('/commande/merci?jeton=abc&commande=MA-2026-0042');
+    expect(pixelPageView('/artworks/aube')).toBe(false);
+    trackEvent('add_to_cart', { slug: 'aube', value: 10 });
+    trackEvent('purchase', { value: 250, orderNumber: 'MA-2026-0042', slugs: ['aube'], email: 'camille@example.com' });
+    trackEvent('purchase', { value: 250, orderNumber: 'MA-2026-0042', slugs: ['aube'] });   // même commande : pas de doublon
+    expect(tracks()).toEqual([]);
+    expect(flushPixelPending()).toBe(false);   // adresse encore sale : rien
+    expect(tracks()).toEqual([]);
+    goTo('/commande/merci');
+    expect(flushPixelPending()).toBe(true);
+    flushPixelPending();
+    expect(tracks()).toEqual([
+      ['track', 'Purchase', { content_ids: ['aube'], content_type: 'product', value: 250, currency: 'EUR' }, { eventID: 'MA-2026-0042' }],
+    ]);
+    expect(JSON.stringify(calls())).not.toContain('camille');
+  });
+
+  test('accord donné sur une adresse à jeton : chargement différé, surveillance de l’adresse, puis script + Purchase une fois', () => {
+    jest.useFakeTimers();
+    try {
+      goTo('/commande/merci?jeton=abc&commande=MA-7');
+      expect(loadPixel(ID, GRANTED)).toBe(false);
+      trackEvent('purchase', { value: 99, orderNumber: 'MA-7', slugs: ['aube'] });
+      jest.advanceTimersByTime(2000);
+      expect(fbScripts()).toHaveLength(0);
+      expect(window.fbq).toBeUndefined();
+      goTo('/commande/merci');
+      jest.advanceTimersByTime(300);
+      expect(fbScripts()).toHaveLength(1);
+      expect(tracks()).toEqual([   // pas de PageView sur la confirmation
+        ['track', 'Purchase', { content_ids: ['aube'], content_type: 'product', value: 99, currency: 'EUR' }, { eventID: 'MA-7' }],
+      ]);
+      jest.advanceTimersByTime(5000);
+      expect(tracks()).toHaveLength(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('accord différé sur une autre page à paramètre : PageView de la page propre après nettoyage', () => {
+    jest.useFakeTimers();
+    try {
+      goTo('/collections?email=a%40b.fr');
+      expect(loadPixel(ID, GRANTED)).toBe(false);
+      goTo('/collections');
+      jest.advanceTimersByTime(300);
+      expect(tracks()).toEqual([['track', 'PageView']]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('retrait pendant l’attente : rien ne part après le nettoyage', () => {
+    jest.useFakeTimers();
+    try {
+      goTo('/commande/merci?jeton=abc&commande=MA-8');
+      loadPixel(ID, GRANTED);
+      trackEvent('purchase', { value: 99, orderNumber: 'MA-8' });
+      disablePixel();
+      goTo('/commande/merci');
+      jest.advanceTimersByTime(1000);
+      expect(fbScripts()).toHaveLength(0);
+      expect(window.fbq).toBeUndefined();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('sans accord : rien n’est mis en attente', () => {
+    goTo('/commande/merci?jeton=abc&commande=MA-9');
+    trackEvent('purchase', { value: 99, orderNumber: 'MA-9' });
+    goTo('/commande/merci');
+    flushPixelPending();
+    expect(window.fbq).toBeUndefined();
   });
 });

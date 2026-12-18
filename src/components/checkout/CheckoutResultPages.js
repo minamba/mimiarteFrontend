@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate as useRouterNavigate, useSearchParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../lib/i18n/router';
 import { clearCart } from '../../lib/actions/cartActions';
 import { confirmTestPayment, trackOrder } from '../../lib/api/orderApi';
@@ -13,6 +13,37 @@ import OrderTracking from '../orders/OrderTracking';
 
 const PAID = ['confirmee', 'preparation', 'impression', 'expediee', 'livree', 'incident'];
 const PURCHASE_KEY = 'mimiarte.achats-mesures';
+// Lien de retour du paiement (?commande=…&jeton=…) : le jeton ouvre le suivi de la commande (prénom, adresse). Il est
+// gardé dans l'onglet (sessionStorage, par numéro de commande), puis ôté de l'adresse AVANT tout envoi du pixel Meta, qui
+// joint l'adresse complète de la page. Rechargement de /commande/merci sans paramètre : relu ici.
+export const DONE_KEY = 'mimiarte.commande-merci';
+const ORDER_REF = /^[A-Za-z0-9-]{1,40}$/;
+
+const readSaved = () => {
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(DONE_KEY) || '{}');
+    return v && typeof v === 'object' && v.jetons && typeof v.jetons === 'object' ? v : { jetons: {} };
+  } catch { return { jetons: {} }; }
+};
+
+/** { token, number } depuis l'adresse (et mémorisés), sinon depuis le sessionStorage (commande de l'historique, ou la dernière). */
+export const readDoneRef = (params, routeState) => {
+  const token = params.get('jeton');
+  const fromUrl = params.get('commande');
+  const number = fromUrl && ORDER_REF.test(fromUrl) ? fromUrl : null;
+  const saved = readSaved();
+  if (token) {
+    if (number) {
+      try {
+        window.sessionStorage.setItem(DONE_KEY, JSON.stringify({ derniere: number, jetons: { ...saved.jetons, [number]: token } }));
+      } catch { /* stockage indisponible : la page marche, un rechargement ne retrouvera pas la commande */ }
+    }
+    return { token, number };
+  }
+  const wanted = number ?? (ORDER_REF.test(routeState?.commande ?? '') ? routeState.commande : null) ?? saved.derniere ?? null;
+  const known = wanted && typeof saved.jetons[wanted] === 'string' ? saved.jetons[wanted] : null;
+  return { token: known, number: wanted };
+};
 
 // « purchase » n'est mesuré qu'une fois par commande, même si la page est rechargée.
 const trackPurchaseOnce = (order) => {
@@ -30,14 +61,22 @@ const trackPurchaseOnce = (order) => {
 export const CheckoutDonePage = () => {
   const t = useT();
   const [params] = useSearchParams();
+  const location = useLocation();
+  const routerNavigate = useRouterNavigate();
   const dispatch = useDispatch();
-  const token = params.get('jeton');
-  const number = params.get('commande');
+  const [{ token, number }] = useState(() => readDoneRef(params, location.state));
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
   const [tries, setTries] = useState(0);
 
   useEffect(() => { document.title = `${t('Merci pour votre commande')} · Mimiarte`; }, [t]);
+
+  // Adresse nettoyée dès le montage (avant l'affichage, avant tout pixel) : même chemin (langue comprise), sans ?… ni #….
+  const dirty = Boolean(location.search || location.hash);
+  useLayoutEffect(() => {
+    if (!dirty) return;
+    routerNavigate({ pathname: location.pathname }, { replace: true, state: number ? { commande: number } : null });
+  }, [dirty, location.pathname, number, routerNavigate]);
 
   useEffect(() => {
     if (!token) return undefined;

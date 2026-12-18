@@ -15,10 +15,26 @@ const ORDER_NUMBER = /^[A-Za-z0-9-]{1,40}$/;
 const COOKIES = ['_fbp', '_fbc'];
 // Le vrai fbevents.js joint l'adresse complète de la page (paramètre dl) à chaque envoi : jamais de pixel sur une page
 // dont l'adresse porte un jeton personnel (suivi de commande, avis, désinscription, paiement test). La confirmation
-// (/commande/merci?jeton=…) n'envoie que Purchase, pas de PageView (voir le compte rendu : jeton dans dl).
+// (/commande/merci) n'envoie que Purchase, pas de PageView ; elle ôte d'abord le jeton de l'adresse (CheckoutDonePage).
 const TOKEN_PAGE = /^\/(suivi|avis)\/[^/]+|^\/desinscription(\/|$)|^\/commande\/paiement-test(\/|$)/;
 const NO_PAGEVIEW = /^\/commande\/merci(\/|$)/;
 const rest = (path) => splitLangPath(path ?? '').rest;
+
+// GARDE-FOU GÉNÉRAL : tant que l'adresse (?… ou #…) porte un de ces paramètres (casse ignorée), rien ne part chez Meta :
+// ni script, ni PageView, ni événement. Le Purchase est mis en attente et part une fois l'adresse nettoyée.
+export const PRIVATE_PARAMS = ['jeton', 'token', 'code', 'email', 'e-mail', 'mail'];
+const WATCH_MS = 250;
+const paramNames = (part) => {
+  try { return [...new URLSearchParams(part).keys()]; } catch { return []; }
+};
+/** Vrai si l'adresse porte un paramètre de la liste noire, dans la requête ou dans le fragment (#a=b ou #/route?a=b). */
+export const hasPrivateParam = (loc = typeof window !== 'undefined' ? window.location : null) => {
+  if (!loc) return false;
+  const hash = (loc.hash ?? '').replace(/^#/, '');
+  const names = [...paramNames(loc.search ?? ''), ...paramNames(hash)];
+  if (hash.includes('?')) names.push(...paramNames(hash.slice(hash.indexOf('?') + 1)));
+  return names.some((n) => PRIVATE_PARAMS.includes(n.trim().toLowerCase()));
+};
 
 // Noms d'événements Meta pour les événements du suivi central (tracker.trackEvent).
 const PIXEL_EVENTS = {
@@ -28,12 +44,15 @@ const PIXEL_EVENTS = {
   purchase: 'Purchase',
 };
 
-const state = { loadedId: null, granted: false, lastPath: null };
+// pendingLoad : identifiant à charger dès que l'adresse est propre ; pending : Purchase en attente (un par commande).
+const state = { loadedId: null, granted: false, lastPath: null, pendingLoad: null, pending: [], timer: null };
+const stopWatch = () => { if (state.timer) clearInterval(state.timer); state.timer = null; };
+const clearPending = () => { stopWatch(); state.pendingLoad = null; state.pending = []; };
 
 export const isPixelActive = () => state.loadedId !== null && state.granted && typeof window.fbq === 'function';
 
 // Pour les tests.
-export const resetPixel = () => { state.loadedId = null; state.granted = false; state.lastPath = null; };
+export const resetPixel = () => { clearPending(); state.loadedId = null; state.granted = false; state.lastPath = null; };
 
 const currentPath = () => (typeof window !== 'undefined' ? window.location.pathname : '/');
 const excluded = (path) => isStaffDevice() || isExcludedPath(path) || TOKEN_PAGE.test(rest(path));
@@ -63,9 +82,14 @@ export const loadPixel = (pixelId, consent) => {
   if (!PIXEL_ID.test(id) || excluded(currentPath())) return false;
   if (state.loadedId) {
     if (state.loadedId !== id) return false;
-    if (!state.granted) { window.fbq('consent', 'grant'); state.granted = true; }
-    return true;
+    if (state.granted) return true;
   }
+  if (hasPrivateParam()) {   // adresse à jeton : ni script ni accord maintenant ; chargé dès que l'adresse est propre
+    state.pendingLoad = id;
+    watchUrl();
+    return false;
+  }
+  if (state.loadedId) { window.fbq('consent', 'grant'); state.granted = true; return true; }
   installStub();
   window.fbq.disablePushState = true;          // AVANT le script : pas de PageView automatique sur les routes
   window.fbq('set', 'autoConfig', false, id);  // pas d'événements automatiques (boutons, formulaires)
@@ -84,6 +108,7 @@ export const loadPixel = (pixelId, consent) => {
 /** Retrait du consentement : plus aucun envoi, cookies _fbp et _fbc effacés. */
 export const disablePixel = () => {
   if (typeof window === 'undefined') return;
+  clearPending();
   if (state.loadedId && typeof window.fbq === 'function' && state.granted) window.fbq('consent', 'revoke');
   state.granted = false;
   state.lastPath = null;
@@ -108,7 +133,20 @@ const contentIds = (slugs) => [...new Set((Array.isArray(slugs) ? slugs : [])
  */
 export const pixelEvent = (name, data = {}) => {
   const fbName = PIXEL_EVENTS[name];
-  if (!fbName || !isPixelActive() || excluded(currentPath())) return false;
+  if (!fbName) return false;
+  if (hasPrivateParam()) {
+    // Purchase en attente (pas perdu, pas en double : un seul par numéro de commande), seulement si le pixel est
+    // accepté (actif ou en attente de chargement). Les autres événements ne partent pas.
+    if (name === 'purchase' && (isPixelActive() || state.pendingLoad) && !excluded(currentPath())) {
+      const key = data.orderNumber != null ? String(data.orderNumber) : '';
+      const { slug, slugs, value, numItems, orderNumber } = data;
+      if (!state.pending.some((p) => p.key === key)) state.pending.push({ key, name, data: { slug, slugs, value, numItems, orderNumber } });
+      watchUrl();
+    }
+    return false;
+  }
+  if (state.pendingLoad) flushPixelPending();   // adresse déjà propre, chargement différé pas encore fait : maintenant
+  if (!isPixelActive() || excluded(currentPath())) return false;
   const ids = contentIds(data.slugs ?? (data.slug ? [data.slug] : []));
   const value = money(data.value);
   const params = {};
@@ -135,10 +173,31 @@ export const pixelEvent = (name, data = {}) => {
  * Une seule fois par adresse consécutive ; sur une page d'œuvre, ViewContent suit (sans prix : pas de value).
  */
 export const pixelPageView = (path = currentPath()) => {
-  if (!isPixelActive() || !path || excluded(path) || NO_PAGEVIEW.test(rest(path)) || state.lastPath === path) return false;
+  if (state.pendingLoad && !hasPrivateParam()) flushPixelPending();
+  if (!isPixelActive() || !path || hasPrivateParam() || excluded(path) || NO_PAGEVIEW.test(rest(path)) || state.lastPath === path) return false;
   state.lastPath = path;
   window.fbq('track', 'PageView');
   const { artworkSlug } = pageInfo(path);
   if (artworkSlug) pixelEvent('artwork_view', { slug: artworkSlug });
   return true;
 };
+
+/**
+ * Adresse redevenue propre : charge le pixel mis en attente (puis PageView de la page en cours, comme au consentement)
+ * et envoie les Purchase en attente, une seule fois. Appelé par la surveillance de l'adresse ; sans effet sinon.
+ */
+export const flushPixelPending = () => {
+  if (typeof window === 'undefined' || hasPrivateParam()) return false;
+  const id = state.pendingLoad;
+  const events = state.pending;
+  clearPending();
+  if (id && loadPixel(id, { marketing: true })) pixelPageView(currentPath());
+  events.forEach((e) => pixelEvent(e.name, e.data));
+  return true;
+};
+
+// Surveillance légère de l'adresse (le nettoyage passe par history.replaceState, sans événement du navigateur).
+function watchUrl() {
+  if (state.timer || typeof window === 'undefined') return;
+  state.timer = setInterval(() => { if (!hasPrivateParam()) flushPixelPending(); }, WATCH_MS);
+}
