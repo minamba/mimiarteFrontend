@@ -12,6 +12,7 @@ const ImageSlot = ({
   currentSrc, currentAlt, currentFraming, isCustom,
   defaultSrc, defaultSrcSet, placeholder,
   maxWidth = 1600, minWidth = 0, measureSelector,
+  openFile, onFileOpened,   // fichier à ouvrir tout de suite dans l'éditeur (ex. une œuvre choisie pour la vitrine)
 }) => {
   const dispatch = useDispatch();
   const id = slotId(slot);
@@ -36,6 +37,12 @@ const ImageSlot = ({
 
   const open = (file = null) => setEditor({ file, key: Date.now() });
   const close = useCallback(() => setEditor(null), []);
+
+  useEffect(() => {
+    if (!openFile) return;
+    setEditor({ file: openFile, key: Date.now() });
+    onFileOpened?.();
+  }, [openFile]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <article className={`slot ${dragOver ? 'is-dragover' : ''}`}

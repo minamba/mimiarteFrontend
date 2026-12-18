@@ -22,6 +22,7 @@ const HomeMediaPage = () => {
 
   const hero = media.homeImages.hero;
   const featured = media.homeImages.featured;
+  const showcaseName = useSelector((s) => s.collection?.items?.find((c) => c.isShowcase)?.name);
   const login = media.homeImages.login;
   const homeCollections = collections.items.slice(0, HOME_COLLECTION_COUNT);
 
@@ -85,11 +86,14 @@ const HomeMediaPage = () => {
         ))}
       </div>
 
-      <h2 className="asection">Bannière « Nouvelle collection »</h2>
+      <h2 className="asection">Bannière « Collection à la une »</h2>
+      <p className="asection__sub">
+        Collection en vitrine : <strong>{showcaseName ?? 'aucune (contenu par défaut)'}</strong>. Elle se choisit avec le bouton « Vitrine » dans Collections.
+      </p>
       <div className="slots slots--one">
         <ImageSlot
           slot={{ type: 'home', key: 'featured' }}
-          title="Image de la bannière Horizons"
+          title={`Image de la bannière ${showcaseName ?? 'Horizons'}`}
           hint="Format paysage, 1800 px de large. L’image occupe la partie gauche de la bannière."
           variant="featured"
           isCustom={Boolean(featured?.imagePath)}

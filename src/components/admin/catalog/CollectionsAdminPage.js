@@ -8,6 +8,9 @@ import { fetchAdminArtworks } from '../../../lib/actions/adminArtworkActions';
 import { placeholderFor, HOME_COLLECTION_COUNT } from '../../../lib/content/homeData';
 import { mediaUrl } from '../../../lib/images/media';
 import { moveItem, plural } from './format';
+import { setCollectionShowcase } from '../../../lib/api/collectionApi';
+import ShowcaseDialog from './ShowcaseDialog';
+import { getErrorMessage } from '../../../lib/api/errors';
 
 // Collections : ordre d'affichage sur le site, couverture, œuvres en ligne et brouillons.
 const CollectionsAdminPage = () => {
@@ -15,6 +18,23 @@ const CollectionsAdminPage = () => {
   const { items, loaded, loading, error, success, deletingId } = useSelector((s) => s.collection);
   const artworks = useSelector((s) => s.adminArtwork.items);
   const [toDelete, setToDelete] = useState(null);
+  const [showcaseBusy, setShowcaseBusy] = useState(null);
+  const [showcaseError, setShowcaseError] = useState(null);
+  const [showcaseFor, setShowcaseFor] = useState(null);   // collection dont on choisit la peinture de vitrine
+  // « Vitrine » : une seule collection mise en avant dans la grande section de l'accueil, avec la peinture choisie.
+  const saveShowcase = async (c, on) => {
+    setShowcaseBusy(c.id);
+    setShowcaseError(null);
+    try {
+      await setCollectionShowcase(c.id, on);
+      dispatch(fetchCollections());
+      if (on) setShowcaseFor({ ...c, isShowcase: true }); else setShowcaseFor(null);
+    } catch (e) {
+      setShowcaseError(getErrorMessage(e));
+    } finally {
+      setShowcaseBusy(null);
+    }
+  };
 
   useEffect(() => {
     dispatch(resetCollection());
@@ -69,6 +89,7 @@ const CollectionsAdminPage = () => {
 
       {loading && !loaded && <p className="state">Chargement des collections…</p>}
 
+      {showcaseError && <div className="alert alert--error" role="alert">{showcaseError}</div>}
       {loaded && items.length === 0 && (
         <div className="empty">
           <p className="empty__title">Aucune collection pour l’instant</p>
@@ -99,6 +120,7 @@ const CollectionsAdminPage = () => {
                   <h2 className="clist__name">
                     <Link to={`/admin/collections/${c.id}`}>{c.name}</Link>
                     {i < HOME_COLLECTION_COUNT && <span className="tag tag--gold">Accueil</span>}
+                    {c.isShowcase && <span className="tag tag--online" title="Mise en avant dans la grande section de l’accueil">★ Vitrine</span>}
                   </h2>
                   {c.description && <p className="clist__desc">{c.description}</p>}
                   <ul className="theme-card__meta">
@@ -110,6 +132,11 @@ const CollectionsAdminPage = () => {
                 </div>
 
                 <div className="clist__actions">
+                  <button type="button" className={`abtn abtn--sm ${c.isShowcase ? 'abtn--primary' : 'abtn--ghost'}`} aria-pressed={Boolean(c.isShowcase)}
+                    disabled={showcaseBusy === c.id} onClick={() => setShowcaseFor(c)}
+                    title={c.isShowcase ? 'Changer la peinture de la vitrine, ou la retirer' : 'Mettre cette collection en avant sur l’accueil'}>
+                    {c.isShowcase ? '★ En vitrine' : 'Vitrine'}
+                  </button>
                   <Link to={`/admin/artworks?collection=${c.id}`} className="abtn abtn--ghost abtn--sm">Œuvres</Link>
                   <Link to={`/admin/collections/${c.id}`} className="abtn abtn--ghost abtn--sm">Modifier</Link>
                   <a href={`/collections/${c.slug}`} target="_blank" rel="noreferrer" className="abtn abtn--ghost abtn--sm" title="Voir la page sur le site">Voir ↗</a>
@@ -122,6 +149,16 @@ const CollectionsAdminPage = () => {
           })}
         </ol>
       )}
+
+      <ShowcaseDialog
+        collection={showcaseFor}
+        artworks={artworks}
+        busy={showcaseBusy !== null}
+        error={showcaseError}
+        onClose={() => setShowcaseFor(null)}
+        onSave={() => saveShowcase(showcaseFor, true)}
+        onRemove={() => saveShowcase(showcaseFor, false)}
+      />
 
       <ConfirmDialog
         open={Boolean(toDelete)}

@@ -9,12 +9,31 @@ import Icon from './Icons';
 import { featuredCollection as f } from '../lib/content/homeContent';
 import { useT } from '../lib/i18n/I18nProvider';
 
+// Texte de la vitrine : la description de la collection, coupée proprement si elle est longue.
+const clip = (text, max = 220) => {
+  const s = (text ?? '').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 40)).replace(/[,;:.]$/, '')}…`;
+};
+
 const FeaturedCollection = () => {
   const t = useT();
   const custom = useSelector((s) => s.media.homeImages.featured);
   const preview = useSelector((s) => s.media.preview['home:featured']);   // aperçu de l'éditeur
-  const image = preview?.src ?? mediaUrl(custom?.imagePath) ?? f.image;
-  const framing = preview?.framing ?? custom?.framing;
+  // LA COLLECTION EN VITRINE (bouton « Vitrine » de Admin › Collections, demande de l'utilisateur 2026-12-18) : titre,
+  // texte, image et liens viennent d'elle. Aucune vitrine choisie : le contenu par défaut (homeContent).
+  const showcase = useSelector((s) => s.collection?.items?.find((c) => c.isShowcase));
+  // Image : celle de la BANNIÈRE (Page d'accueil, ou fenêtre « Vitrine » : choix d'une œuvre et recadrage) ;
+  // à défaut, la couverture de la collection en vitrine.
+  const banner = mediaUrl(custom?.imagePath);
+  const cover = !banner && showcase?.coverImagePath ? mediaUrl(showcase.coverImagePath) : null;
+  const image = preview?.src ?? banner ?? cover ?? f.image;
+  const framing = preview?.framing ?? (banner ? custom?.framing : cover ? showcase.coverFraming : undefined);
+  const title = showcase?.name ?? f.title;
+  const text = showcase ? clip(showcase.description) : t(f.text);
+  const slug = showcase?.slug ?? f.exhibition;
+  const alt = preview?.alt || (banner ? custom?.altText : null) || (cover ? showcase.coverAlt || showcase.name : null) || t(f.alt);
   const parallaxRef = useParallax();
   const safeRef = useRef(null);
   const wide = useWideImage(safeRef, image);
@@ -27,18 +46,18 @@ const FeaturedCollection = () => {
       {image && <div className="featured__backdrop" style={{ backgroundImage: `url("${image}")` }} aria-hidden="true" />}
       {/* Zone sûre : s'arrête avant le coin du panneau noir, pour ne jamais cacher une partie du tableau */}
       <div className={`featured__safe ${wide ? 'is-wide' : ''}`} ref={safeRef}>
-        <ArtImage image={image} placeholder={f.placeholder} alt={preview?.alt || custom?.altText || t(f.alt)} framing={framing} />
+        <ArtImage image={image} placeholder={showcase ? slug : f.placeholder} alt={alt} framing={framing} />
       </div>
     </div>
     <div className="featured__body">
-      <p className="eyebrow eyebrow--line">{t(f.eyebrow)}</p>
-      <h2 id="featured-title" className="featured__title">{f.title}</h2>
-      <p className="featured__text">{t(f.text)}</p>
+      <p className="eyebrow eyebrow--line">{showcase ? t('Collection à la une') : t(f.eyebrow)}</p>
+      <h2 id="featured-title" className="featured__title">{title}</h2>
+      {text && <p className="featured__text">{text}</p>}
       <div className="featured__actions">
-        <Link to={`/expositions/${f.exhibition}`} className="btn btn--gold">
+        <Link to={`/expositions/${slug}`} className="btn btn--gold">
           <Icon name="cube" size={18} /> {t('Entrer dans l’exposition')}
         </Link>
-        <Link to={f.cta.to} className="btn btn--outline">
+        <Link to={showcase ? `/collections/${slug}` : f.cta.to} className="btn btn--outline">
           {t(f.cta.label)} <Icon name="arrowRight" size={18} className="btn__arrow" />
         </Link>
       </div>
