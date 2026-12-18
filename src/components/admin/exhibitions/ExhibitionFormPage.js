@@ -9,7 +9,7 @@ import {
 import { getArtworks } from '../../../lib/api/artworkApi';
 import { getErrorMessage } from '../../../lib/api/errors';
 import {
-  collectionLabel, exhibitionTitle, formatDate, sceneLabel, statusLabel, statusTag, toForm, toSettings,
+  ARTWORKS_UNAVAILABLE, collectionLabel, exhibitionTitle, formatDate, sceneLabel, statusLabel, statusTag, toForm, toSettings,
 } from './exhibitionFormat';
 
 // Texte de la fenêtre de confirmation (publier / retirer).
@@ -40,6 +40,7 @@ const ExhibitionFormPage = () => {
   const [exhibition, setExhibition] = useState(null);
   const [collections, setCollections] = useState([]);
   const [artworks, setArtworks] = useState(null);
+  const [artworksFailed, setArtworksFailed] = useState(false);
   const [form, setForm] = useState({ titleFr: '', titleEn: '', collectionId: '', settings: {} });
   const [status, setStatus] = useState({ loading: true, saving: false, error: null, success: null });
   const [confirm, setConfirm] = useState(null);   // 'publish' | 'withdraw'
@@ -64,11 +65,14 @@ const ExhibitionFormPage = () => {
 
   // Œuvre signature : œuvres PUBLIÉES de la collection rattachée (aucune pour l'exposition par défaut).
   useEffect(() => {
+    setArtworksFailed(false);
     if (!form.collectionId || exhibition?.isDefault) { setArtworks(null); return; }
     let alive = true;
+    setArtworks(null);
     getArtworks(Number(form.collectionId))
       .then(({ data }) => { if (alive) setArtworks((data ?? []).filter((a) => a.isPublished !== false)); })
-      .catch(() => { if (alive) setArtworks([]); });
+      // Échec : la liste reste « inconnue » (null), jamais [] : l'œuvre signature enregistrée sera conservée.
+      .catch(() => { if (alive) { setArtworks(null); setArtworksFailed(true); } });
     return () => { alive = false; };
   }, [form.collectionId, exhibition?.isDefault]);
 
@@ -90,11 +94,14 @@ const ExhibitionFormPage = () => {
     setStatus((s) => ({ ...s, saving: true, error: null, success: null }));
     const title = { ...(exhibition.title ?? {}), fr: form.titleFr.trim(), en: form.titleEn.trim() };
     const collectionId = exhibition.isDefault || !form.collectionId ? null : Number(form.collectionId);
+    // Liste des œuvres pas encore chargée ou en échec, même collection : on renvoie l'œuvre signature enregistrée.
+    const sameCollection = collectionId !== null && String(collectionId) === String(exhibition.collectionId);
+    const list = !collectionId ? [] : artworks ?? (sameCollection ? null : []);
     try {
       const { data } = await updateExhibition(exhibition.id, {
         title,
         collectionId,
-        settings: toSettings(form.settings, parameters, collectionId ? artworks ?? [] : []),
+        settings: toSettings(form.settings, parameters, list, exhibition.settings),
       });
       setExhibition((x) => ({ ...x, ...data, config: x.config }));
       fill({ ...exhibition, ...data });
@@ -147,6 +154,7 @@ const ExhibitionFormPage = () => {
 
       {status.error && <div className="alert alert--error" role="alert">{status.error}</div>}
       {status.success && <div className="alert alert--success" role="status">{status.success}</div>}
+      {artworksFailed && <div className="alert alert--warn" role="note">{ARTWORKS_UNAVAILABLE}</div>}
 
       <form className="tform" onSubmit={save}>
         <fieldset className="tform__card">
@@ -181,7 +189,8 @@ const ExhibitionFormPage = () => {
         <fieldset className="tform__card">
           <legend>Réglages</legend>
           <ExhibitionSettingsFields parameters={parameters} form={form.settings} onChange={setSetting}
-            artworks={exhibition.isDefault || !form.collectionId ? null : artworks} />
+            artworks={exhibition.isDefault || !form.collectionId ? null : artworks}
+            artworksHint={artworksFailed ? 'Liste des œuvres indisponible.' : null} />
         </fieldset>
 
         <div className="tform__actions">

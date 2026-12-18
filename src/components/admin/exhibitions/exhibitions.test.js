@@ -282,3 +282,47 @@ test('réglages par collection : listes du serveur, enregistrement par exhibitio
   await waitFor(() => expect(saveCollectionExhibitionSettings).toHaveBeenCalledWith('9', { floor: 'CALCAIRE_GRIS', timeOfDay: 'FIN_DE_JOURNEE' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Œuvre signature refusée.');
 });
+
+// ---------------------------------------------------------------- réserve d'Omar : œuvre signature jamais perdue
+
+test('toSettings : liste des œuvres inconnue (null) → œuvre signature enregistrée renvoyée telle quelle', () => {
+  expect(toSettings({ featuredArtwork: '' }, PARAMETERS, null, { featuredArtwork: 102 })).toEqual({ featuredArtwork: 102 });
+  expect(toSettings({ featuredArtwork: '' }, PARAMETERS, null, null)).toEqual({});
+  // Liste vraiment chargée et choix « Par défaut » de l'admin : la clé part bien vide.
+  expect(toSettings({ featuredArtwork: '' }, PARAMETERS, ARTWORKS, { featuredArtwork: 102 })).toEqual({});
+});
+
+test('fiche : chargement des œuvres raté puis Enregistrer → le PUT garde featuredArtwork et le message s’affiche', async () => {
+  getExhibition.mockImplementation(() => ok({ ...DEDIEE, settings: { featuredArtwork: 102, plaster: 'CHAUX_OS' } }));
+  getArtworks.mockRejectedValue(httpError(500, 'ERREUR', 'panne'));
+  updateExhibition.mockReturnValue(ok({ ...DEDIEE, settings: { featuredArtwork: 102, plaster: 'CHAUX_OS' } }));
+  renderAt('/admin/expositions/2');
+  await screen.findByLabelText('Titre (français)');
+  expect(await screen.findByRole('note')).toHaveTextContent('Liste des œuvres indisponible : l’œuvre signature enregistrée est conservée.');
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() => expect(updateExhibition).toHaveBeenCalledWith(2, {
+    title: { fr: 'Salle Horizons', en: '' }, collectionId: 7, settings: { plaster: 'CHAUX_OS', featuredArtwork: 102 },
+  }));
+});
+
+test('fiche : Enregistrer pendant le chargement des œuvres → featuredArtwork conservé', async () => {
+  getExhibition.mockImplementation(() => ok({ ...DEDIEE, settings: { featuredArtwork: 101 } }));
+  getArtworks.mockReturnValue(new Promise(() => {}));   // jamais résolu
+  updateExhibition.mockReturnValue(ok({ ...DEDIEE, settings: { featuredArtwork: 101 } }));
+  renderAt('/admin/expositions/2');
+  await screen.findByLabelText('Titre (français)');
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() => expect(updateExhibition).toHaveBeenCalledWith(2, expect.objectContaining({ settings: { featuredArtwork: 101 } })));
+});
+
+test('réglages par collection : œuvres indisponibles → PUT garde featuredArtwork et le message s’affiche', async () => {
+  getCollectionExhibitionSettings.mockReturnValue(ok({
+    collectionId: 9, settings: { featuredArtwork: 102 }, merged: {}, updatedAt: null, parameters: PARAMETERS,
+  }));
+  saveCollectionExhibitionSettings.mockReturnValue(ok({ collectionId: 9, settings: { featuredArtwork: 102 }, parameters: PARAMETERS }));
+  getArtworks.mockRejectedValue(httpError(500, 'ERREUR', 'panne'));
+  renderAt('/admin/expositions/collections/9');
+  expect(await screen.findByRole('note')).toHaveTextContent('Liste des œuvres indisponible : l’œuvre signature enregistrée est conservée.');
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() => expect(saveCollectionExhibitionSettings).toHaveBeenCalledWith('9', { featuredArtwork: 102 }));
+});

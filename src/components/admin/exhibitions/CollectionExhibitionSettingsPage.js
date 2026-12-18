@@ -6,7 +6,7 @@ import {
 } from '../../../lib/api/exhibitionApi';
 import { getArtworks } from '../../../lib/api/artworkApi';
 import { getErrorMessage } from '../../../lib/api/errors';
-import { collectionLabel, effectiveExhibition, formatDate, toForm, toSettings } from './exhibitionFormat';
+import { ARTWORKS_UNAVAILABLE, collectionLabel, effectiveExhibition, formatDate, toForm, toSettings } from './exhibitionFormat';
 
 // Admin · Expositions 3D › réglages d'une collection (prioritaires sur ceux de l'exposition, listes du JSON par défaut).
 const CollectionExhibitionSettingsPage = () => {
@@ -14,7 +14,7 @@ const CollectionExhibitionSettingsPage = () => {
   const [view, setView] = useState(null);
   const [row, setRow] = useState(null);
   const [exhibitions, setExhibitions] = useState([]);
-  const [artworks, setArtworks] = useState([]);
+  const [artworks, setArtworks] = useState(null);   // null : liste inconnue (échec) → œuvre signature conservée
   const [form, setForm] = useState({});
   const [status, setStatus] = useState({ loading: true, saving: false, error: null, success: null });
 
@@ -23,7 +23,7 @@ const CollectionExhibitionSettingsPage = () => {
     Promise.all([
       getCollectionExhibitionSettings(id),
       getExhibitions().catch(() => ({ data: null })),
-      getArtworks(Number(id)).catch(() => ({ data: [] })),
+      getArtworks(Number(id)).catch(() => ({ data: null })),
     ])
       .then(([settings, list, arts]) => {
         if (!alive) return;
@@ -31,7 +31,7 @@ const CollectionExhibitionSettingsPage = () => {
         setForm(toForm(settings.data?.settings, settings.data?.parameters));
         setRow((list.data?.collections ?? []).find((c) => String(c.collectionId) === String(id)) ?? null);
         setExhibitions(list.data?.exhibitions ?? []);
-        setArtworks((arts.data ?? []).filter((a) => a.isPublished !== false));
+        setArtworks(arts.data ? arts.data.filter((a) => a.isPublished !== false) : null);
         setStatus((s) => ({ ...s, loading: false }));
       })
       .catch((e) => { if (alive) setStatus((s) => ({ ...s, loading: false, error: getErrorMessage(e) })); });
@@ -44,7 +44,7 @@ const CollectionExhibitionSettingsPage = () => {
     e.preventDefault();
     setStatus((s) => ({ ...s, saving: true, error: null, success: null }));
     try {
-      const { data } = await saveCollectionExhibitionSettings(id, toSettings(form, view?.parameters, artworks));
+      const { data } = await saveCollectionExhibitionSettings(id, toSettings(form, view?.parameters, artworks, view?.settings));
       setView(data);
       setForm(toForm(data?.settings, data?.parameters));
       setStatus((s) => ({ ...s, saving: false, success: 'Réglages enregistrés.' }));
@@ -70,12 +70,14 @@ const CollectionExhibitionSettingsPage = () => {
 
       {status.error && <div className="alert alert--error" role="alert">{status.error}</div>}
       {status.success && <div className="alert alert--success" role="status">{status.success}</div>}
+      {view && !artworks && <div className="alert alert--warn" role="note">{ARTWORKS_UNAVAILABLE}</div>}
 
       {view && (
         <form className="tform" onSubmit={save}>
           <fieldset className="tform__card">
             <legend>Réglages</legend>
             <ExhibitionSettingsFields parameters={view.parameters ?? []} form={form} artworks={artworks}
+              artworksHint="Liste des œuvres indisponible."
               onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))} />
           </fieldset>
           <div className="tform__actions">

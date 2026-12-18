@@ -41,9 +41,16 @@ export const defaultText = (p) => {
 
 // Formulaire (texte par clé) → objet envoyé au serveur : valeurs d'origine de la liste (nombre ou texte),
 // clés vides omises (= valeur par défaut du JSON). Aucune valeur hors liste ne peut partir.
-export const toSettings = (form, parameters, artworks = []) => {
+// artworks = null : liste des œuvres en cours de chargement ou en échec → l'œuvre signature ENREGISTRÉE (saved) est
+// renvoyée telle quelle (le PUT remplace tous les réglages : sans cela, elle serait effacée sans prévenir).
+export const toSettings = (form, parameters, artworks = [], saved = null) => {
   const out = {};
   editableParameters(parameters).forEach((p) => {
+    if (p.kind === 'artwork' && artworks === null) {
+      const kept = saved?.[p.key];
+      if (kept !== undefined && kept !== null && kept !== '') out[p.key] = kept;
+      return;
+    }
     const key = form[p.key];
     if (key === '' || key === undefined || key === null) return;
     if (p.kind === 'artwork') {
@@ -56,6 +63,8 @@ export const toSettings = (form, parameters, artworks = []) => {
   });
   return out;
 };
+
+export const ARTWORKS_UNAVAILABLE = 'Liste des œuvres indisponible : l’œuvre signature enregistrée est conservée.';
 
 // Réglages enregistrés → formulaire (texte par clé ; vide = par défaut).
 export const toForm = (settings, parameters) => {

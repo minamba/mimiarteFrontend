@@ -3,7 +3,7 @@ import { defaultText, editableParameters, optionKey } from './exhibitionFormat';
 // Les réglages d'exposition (plaster, wood, floor, artLightTemperature_K, timeOfDay, capacityMode, featuredArtwork) :
 // UNIQUEMENT des listes fermées lues dans le JSON (parameters renvoyés par le serveur), jamais de saisie libre.
 // artworks : œuvres PUBLIÉES de la collection (null : pas de collection, l'œuvre signature n'est pas réglable).
-const ExhibitionSettingsFields = ({ parameters, form, onChange, artworks, disabled = false }) => {
+const ExhibitionSettingsFields = ({ parameters, form, onChange, artworks, disabled = false, artworksHint = null }) => {
   const fields = editableParameters(parameters);
   if (fields.length === 0) return <p className="field__hint">Aucun réglage n’est proposé par le JSON de cette exposition.</p>;
 
@@ -18,7 +18,7 @@ const ExhibitionSettingsFields = ({ parameters, form, onChange, artworks, disabl
             <option value="">{defaultText(p)}</option>
             {(artworks ?? []).map((a) => <option key={a.id} value={String(a.id)}>{a.title || a.slug || `Œuvre ${a.id}`}</option>)}
           </select>
-          {!artworks && <span className="field__hint">Rattachez d’abord l’exposition à une collection.</span>}
+          {!artworks && <span className="field__hint">{artworksHint ?? 'Rattachez d’abord l’exposition à une collection.'}</span>}
         </div>
       );
     }
