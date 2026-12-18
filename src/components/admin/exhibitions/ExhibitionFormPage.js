@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ConfirmDialog from '../ConfirmDialog';
 import ExhibitionImport from './ExhibitionImport';
+import ExhibitionScene from './ExhibitionScene';
 import ExhibitionSettingsFields from './ExhibitionSettingsFields';
 import {
   getExhibition, getExhibitions, publishExhibition, updateExhibition, withdrawExhibition,
@@ -199,6 +200,8 @@ const ExhibitionFormPage = () => {
           </button>
         </div>
       </form>
+
+      <ExhibitionScene exhibition={exhibition} onChanged={(e) => setExhibition((x) => ({ ...x, ...e, config: x.config }))} />
 
       <ExhibitionImport onImported={load} />
 

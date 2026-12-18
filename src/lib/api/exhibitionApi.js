@@ -20,6 +20,13 @@ export const importExhibition = (json) => axios.post(`${admin}/import`, json);
 export const publishExhibition = (id) => axios.post(`${admin}/${id}/publish`);
 export const withdrawExhibition = (id) => axios.post(`${admin}/${id}/withdraw`);
 
+// Décor GLB (E4) : octets bruts en model/gltf-binary (le serveur vérifie les octets, pas le nom), 10 Mo au plus.
+// 200 : { url, sha256, bytes, warnings, exhibition } ; 400 SCENE_INVALIDE (message exact). DELETE : retour au procédural.
+export const MAX_SCENE_BYTES = 10 * 1024 * 1024;
+export const uploadExhibitionScene = (id, file) => axios.post(`${admin}/${id}/scene`,
+  new Blob([file], { type: 'model/gltf-binary' }), { headers: { 'Content-Type': 'model/gltf-binary' } });
+export const clearExhibitionScene = (id) => axios.delete(`${admin}/${id}/scene`);
+
 // Réglages par collection (validés contre les listes de l'exposition par défaut).
 const settingsUrl = (collectionId) => `${API_BASE_URL}/api/admin/collections/${collectionId}/exhibition-settings`;
 export const getCollectionExhibitionSettings = (collectionId) => axios.get(settingsUrl(collectionId));
