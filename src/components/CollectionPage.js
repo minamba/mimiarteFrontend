@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { Link } from '../lib/i18n/router';
 import ArtImage from './ArtImage';
+import { cardSizes } from '../lib/images/media';
 import Icon from './Icons';
 import ComingSoon from './ComingSoon';
 import { fetchCollections } from '../lib/actions/collectionActions';
@@ -103,7 +104,7 @@ const CollectionPage = () => {
                 <li key={w.slug} className="cpage__item" style={{ '--i': i, '--r': w.ratio }}>
                   <Link to={`/artworks/${w.slug}`} className="artcard">
                     <span className="artcard__frame" style={{ aspectRatio: w.ratio }}>
-                      <ArtImage image={w.image} placeholder={w.placeholder} framing={w.framing} alt={w.alt} className="artcard__img" />
+                      <ArtImage image={w.image} placeholder={w.placeholder} framing={w.framing} alt={w.alt} srcSet={w.srcSet} sizes={cardSizes(w.ratio)} className="artcard__img" />
                     </span>
                     <span className="artcard__body">
                       <span className="artcard__title">{w.title}</span>

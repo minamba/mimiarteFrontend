@@ -1,7 +1,7 @@
 import { DEFAULT_TECHNIQUE } from './printOptions';
 import { collections as staticCollections } from './homeContent';
 import { placeholderFor } from './homeData';
-import { mediaUrl } from '../images/media';
+import { mediaUrl, thumbnailSrcSet } from '../images/media';
 import { tk } from '../i18n/keys';
 
 // Expositions virtuelles : une exposition par collection.
@@ -86,6 +86,8 @@ export const toArtwork = (a, placeholder = 'abstract', index = 0) => ({
   title: a.title,
   description: a.description ?? '',
   image: mediaUrl(a.imagePath),
+  // Vignettes pour les cartes et grilles seulement ; la page de l'œuvre, le zoom et la 3D gardent `image` (pleine taille).
+  srcSet: thumbnailSrcSet(a.imageThumbnails, a.imagePath, a.imageWidth),
   alt: a.imageAlt || a.title,
   framing: a.imageFraming ?? null,
   placeholder,

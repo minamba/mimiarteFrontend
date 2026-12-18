@@ -2,6 +2,7 @@ import { Link } from '../../lib/i18n/router';
 import { useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
 import ArtImage from '../ArtImage';
+import { cardSizes } from '../../lib/images/media';
 
 // Grille d'œuvres (même présentation que la page d'une collection). `badge(w, i)` : pastille facultative sur la carte.
 // label : nom de la liste (déjà traduit par l'appelant).
@@ -14,7 +15,7 @@ const ArtworkGrid = ({ works, badge, label }) => {
         <li key={w.slug} className="cpage__item" style={{ '--i': i, '--r': w.ratio }}>
           <Link to={`/artworks/${w.slug}`} className="artcard">
             <span className="artcard__frame" style={{ aspectRatio: w.ratio }}>
-              <ArtImage image={w.image} placeholder={w.placeholder} framing={w.framing} alt={w.alt} className="artcard__img" />
+              <ArtImage image={w.image} placeholder={w.placeholder} framing={w.framing} alt={w.alt} srcSet={w.srcSet} sizes={cardSizes(w.ratio)} className="artcard__img" />
               {badge?.(w, i) && <span className="artcard__badge">{badge(w, i)}</span>}
             </span>
             <span className="artcard__body">
