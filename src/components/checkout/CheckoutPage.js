@@ -163,7 +163,7 @@ const CheckoutPage = () => {
     const addresses = addressPayload();
     setSending(true);
     setError(null);
-    trackEvent('begin_checkout', { value: quote?.total });
+    trackEvent('begin_checkout', { value: quote?.total, slugs: items.map((i) => i.slug), numItems: items.reduce((n, i) => n + (i.quantity || 0), 0) });
     try {
       const { data } = await createCheckout({ ...form, ...addresses.payload, acceptTerms: terms, refuseOffers, language: lang, lines: items.map(toCheckoutLine) });
       goTo(data.redirectUrl);

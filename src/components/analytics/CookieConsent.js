@@ -5,6 +5,7 @@ import { CHANGE_EVENT, OPEN_EVENT, readConsent, saveConsent } from '../../lib/an
 import { loadClarityProjectId, loadGaMeasurementId, loadMetaPixelId } from '../../lib/analytics/config';
 import { disableClarity, loadClarity } from '../../lib/analytics/clarity';
 import { disableGa, gaPageView, isGaLoaded, loadGa } from '../../lib/analytics/ga';
+import { disablePixel, isPixelActive, loadPixel, pixelPageView } from '../../lib/analytics/pixel';
 import { isExcludedPath, isStaffDevice } from '../../lib/analytics/tracker';
 import { useT } from '../../lib/i18n/I18nProvider';
 
@@ -32,6 +33,15 @@ const CookieConsent = () => {
 
   // Applique un choix enregistré (au chargement ou après une décision).
   const apply = useCallback((id, consent, clarityId, pixelId) => {
+    // Pixel Meta : uniquement si marketing === true ; sinon retiré (plus d'envoi, cookies _fbp/_fbc effacés).
+    if (consent?.marketing === true) {
+      if (pixelId) {
+        const wasActive = isPixelActive();
+        if (loadPixel(pixelId, consent) && !wasActive) pixelPageView(window.location.pathname);   // page en cours
+      }
+    } else if (consent) {
+      disablePixel();
+    }
     if (consent?.analytics) {
       if (id) {
         const wasLoaded = isGaLoaded();

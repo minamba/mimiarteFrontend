@@ -1,0 +1,137 @@
+import { isExcludedPath, isStaffDevice, pageInfo } from './tracker';
+
+// PIXEL META (Facebook, Instagram) — chargé UNIQUEMENT après la case « Publicité (Meta) » du bandeau (consentement
+// « marketing »), jamais pour l'équipe ni dans l'admin. Aucune donnée personnelle : pas d'Advanced Matching (init sans
+// 2e argument), pas d'événements automatiques (autoConfig false), paramètres en liste blanche (identifiants d'œuvres,
+// montants, nombre d'articles, numéro de commande pour la déduplication avec l'API Conversions).
+// Site à page unique : fbq.disablePushState = true AVANT le script, sinon Meta enverrait lui-même un PageView à chaque
+// changement d'adresse, en plus du nôtre (doublons).
+
+export const PIXEL_SCRIPT_SRC = 'https://connect.facebook.net/en_US/fbevents.js';
+const PIXEL_ID = /^\d{10,20}$/;
+const SLUG = /^[a-z0-9][a-z0-9-]{0,149}$/i;
+const ORDER_NUMBER = /^[A-Za-z0-9-]{1,40}$/;
+const COOKIES = ['_fbp', '_fbc'];
+
+// Noms d'événements Meta pour les événements du suivi central (tracker.trackEvent).
+const PIXEL_EVENTS = {
+  artwork_view: 'ViewContent',
+  add_to_cart: 'AddToCart',
+  begin_checkout: 'InitiateCheckout',
+  purchase: 'Purchase',
+};
+
+const state = { loadedId: null, granted: false, lastPath: null };
+
+export const isPixelActive = () => state.loadedId !== null && state.granted && typeof window.fbq === 'function';
+
+// Pour les tests.
+export const resetPixel = () => { state.loadedId = null; state.granted = false; state.lastPath = null; };
+
+const currentPath = () => (typeof window !== 'undefined' ? window.location.pathname : '/');
+const excluded = (path) => isStaffDevice() || isExcludedPath(path);
+
+// Stub officiel de Meta : les appels faits avant l'arrivée du script sont mis en file et rejoués par lui.
+const installStub = () => {
+  if (typeof window.fbq === 'function') return;
+  const n = function fbq() {
+    // eslint-disable-next-line prefer-rest-params
+    if (n.callMethod) n.callMethod.apply(n, arguments); else n.queue.push(arguments);
+  };
+  window.fbq = n;
+  if (!window._fbq) window._fbq = n;
+  n.push = n;
+  n.loaded = true;
+  n.version = '2.0';
+  n.queue = [];
+};
+
+/**
+ * Charge le pixel si et seulement si consent.marketing === true (une seule fois par page).
+ * Retourne true si le pixel est actif après l'appel.
+ */
+export const loadPixel = (pixelId, consent) => {
+  if (typeof window === 'undefined' || consent?.marketing !== true) return false;
+  const id = (pixelId || '').toString().trim();
+  if (!PIXEL_ID.test(id) || excluded(currentPath())) return false;
+  if (state.loadedId) {
+    if (state.loadedId !== id) return false;
+    if (!state.granted) { window.fbq('consent', 'grant'); state.granted = true; }
+    return true;
+  }
+  installStub();
+  window.fbq.disablePushState = true;          // AVANT le script : pas de PageView automatique sur les routes
+  window.fbq('set', 'autoConfig', false, id);  // pas d'événements automatiques (boutons, formulaires)
+  window.fbq('consent', 'grant');
+  window.fbq('init', id);                      // sans 2e argument : pas d'Advanced Matching
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = PIXEL_SCRIPT_SRC;
+  script.dataset.mimiartePixel = id;
+  document.head.appendChild(script);
+  state.loadedId = id;
+  state.granted = true;
+  return true;
+};
+
+/** Retrait du consentement : plus aucun envoi, cookies _fbp et _fbc effacés. */
+export const disablePixel = () => {
+  if (typeof window === 'undefined') return;
+  if (state.loadedId && typeof window.fbq === 'function' && state.granted) window.fbq('consent', 'revoke');
+  state.granted = false;
+  state.lastPath = null;
+  const host = window.location.hostname;
+  const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`];
+  document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => COOKIES.includes(n))
+    .forEach((name) => domains.forEach((d) => {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? `; domain=${d}` : ''}`;
+    }));
+};
+
+const money = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : undefined;
+};
+const contentIds = (slugs) => [...new Set((Array.isArray(slugs) ? slugs : [])
+  .filter((s) => typeof s === 'string' && SLUG.test(s)).map((s) => s.toLowerCase()))].slice(0, 50);
+
+/**
+ * Événement de vente (appelé par le suivi central, seul point d'appel). data ne passe que par une liste blanche :
+ * { slug?, slugs?, value?, numItems?, orderNumber? } — rien d'autre n'est jamais lu.
+ */
+export const pixelEvent = (name, data = {}) => {
+  const fbName = PIXEL_EVENTS[name];
+  if (!fbName || !isPixelActive() || excluded(currentPath())) return false;
+  const ids = contentIds(data.slugs ?? (data.slug ? [data.slug] : []));
+  const value = money(data.value);
+  const params = {};
+  if (ids.length) params.content_ids = ids;
+  if (name === 'begin_checkout') {
+    const n = Math.trunc(Number(data.numItems));
+    if (Number.isFinite(n) && n > 0) params.num_items = n;
+  } else if (ids.length) {
+    params.content_type = 'product';
+  }
+  if (value !== undefined) params.value = value;   // prix inconnu : pas de value (jamais 0)
+  params.currency = 'EUR';
+  const orderNumber = data.orderNumber != null ? String(data.orderNumber) : '';
+  if (name === 'purchase' && ORDER_NUMBER.test(orderNumber)) {
+    window.fbq('track', fbName, params, { eventID: orderNumber });
+  } else {
+    window.fbq('track', fbName, params);
+  }
+  return true;
+};
+
+/**
+ * Page vue (à chaque changement de route, et pour la page en cours au moment du consentement).
+ * Une seule fois par adresse consécutive ; sur une page d'œuvre, ViewContent suit (sans prix : pas de value).
+ */
+export const pixelPageView = (path = currentPath()) => {
+  if (!isPixelActive() || !path || excluded(path) || state.lastPath === path) return false;
+  state.lastPath = path;
+  window.fbq('track', 'PageView');
+  const { artworkSlug } = pageInfo(path);
+  if (artworkSlug) pixelEvent('artwork_view', { slug: artworkSlug });
+  return true;
+};

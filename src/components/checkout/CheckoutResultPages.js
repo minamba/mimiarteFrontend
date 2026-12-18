@@ -21,7 +21,8 @@ const trackPurchaseOnce = (order) => {
     if (seen.includes(order.number)) return;
     window.sessionStorage.setItem(PURCHASE_KEY, JSON.stringify([...seen, order.number]));
   } catch { /* stockage indisponible : on mesure quand même */ }
-  trackEvent('purchase', { value: order.total });
+  // orderNumber : eventID du pixel Meta (déduplication avec l'API Conversions) ; slugs : identifiants des œuvres seulement.
+  trackEvent('purchase', { value: order.total, orderNumber: order.number, slugs: (order.items ?? []).map((i) => i.slug) });
 };
 
 // Après le paiement : la confirmation de Stripe peut arriver quelques secondes après le retour du client,

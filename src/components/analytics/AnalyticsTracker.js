@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { isExcludedPath, isStaffDevice, markStaffDevice, setTrackingExcluded, trackEvent, trackPageview } from '../../lib/analytics/tracker';
 import { gaPageView, isGaLoaded } from '../../lib/analytics/ga';
+import { pixelPageView } from '../../lib/analytics/pixel';
 
 const STAFF_ROLES = ['Admin', 'SuperAdmin'];
 // Si la session ne répond pas, on n'attend pas plus longtemps pour compter la visite.
@@ -37,6 +38,7 @@ const AnalyticsTracker = () => {
     lastPath.current = pathname;
     trackPageview(pathname);
     if (isGaLoaded() && !isExcludedPath(pathname)) gaPageView(pathname);
+    pixelPageView(pathname);   // pixel Meta : seulement s'il a été accepté (sinon ne fait rien)
   }, [ready, staff, pathname]);
 
   // Ajout au panier : une ligne nouvelle ou une quantité en hausse.

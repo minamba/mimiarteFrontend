@@ -1,6 +1,7 @@
 import { splitLangPath } from '../i18n/languages';
 import { API_BASE_URL } from '../api/config';
 import { gaEvent } from './ga';
+import { pixelEvent } from './pixel';
 
 // Mesure d'audience maison, sans cookie ni stockage dans le navigateur (exemptée de consentement, CNIL) :
 // chaque page vue et chaque événement part vers l'Api, qui ne garde ni l'IP ni le navigateur.
@@ -9,7 +10,8 @@ import { gaEvent } from './ga';
 //   trackEvent('artwork_view', { slug })          vue d'une œuvre (hors page œuvre, ex. dans l'exposition 3D)
 //   trackEvent('add_to_cart', { slug, value })    envoyé automatiquement quand le panier grossit (AnalyticsTracker)
 //   trackEvent('begin_checkout', { value })       début du paiement
-//   trackEvent('purchase', { value })             achat confirmé (value = montant TTC en euros)
+//   trackEvent('purchase', { value, orderNumber, slugs })  achat confirmé (value = montant TTC en euros)
+//   begin_checkout accepte aussi { slugs, numItems } (pixel Meta). Pixel : seulement après la case « Publicité ».
 
 export const HIT_URL = `${API_BASE_URL}/api/analytics/hit`;
 export const EVENTS = ['artwork_view', 'add_to_cart', 'begin_checkout', 'purchase'];
@@ -120,5 +122,7 @@ export const trackEvent = (name, data = {}) => {
   const value = Number.isFinite(raw) && raw > 0 ? Math.round(raw * 100) / 100 : undefined;
   const slug = data.slug || pageInfo(path).artworkSlug;
   gaEvent(name, { slug, value });   // seulement si le visiteur a accepté Google Analytics
+  // Pixel Meta : seulement si le visiteur a accepté la publicité ; liste blanche (aucune donnée personnelle).
+  pixelEvent(name, { slug, value, slugs: data.slugs, numItems: data.numItems, orderNumber: data.orderNumber });
   return send({ type: 'event', name, path, slug, value, ...common() });
 };
