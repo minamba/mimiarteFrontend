@@ -16,9 +16,15 @@ const COOKIES = ['_fbp', '_fbc'];
 // Le vrai fbevents.js joint l'adresse complète de la page (paramètre dl) à chaque envoi : jamais de pixel sur une page
 // dont l'adresse porte un jeton personnel (suivi de commande, avis, désinscription, paiement test). La confirmation
 // (/commande/merci) n'envoie que Purchase, pas de PageView ; elle ôte d'abord le jeton de l'adresse (CheckoutDonePage).
-const TOKEN_PAGE = /^\/(suivi|avis)\/[^/]+|^\/desinscription(\/|$)|^\/commande\/paiement-test(\/|$)/;
+// Casse ignorée : le routeur (react-router 6) affiche aussi /Suivi/<jeton>.
+const TOKEN_PAGE = /^\/(suivi|avis)\/[^/]+|^\/desinscription(\/|$)|^\/commande\/paiement-test(\/|$)/i;
 const NO_PAGEVIEW = /^\/commande\/merci(\/|$)/;
 const rest = (path) => splitLangPath(path ?? '').rest;
+/** Vrai pour une page dont l'adresse porte un jeton personnel, avec ou sans préfixe de langue (/en/suivi/x). */
+export const isTokenPath = (path) => {
+  const p = typeof path === 'string' ? path : '';
+  return TOKEN_PAGE.test(rest(p)) || TOKEN_PAGE.test(p.replace(/^\/[a-z]{2}(?=\/)/i, ''));
+};
 
 // GARDE-FOU GÉNÉRAL : tant que l'adresse (?… ou #…) porte un de ces paramètres (casse ignorée), rien ne part chez Meta :
 // ni script, ni PageView, ni événement. Le Purchase est mis en attente et part une fois l'adresse nettoyée.
@@ -34,6 +40,20 @@ export const hasPrivateParam = (loc = typeof window !== 'undefined' ? window.loc
   const names = [...paramNames(loc.search ?? ''), ...paramNames(hash)];
   if (hash.includes('?')) names.push(...paramNames(hash.slice(hash.indexOf('?') + 1)));
   return names.some((n) => PRIVATE_PARAMS.includes(n.trim().toLowerCase()));
+};
+
+// GARDE-FOU DU RÉFÉRENT : le vrai fbevents.js joint aussi document.referrer (paramètre rl) à chaque envoi. En même
+// origine, le navigateur y met l'adresse COMPLÈTE de la page précédente (ex. /suivi/<jeton> ouverte, puis une œuvre
+// dans un nouvel onglet). Ce référent ne change plus de toute la vie de la page : pixel refusé pour toute la page
+// (ni script, ni stub, ni envoi, ni mise en attente). Un référent d'une autre origine ne porte que l'origine : il passe.
+const pageReferrer = () => (typeof document !== 'undefined' ? document.referrer || '' : '');
+/** Vrai si le référent est de la même origine ET porte une page à jeton ou un paramètre privé (requête ou fragment). */
+export const hasPrivateReferrer = (referrer = pageReferrer(), origin = typeof window !== 'undefined' ? window.location.origin : '') => {
+  if (!referrer) return false;
+  let url;
+  try { url = new URL(referrer); } catch { return false; }
+  if (url.origin !== origin) return false;
+  return isTokenPath(url.pathname) || hasPrivateParam({ search: url.search, hash: url.hash });
 };
 
 // Noms d'événements Meta pour les événements du suivi central (tracker.trackEvent).
@@ -55,7 +75,7 @@ export const isPixelActive = () => state.loadedId !== null && state.granted && t
 export const resetPixel = () => { clearPending(); state.loadedId = null; state.granted = false; state.lastPath = null; };
 
 const currentPath = () => (typeof window !== 'undefined' ? window.location.pathname : '/');
-const excluded = (path) => isStaffDevice() || isExcludedPath(path) || TOKEN_PAGE.test(rest(path));
+const excluded = (path) => isStaffDevice() || isExcludedPath(path) || isTokenPath(path) || hasPrivateReferrer();
 
 // Stub officiel de Meta : les appels faits avant l'arrivée du script sont mis en file et rejoués par lui.
 const installStub = () => {

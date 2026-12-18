@@ -143,3 +143,31 @@ test('sessionStorage illisible : la page marche quand même avec le jeton de l�
   expect(window.location.search).toBe('');
   await waitFor(() => expect(trackOrder).toHaveBeenCalledWith(JETON_TEST));
 });
+
+describe('référent de la confirmation (garde-fou du référent, 2255b) : Purchase non concerné', () => {
+  afterEach(() => { delete document.referrer; });
+  test.each([
+    ['/commande (même origine)', `${window.location.origin}/commande`],
+    ['prestataire de paiement (autre origine)', 'https://paiement.exemple/session/abc?token=x'],
+  ])('référent %s : Purchase envoyé une seule fois', async (_, ref) => {
+    Object.defineProperty(document, 'referrer', { configurable: true, get: () => ref });
+    window.history.replaceState(null, '', dirtyUrl());
+    loadPixel(ID, { marketing: true });
+    renderDone();
+    await waitFor(() => expect(purchases()).toHaveLength(1), { timeout: 2000 });
+    await new Promise((r) => setTimeout(r, 400));
+    expect(purchases()).toHaveLength(1);
+    expect(purchases()[0][3]).toEqual({ eventID: NUMBER });
+  });
+
+  test('référent /suivi/<jeton> (même origine) : rien ne part, pas même Purchase', async () => {
+    Object.defineProperty(document, 'referrer', { configurable: true, get: () => `${window.location.origin}/suivi/${JETON_TEST}` });
+    window.history.replaceState(null, '', dirtyUrl());
+    loadPixel(ID, { marketing: true });
+    renderDone();
+    await waitFor(() => expect(trackOrder).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 400));
+    expect(window.fbq).toBeUndefined();
+    expect(fbScripts()).toHaveLength(0);
+  });
+});
