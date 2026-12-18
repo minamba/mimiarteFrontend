@@ -7,7 +7,33 @@ import { frameFits } from '../glbSlots';
 //  - aucune lumière du GLB (L_*, lumières glTF) et aucune ombre temps réel ;
 //  - GLB sans lightmap : MeshLambertMaterial, éclairé par UNE ambiance douce ajoutée par le décor (signalé) ;
 //  - NAV_FLOOR et COL_* : cachés au rendu (gardés pour les rayons) ;
-//  - sous un emplacement ART_* : seul le cadre FRAME_* reste (la toile vient du catalogue, jamais du GLB).
+//  - sous un emplacement ART_* : seul le cadre FRAME_* reste (la toile vient du catalogue, jamais du GLB) ;
+//  - TOUT cadre FRAME_* est masqué au chargement (2e contrôle d'Omar, 18/12) : celui qui n'est pas enfant direct d'un
+//    ART_* le reste pour toujours ; celui d'un emplacement attend la taille réelle de l'image (fitFrameToCanvas).
+
+const FRAME_RE = /^FRAME_/;
+const SLOT_RE = /^ART_./;
+export const FRAME_REASON_ORPHAN = 'pas enfant direct d\'un ART_';
+export const FRAME_REASON_NO_IMAGE = 'image non chargée';
+
+// Registre des cadres masqués (nom → raison), porté par le nœud racine du décor (le plus proche ancêtre qui l'a ;
+// à défaut, le sommet de l'arbre). Il donne data-frames-hidden.
+export const hiddenFrames = (o) => {
+  let top = o;
+  for (let n = o; n; n = n.parent) {
+    if (n.userData?.framesHidden instanceof Map) return n.userData.framesHidden;
+    top = n;
+  }
+  top.userData.framesHidden = new Map();
+  return top.userData.framesHidden;
+};
+
+/** Écrit le nombre de cadres masqués du décor sur l'élément de statut (data-frames-hidden). */
+export const reportHiddenFrames = (o, statusElement) => {
+  const n = hiddenFrames(o).size;
+  statusElement?.setAttribute?.('data-frames-hidden', String(n));
+  return n;
+};
 
 export const LIGHTMAP_KEY = 'mimiarte_lightmap';
 export const LIGHTMAP_INTENSITY_KEY = 'mimiarte_lightmap_intensity';
@@ -51,6 +77,22 @@ export const prepareGlbScene = (root, lightmaps = new Map()) => {
   });
   remove.forEach((o) => o.parent?.remove(o));
 
+  // Cadres : masqués par défaut, décision en attente de l'image ; hors d'un ART_* direct → masqués pour de bon.
+  const hidden = new Map();
+  root.userData.framesHidden = hidden;
+  const frames = [];
+  root.traverse((o) => { if (FRAME_RE.test(o.name)) frames.push(o); });
+  frames.forEach((f) => {
+    f.visible = false;
+    if (SLOT_RE.test(f.parent?.name ?? '')) {
+      hidden.set(f.name, FRAME_REASON_NO_IMAGE);
+    } else {
+      f.userData.frameOrphan = true;
+      hidden.set(f.name, FRAME_REASON_ORPHAN);
+      console.info(`[exposition] cadre ${f.name} masqué : ${FRAME_REASON_ORPHAN}`);   // eslint-disable-line no-console
+    }
+  });
+
   const stats = { baked: 0, unlit: 0, missingLightmap: new Set() };
   const replaced = new Map();
   root.traverse((o) => {
@@ -73,7 +115,12 @@ export const prepareGlbScene = (root, lightmaps = new Map()) => {
   const warnings = [];
   if (stats.missingLightmap.size) warnings.push(`lightmap introuvable : ${[...stats.missingLightmap].join(', ')}`);
   if (stats.baked === 0) warnings.push('aucune lightmap : ambiance douce unique');
-  return { baked: stats.baked > 0 && stats.unlit === 0, warnings, removedLights: remove.filter((o) => o.isLight).length };
+  return {
+    baked: stats.baked > 0 && stats.unlit === 0,
+    warnings,
+    removedLights: remove.filter((o) => o.isLight).length,
+    framesHidden: hidden.size,
+  };
 };
 
 // ---------------------------------------------------------------- cadre FRAME_* contre la toile réelle
@@ -102,22 +149,28 @@ export const frameBoxInSlot = (slot, frame) => {
 };
 
 /**
- * Applique la règle des 3 % (frameFits) au cadre FRAME_* d'un emplacement, une fois la taille réelle de la toile connue :
- * gardé → visible et recentré sur la toile (le centre de la toile = origine de l'emplacement) par une TRANSLATION seule
- * (jamais d'échelle) ; sinon masqué (visible = false). Sans cadre : null.
+ * Applique la règle des 3 % (frameFits) à CHAQUE cadre FRAME_* enfant direct de l'emplacement, une fois la taille
+ * réelle de la toile connue : gardé → visible et recentré sur la toile (le centre de la toile = origine de
+ * l'emplacement) par une TRANSLATION seule (jamais d'échelle) ; sinon masqué (visible = false).
+ * toile absente (image en échec ou pas encore chargée) → tous masqués, raison « image non chargée ».
+ * @returns tableau des décisions [{ frame, keep, reason, … }], ou null si l'emplacement n'a aucun cadre.
  */
 export const fitFrameToCanvas = (slot, toile) => {
-  const frame = slot?.children?.find((c) => /^FRAME_/.test(c.name));
-  if (!frame) return null;
-  const decision = frameFits(frameBoxInSlot(slot, frame), toile);
-  frame.visible = decision.keep;
-  if (decision.keep && (decision.offset.x || decision.offset.y)) {
-    const basis = slotBasis(slot);
-    const origin = new Vector3().applyMatrix4(basis);
-    const delta = new Vector3(decision.offset.x, decision.offset.y, 0).applyMatrix4(basis).sub(origin);
-    const world = frame.getWorldPosition(new Vector3()).add(delta);
-    frame.position.copy(frame.parent ? frame.parent.worldToLocal(world) : world);
-    frame.updateMatrixWorld(true);
-  }
-  return { frame: frame.name, ...decision };
+  const frames = (slot?.children ?? []).filter((c) => FRAME_RE.test(c.name));
+  if (!frames.length) return null;
+  return frames.map((frame) => {
+    const decision = toile
+      ? frameFits(frameBoxInSlot(slot, frame), toile)
+      : { keep: false, reason: FRAME_REASON_NO_IMAGE, border: NaN, gap: NaN, offset: { x: 0, y: 0 } };
+    frame.visible = decision.keep;
+    if (decision.keep && (decision.offset.x || decision.offset.y)) {
+      const basis = slotBasis(slot);
+      const origin = new Vector3().applyMatrix4(basis);
+      const delta = new Vector3(decision.offset.x, decision.offset.y, 0).applyMatrix4(basis).sub(origin);
+      const world = frame.getWorldPosition(new Vector3()).add(delta);
+      frame.position.copy(frame.parent ? frame.parent.worldToLocal(world) : world);
+      frame.updateMatrixWorld(true);
+    }
+    return { frame: frame.name, ...decision };
+  });
 };

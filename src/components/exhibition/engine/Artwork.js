@@ -4,7 +4,7 @@ import { CanvasTexture, LinearMipmapLinearFilter, MeshBasicMaterial, MeshStandar
 import { toThree } from '../../../lib/content/exhibitionConfig';
 import { createArtworkMaterial } from './materials';
 import { hangingZ, sizeFor } from './placeArtworks';
-import { fitFrameToCanvas } from './scene/glbPrepare';
+import { fitFrameToCanvas, hiddenFrames, reportHiddenFrames } from './scene/glbPrepare';
 
 // Une toile : image du catalogue sur un plan exactement à ses proportions (largeur × px H / px L du fichier réel),
 // matériau non éclairé, toneMapped = false, sRGB. Aucun passe-partout, aucun recadrage : la texture couvre tout
@@ -47,22 +47,22 @@ export const fitToFile = (placement, fileW, fileH, rules) => {
   return { width, height, z: hangingZ(height, rules) };
 };
 
-// Cadre FRAME_* d'un décor GLB : règle des 3 % appliquée dès que la taille réelle de la toile est connue ; cadres
-// masqués comptés sur le nœud racine du décor et signalés (console + data-frames-hidden sur la salle).
+// Cadres FRAME_* d'un décor GLB : règle des 3 % appliquée à chacun dès que la taille réelle de la toile est connue ;
+// image en échec (toile = null) → masqués, « image non chargée ». Cadres masqués comptés sur le nœud racine du décor
+// et signalés (console à chaque nouvelle raison + data-frames-hidden sur la salle).
 export const applyGlbFrame = (node, toile, statusElement) => {
-  const decision = fitFrameToCanvas(node, toile);
-  if (!decision) return null;
-  let root = node;
-  while (root.parent) root = root.parent;
-  const hidden = root.userData.framesHidden ?? new Set();
-  root.userData.framesHidden = hidden;
-  if (decision.keep) hidden.delete(decision.frame);
-  else {
-    if (!hidden.has(decision.frame)) console.info(`[exposition] cadre ${decision.frame} masqué : ${decision.reason}`);   // eslint-disable-line no-console
-    hidden.add(decision.frame);
-  }
-  statusElement?.setAttribute('data-frames-hidden', String(hidden.size));
-  return decision;
+  const decisions = fitFrameToCanvas(node, toile);
+  if (!decisions) return null;
+  const hidden = hiddenFrames(node);
+  decisions.forEach((d) => {
+    if (d.keep) hidden.delete(d.frame);
+    else {
+      if (hidden.get(d.frame) !== d.reason) console.info(`[exposition] cadre ${d.frame} masqué : ${d.reason}`);   // eslint-disable-line no-console
+      hidden.set(d.frame, d.reason);
+    }
+  });
+  reportHiddenFrames(node, statusElement);
+  return decisions;
 };
 
 let haloTexture = null;
@@ -103,9 +103,11 @@ const Artwork = ({ placement, url, rules, lightColor, enabled, maxTexture, onLoa
 
   const { gl, invalidate } = useThree();
   useEffect(() => {
-    if (!placement.node || !loaded?.texture) return;
+    if (!placement.node) return;
     const status = gl?.domElement?.closest?.('[data-decor]') ?? gl?.domElement ?? null;
-    applyGlbFrame(placement.node, { w: size.width, h: size.height }, status);
+    // avant le chargement : cadres masqués par prepareGlbScene (orphelins compris), seulement comptés ici
+    if (!loaded) { reportHiddenFrames(placement.node, status); return; }
+    applyGlbFrame(placement.node, loaded.texture ? { w: size.width, h: size.height } : null, status);
     invalidate?.();
   }, [placement.node, loaded, size.width, size.height]);   // eslint-disable-line react-hooks/exhaustive-deps
 

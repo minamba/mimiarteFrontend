@@ -99,6 +99,7 @@ export const readGlbCameras = (nodes, jsonCameras = []) => nodes
 // ou masqué (aucun cadre de remplacement fabriqué).
 export const FRAME_RATIO_TOLERANCE = 0.03;
 export const FRAME_MAX_BORDER_M = 0.10;   // bordure au-delà : cadre bien plus grand que la toile
+const frDecimal = (v, digits) => v.toFixed(digits).replace('.', ',');   // écriture française : 3,01
 
 /**
  * Décision PURE pour un cadre FRAME_* et la toile réelle du moteur.
@@ -117,8 +118,8 @@ export const frameFits = (frame, toile) => {
   if (border < 0) return { keep: false, reason: 'la toile déborde du cadre', border, gap: NaN, offset };
   const opening = (frame.w - 2 * border) / (frame.h - 2 * border);
   const gap = Math.abs(opening / (toile.w / toile.h) - 1);
-  if (gap > FRAME_RATIO_TOLERANCE) return { keep: false, reason: `format différent (${(gap * 100).toFixed(1)} % > 3 %)`, border, gap, offset };
-  if (border > FRAME_MAX_BORDER_M) return { keep: false, reason: `bordure de ${(border * 100).toFixed(1)} cm > 10 cm`, border, gap, offset };
+  if (gap > FRAME_RATIO_TOLERANCE) return { keep: false, reason: `format différent (écart ${frDecimal(gap * 100, 2)} % > 3 %)`, border, gap, offset };
+  if (border > FRAME_MAX_BORDER_M) return { keep: false, reason: `bordure de ${frDecimal(border * 100, 1)} cm > 10 cm`, border, gap, offset };
   return { keep: true, reason: null, border, gap, offset };
 };
 

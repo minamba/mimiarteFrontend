@@ -15,7 +15,7 @@ import {
 } from './glbSlots';
 import { fetchVerifiedGlb, parseGlb, pickVariant, SceneLoadError } from './loaders';
 import { buildCollider, eyeAt, settleView, stepTo } from './collision';
-import { fitFrameToCanvas, frameBoxInSlot, prepareGlbScene } from './scene/glbPrepare';
+import { fitFrameToCanvas, frameBoxInSlot, hiddenFrames, prepareGlbScene, reportHiddenFrames } from './scene/glbPrepare';
 import { applyGlbFrame } from './Artwork';
 import { loadGlbDecor } from './scene/GlbScene';
 import Decor, { pickDecor } from './scene/Decor';
@@ -380,13 +380,13 @@ test('cadre : même format → gardé ; bornes 2,9 % gardé / 3,1 % masqué (une
   expect(keep.keep).toBe(true);
   const hide = frameFits({ w: 1.131, h: 1.1, cx: 0, cy: 0 }, toile);
   expect(hide.gap).toBeCloseTo(0.031, 9);
-  expect(hide).toMatchObject({ keep: false, reason: 'format différent (3.1 % > 3 %)' });
+  expect(hide).toMatchObject({ keep: false, reason: 'format différent (écart 3,10 % > 3 %)' });
 });
 
 test('cadre : portrait dans un cadre paysage (capture 3), toile qui déborde, bordure > 10 cm → masqué', () => {
   expect(frameFits({ w: 1.5, h: 1.1, cx: 0, cy: 0 }, { w: 0.75, h: 1 }).keep).toBe(false);
   expect(frameFits({ w: 1, h: 1, cx: 0, cy: 0 }, { w: 1.1, h: 0.9 })).toMatchObject({ keep: false, reason: 'la toile déborde du cadre' });
-  expect(frameFits({ w: 1.3, h: 1.3, cx: 0, cy: 0 }, { w: 1, h: 1 })).toMatchObject({ keep: false, reason: 'bordure de 15.0 cm > 10 cm' });
+  expect(frameFits({ w: 1.3, h: 1.3, cx: 0, cy: 0 }, { w: 1, h: 1 })).toMatchObject({ keep: false, reason: 'bordure de 15,0 cm > 10 cm' });
   expect(frameFits({ w: 1.2, h: 1.2, cx: 0, cy: 0 }, { w: 1, h: 1 }).keep).toBe(true);   // 10 cm pile : gardé
   expect(frameFits(null, { w: 1, h: 1 }).keep).toBe(false);
   expect(frameFits({ w: 1.1, h: 1.1 }, { w: 0, h: 1 }).keep).toBe(false);
@@ -416,7 +416,8 @@ test('cadre : décentré de l’emplacement → gardé, recentré sur la toile p
   expect(box.cx).toBeCloseTo(0.03, 6);
   expect(box.cy).toBeCloseTo(-0.02, 6);
   const d = fitFrameToCanvas(slot, { w: 1, h: 1 });
-  expect(d).toMatchObject({ frame: 'FRAME_T-1', keep: true });
+  expect(d).toHaveLength(1);
+  expect(d[0]).toMatchObject({ frame: 'FRAME_T-1', keep: true });
   expect(frame.visible).toBe(true);
   const after = frameBoxInSlot(slot, frame);
   expect(after.cx).toBeCloseTo(0, 6);
@@ -453,6 +454,7 @@ test('cadre : blockout-v2, image d’un autre format que FRAME_ALV-002 → masqu
   const slot = d.slots.find((s) => s.name === 'ART_ALV-002');
   expect(slot.node.name).toBe('ART_ALV-002');
   const frame = d.root.getObjectByName('FRAME_ALV-002');
+  expect(frame.visible).toBe(false);   // masqué dès le chargement : décision en attente de l'image
   const box = frameBoxInSlot(slot.node, frame);
   expect(box.w).toBeCloseTo(1.092, 3);   // cadre portrait 1,092 × 1,442 m du blockout
   expect(box.h).toBeCloseTo(1.442, 3);
@@ -460,9 +462,110 @@ test('cadre : blockout-v2, image d’un autre format que FRAME_ALV-002 → masqu
   const layout = hangOnGlbSlots([art(1, 'paysage', 4000, 3000)], d.slots, toEngineConfig(resp()));
   expect(layout.placements[0].node).toBe(slot.node);
   const p = layout.placements[0];
-  expect(fitFrameToCanvas(p.node, { w: p.width, h: p.height }).keep).toBe(false);   // paysage dans un cadre portrait
+  expect(fitFrameToCanvas(p.node, { w: p.width, h: p.height })[0].keep).toBe(false);   // paysage dans un cadre portrait
   expect(frame.visible).toBe(false);
-  expect(fitFrameToCanvas(slot.node, { w: 0.992, h: 1.342 }).keep).toBe(true);     // ouverture du cadre, bordure 5 cm
+  expect(fitFrameToCanvas(slot.node, { w: 0.992, h: 1.342 })[0].keep).toBe(true);     // ouverture du cadre, bordure 5 cm
   expect(frame.visible).toBe(true);
   expect(frame.scale.toArray()).toEqual([1, 1, 1]);
+});
+
+// ---------------------------------------------------------------- 2e contrôle d'Omar : aucun cadre visible sans décision
+
+test('cadre : écart affiché avec 2 décimales et la virgule (3,01 % masqué)', () => {
+  // bordure 5 cm fixée par la hauteur ; ouverture (1,1301 − 0,1) / 1 = 1,0301
+  const d = frameFits({ w: 1.1301, h: 1.1, cx: 0, cy: 0 }, { w: 1, h: 1 });
+  expect(d).toMatchObject({ keep: false, reason: 'format différent (écart 3,01 % > 3 %)' });
+});
+
+// GLB fabriqué en mémoire (nœuds seuls, sans maillage) : en-tête + morceau JSON aligné sur 4 octets.
+const glbFromNodes = (nodes) => {
+  const kids = nodes.flatMap(({ children: c = [] }) => c);   // nœuds enfants : hors de la liste de la scène
+  const json = Buffer.from(JSON.stringify({ asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: nodes.map((_, i) => i).filter((i) => !kids.includes(i)) }], nodes }));
+  const pad = (4 - (json.length % 4)) % 4;
+  const chunk = Buffer.concat([json, Buffer.alloc(pad, 0x20)]);
+  const head = Buffer.alloc(20);
+  head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + chunk.length, 8);
+  head.writeUInt32LE(chunk.length, 12); head.writeUInt32LE(0x4e4f534a, 16);
+  return Buffer.concat([head, chunk]);
+};
+
+test('cadre orphelin : FRAME_X-1 frère de ART_X-1 (non parenté) → masqué, signalé, compté dans data-frames-hidden', async () => {
+  const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+  const buf = glbFromNodes([
+    { name: 'ART_X-1', translation: [0, 1.5, -4] },
+    { name: 'FRAME_X-1', translation: [0, 1.5, -4] },
+    { name: 'NAV_FLOOR' },
+  ]);
+  const sc = { kind: 'glb', url: '/media/expositions/t/o.glb', sha256: sha(buf), bytes: buf.length, budget: { timeoutS: 20 } };
+  const d = await loadGlbDecor({ scene: sc, mobile: false, loader: new GLTFLoader(), fetchOptions: opts(okFetch(buf)) });
+  const frame = d.root.getObjectByName('FRAME_X-1');
+  expect(frame.parent.name).not.toMatch(/^ART_/);
+  expect(frame.visible).toBe(false);
+  expect(info.mock.calls.map((c) => c[0])).toContain('[exposition] cadre FRAME_X-1 masqué : pas enfant direct d\'un ART_');
+  const slot = d.slots.find((s) => s.name === 'ART_X-1').node;
+  const el = document.createElement('div');
+  expect(reportHiddenFrames(slot, el)).toBe(1);
+  expect(el.getAttribute('data-frames-hidden')).toBe('1');
+  // la toile de l'emplacement ne le rend jamais visible (il n'est pas son enfant)
+  expect(applyGlbFrame(slot, { w: 1, h: 1 }, el)).toBeNull();
+  expect(frame.visible).toBe(false);
+  expect(el.getAttribute('data-frames-hidden')).toBe('1');
+  info.mockRestore();
+});
+
+test('cadre petit-enfant (sous un autre nœud de l’emplacement) → masqué comme orphelin', () => {
+  const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+  const root = new Group();
+  const slot = new Group(); slot.name = 'ART_P-1';
+  const holder = new Group(); holder.name = 'FRAME_P-1';
+  const inner = new Mesh(new BoxGeometry(1, 1, 0.03), new MeshBasicMaterial()); inner.name = 'FRAME_P-1b';
+  holder.add(inner); slot.add(holder); root.add(slot);
+  prepareGlbScene(root);
+  expect(inner.visible).toBe(false);
+  expect(hiddenFrames(slot).get('FRAME_P-1b')).toBe('pas enfant direct d\'un ART_');
+  expect(hiddenFrames(slot).get('FRAME_P-1')).toBe('image non chargée');
+  info.mockRestore();
+});
+
+test('deux FRAME_* sous le même emplacement : chacun jugé (le 2e, d’un autre format, masqué)', () => {
+  const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+  const { root, slot, frame } = slotWithFrame(1.1, 1.1);
+  const second = new Mesh(new BoxGeometry(1.5, 1.1, 0.03), new MeshBasicMaterial());
+  second.name = 'FRAME_T-1b';
+  slot.add(second);
+  root.updateMatrixWorld(true);
+  prepareGlbScene(root);
+  const el = document.createElement('div');
+  const d = applyGlbFrame(slot, { w: 1, h: 1 }, el);
+  expect(d.map((x) => [x.frame, x.keep])).toEqual([['FRAME_T-1', true], ['FRAME_T-1b', false]]);
+  expect(frame.visible).toBe(true);
+  expect(second.visible).toBe(false);
+  expect(el.getAttribute('data-frames-hidden')).toBe('1');
+  expect(info.mock.calls.map((c) => c[0])).toContain('[exposition] cadre FRAME_T-1b masqué : format différent (écart 40,00 % > 3 %)');
+  info.mockRestore();
+});
+
+test('cadre masqué par défaut : avant le chargement invisible ; image au bon format → visible ; image en échec → invisible', () => {
+  const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+  const { root, slot, frame } = slotWithFrame(1.1, 1.1);
+  const r = prepareGlbScene(root);
+  // avant le chargement de l'image
+  expect(frame.visible).toBe(false);
+  expect(r.framesHidden).toBe(1);
+  const el = document.createElement('div');
+  reportHiddenFrames(slot, el);
+  expect(el.getAttribute('data-frames-hidden')).toBe('1');
+  // image chargée au format du cadre
+  applyGlbFrame(slot, { w: 1, h: 1 }, el);
+  expect(frame.visible).toBe(true);
+  expect(el.getAttribute('data-frames-hidden')).toBe('0');
+  // un autre emplacement dont l'image échoue : toile = null → reste masqué, raison « image non chargée »
+  const other = slotWithFrame(1.1, 1.1);
+  prepareGlbScene(other.root);
+  const el2 = document.createElement('div');
+  expect(applyGlbFrame(other.slot, null, el2)[0]).toMatchObject({ frame: 'FRAME_T-1', keep: false, reason: 'image non chargée' });
+  expect(other.frame.visible).toBe(false);
+  expect(el2.getAttribute('data-frames-hidden')).toBe('1');
+  expect(hiddenFrames(other.slot).get('FRAME_T-1')).toBe('image non chargée');
+  info.mockRestore();
 });
