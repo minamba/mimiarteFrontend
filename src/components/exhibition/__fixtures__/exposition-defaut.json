@@ -1,0 +1,1903 @@
+{
+  "exhibitionId": "EXPO-DEFAUT-01",
+  "isDefault": true,
+  "collectionId": {
+    "internalRef": null,
+    "siteCollectionId": null,
+    "mode": "toute collection sans exposition dédiée",
+    "note": "rattachée automatiquement par le site"
+  },
+  "version": "1.0.0",
+  "title": {
+    "fr": "L'Hémicycle",
+    "en": "The Hemicycle"
+  },
+  "artisticConcept": {
+    "name": "L'Hémicycle",
+    "family": "neutre : accueille A, B et hybrides",
+    "baseArchitecture": "pavillon en arc de cercle (base modulaire unique, instanciée)",
+    "idea": "Un pavillon en arc qui entoure un jardin de pierre. On arrive par le jardin, on entre face à l'œuvre signature, puis l'arc se dévoile en courbe : chaque œuvre a sa travée, ses piliers, sa lumière. La salle grandit ou se resserre selon le nombre d'œuvres.",
+    "signatureMoves": [
+      "plan en arc : on ne voit jamais tout d'un coup, la courbe dévoile les œuvres une à une",
+      "une travée par œuvre, encadrée par deux piliers-lames et une nervure de bois",
+      "niche de la signature dans l'axe de l'entrée, 19 m de perspective depuis le jardin",
+      "plafond rampant qui monte vers le vitrage et le jardin",
+      "raies de soleil au sol côté jardin, jamais sur une œuvre",
+      "alcoves-bancs : une travée sans œuvre devient un lieu d'assise, jamais un mur vide"
+    ]
+  },
+  "coordinateSystem": {
+    "software": "Blender",
+    "unit": "m",
+    "up": "Z",
+    "x": "largeur (est positif)",
+    "y": "profondeur (nord positif)",
+    "origin": "centre du jardin (centre de l'arc), sol fini z = 0",
+    "rotationUnit": "deg",
+    "rotationConvention": "rotZ = angle dont tourne l'axe +Y local (face avant des toiles), sens trigonométrique ; 0 = regarde le nord, 180 = regarde le sud",
+    "azimuthConvention": "azimut d'une travée mesuré depuis +Y vers +X (est) ; la travée k est à l'azimut k × 12,966° ; un point situé à l'apothème r et à l'azimut α a pour coordonnées (r sin α ; r cos α)",
+    "gltfConversion": "export glTF Y-up standard de Blender",
+    "northNote": "nord conventionnel ; soleil fixe au sud-est (azimut 150°), élévation 60°"
+  },
+  "dimensions": {
+    "bayAngle_deg": 12.966,
+    "artWallApothem_m": 22.0,
+    "glassApothem_m": 13.0,
+    "eaveApothem_m": 11.5,
+    "gardenRadius_m": 10.0,
+    "galleryDepth_m": 9.0,
+    "ceilingHeight_m": {
+      "artWall": 5.6,
+      "glass": 7.0
+    },
+    "wallThickness_m": 0.6,
+    "signatureNicheDepth_m": 1.2,
+    "overall_m_XL": {
+      "xMin": -23.4,
+      "xMax": 23.4,
+      "yMin": -4.0,
+      "yMax": 24.4
+    },
+    "rooms": 1,
+    "artworks": "2 à 13 (jusqu'à 20 en travées doubles)",
+    "visitDuration_min": {
+      "S": "2 à 3",
+      "M": "3 à 5",
+      "L": "5 à 8",
+      "XL": "7 à 12"
+    },
+    "evolution": "modes de capacité S, M, L, XL ; même module instancié"
+  },
+  "defaultExhibition": {
+    "appliesWhen": "une collection publiée n'a pas d'exposition dédiée (exhibitionId absent) ; remplacée automatiquement dès qu'une exposition dédiée est publiée",
+    "capacityModes": {
+      "S": {
+        "name": "Intime",
+        "bays": 3,
+        "n": [
+          2,
+          3
+        ],
+        "k": [
+          -1,
+          1
+        ],
+        "spanDeg": 38.9,
+        "endWallsAzimuthDeg": [
+          -19.449,
+          19.449
+        ],
+        "approxArea_m2": 113.0,
+        "slotVisitSequence": [
+          0,
+          -1,
+          1
+        ]
+      },
+      "M": {
+        "name": "Récit",
+        "bays": 5,
+        "n": [
+          4,
+          5
+        ],
+        "k": [
+          -2,
+          2
+        ],
+        "spanDeg": 64.83,
+        "endWallsAzimuthDeg": [
+          -32.415,
+          32.415
+        ],
+        "approxArea_m2": 184.0,
+        "slotVisitSequence": [
+          0,
+          -1,
+          -2,
+          2,
+          1
+        ]
+      },
+      "L": {
+        "name": "Galerie",
+        "bays": 9,
+        "n": [
+          6,
+          9
+        ],
+        "k": [
+          -4,
+          4
+        ],
+        "spanDeg": 116.7,
+        "endWallsAzimuthDeg": [
+          -58.348,
+          58.348
+        ],
+        "approxArea_m2": 327.0,
+        "slotVisitSequence": [
+          0,
+          -1,
+          -2,
+          -3,
+          -4,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "XL": {
+        "name": "Hémicycle",
+        "bays": 13,
+        "n": [
+          10,
+          13
+        ],
+        "k": [
+          -6,
+          6
+        ],
+        "spanDeg": 168.56,
+        "endWallsAzimuthDeg": [
+          -84.28,
+          84.28
+        ],
+        "approxArea_m2": 471.0,
+        "slotVisitSequence": [
+          0,
+          -1,
+          -2,
+          -3,
+          -4,
+          -5,
+          -6,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    "placementRules": {
+      "order": "œuvre signature = œuvre mise en avant dans l'admin, sinon la 1re de la collection (ordre du catalogue) ; elle va toujours en travée 0 (niche)",
+      "sequence": "les autres œuvres, dans l'ordre de la collection, suivent slotVisitSequence du mode : aile ouest du centre vers l'extrémité, puis aile est de l'extrémité vers le centre (la visite finit près de la signature)",
+      "emptyBays": "travées en trop = alcoves-bancs, prises aux extrémités en alternant est puis ouest ; jamais deux alcoves côte à côte au centre",
+      "size": "format affiché = format réellement vendu dont la surface est la plus proche de 1,0 m² (signature : 1,6 m²), avec largeur ≤ usableWall.maxArtworkWidth et hauteur ≤ maxArtworkHeight ; si les formats ne sont pas lisibles : dimensions calculées depuis les pixels réels à surface cible, marquées « mise en scène illustrative »",
+      "ratio": "hauteur = largeur × pixels H / pixels L du fichier réel ; jamais d'étirement ; formats 3:4, 4:3, 2:3, 3:2, 4:5, 5:4, 1:1, 2:1 acceptés",
+      "hanging": "centre de l'œuvre à 1,55 m du sol ; si hauteur > 1,50 m : bas de l'œuvre à 0,80 m",
+      "overflow": "14 à 20 œuvres : mode XL, deux œuvres par travée latérale (côte à côte, 0,40 m d'écart, chacune ≤ 1,9 m de large) en commençant par les extrémités ; au-delà de 20 : les 20 premières dans la salle, toutes dans l'alternative 2D",
+      "minimum": "1 seule œuvre : pas d'exposition 3D, la fiche suffit"
+    },
+    "adminParameters": {
+      "plaster": {
+        "label": "Teinte d'enduit",
+        "default": "CHAUX_GREGE",
+        "presets": {
+          "CHAUX_OS": {
+            "hex": "#E4DED3",
+            "lightmapGain": 1.0,
+            "use": "abstractions sombres ou très contrastées"
+          },
+          "CHAUX_GREGE": {
+            "hex": "#D3CABD",
+            "lightmapGain": 1.0,
+            "use": "par défaut : convient à presque tout"
+          },
+          "CHAUX_ARGILE": {
+            "hex": "#BFA48E",
+            "lightmapGain": 0.95,
+            "use": "œuvres froides (bleus, verts, gris)"
+          },
+          "CHAUX_ARDOISE": {
+            "hex": "#5F605D",
+            "lightmapGain": 0.8,
+            "use": "œuvres lumineuses ou très colorées, famille B"
+          }
+        }
+      },
+      "wood": {
+        "label": "Essence de bois (nervures, meneaux, bancs, débord)",
+        "default": "CHENE_NATUREL",
+        "presets": {
+          "CHENE_NATUREL": {
+            "hex": "#B48A60"
+          },
+          "CHENE_FUME": {
+            "hex": "#6F5642"
+          },
+          "NOYER": {
+            "hex": "#5B4030"
+          }
+        }
+      },
+      "floor": {
+        "label": "Sol",
+        "default": "CALCAIRE_CLAIR",
+        "presets": {
+          "CALCAIRE_CLAIR": {
+            "hex": "#CFC7B8"
+          },
+          "CALCAIRE_GRIS": {
+            "hex": "#A9A59C"
+          }
+        }
+      },
+      "artLightTemperature_K": {
+        "label": "Température de la lumière",
+        "default": 3500,
+        "allowed": [
+          3000,
+          3500,
+          4000
+        ],
+        "effect": "halo des spots sur les murs et teinte de l'ambiance ; l'œuvre elle-même reste affichée fidèlement"
+      },
+      "timeOfDay": {
+        "label": "Moment",
+        "default": "JOUR",
+        "allowed": [
+          "JOUR",
+          "FIN_DE_JOURNEE"
+        ],
+        "note": "FIN_DE_JOURNEE = second jeu de lightmaps"
+      },
+      "capacityMode": {
+        "label": "Taille de la salle",
+        "default": "AUTO",
+        "allowed": [
+          "AUTO",
+          "S",
+          "M",
+          "L",
+          "XL"
+        ],
+        "note": "AUTO = selon le nombre d'œuvres"
+      },
+      "featuredArtwork": {
+        "label": "Œuvre signature",
+        "default": "première œuvre de la collection",
+        "note": "ou l'œuvre mise en avant dans l'admin"
+      },
+      "frame": {
+        "label": "Cadre par défaut",
+        "default": "selon l'offre réelle du catalogue",
+        "note": "jamais un cadre qui n'est pas vendu"
+      }
+    }
+  },
+  "rooms": [
+    {
+      "id": "Z_JARDIN",
+      "name": "Le jardin de pierre",
+      "type": "arrivée extérieure",
+      "footprint_m": {
+        "shape": "disque",
+        "center": [
+          0,
+          0
+        ],
+        "radius": 10.0
+      },
+      "artworks": []
+    },
+    {
+      "id": "R1_HEMICYCLE",
+      "name": "L'Hémicycle",
+      "type": "galerie en arc, une travée par œuvre",
+      "footprint_m": {
+        "shape": "secteur polygonal",
+        "apothemInner": 13.0,
+        "apothemOuter": 22.0,
+        "azimuthSpan_deg": "selon le mode"
+      },
+      "length_m": "arc moyen : 5,0 m × travées",
+      "width_m": 9.0,
+      "ceilingHeight_m": [
+        5.6,
+        7.0
+      ],
+      "artworks": "selon le mode"
+    }
+  ],
+  "architecture": [
+    {
+      "id": "MOD_BAY",
+      "type": "module de travée (instancié)",
+      "function": "secteur de 12,966° : facette d'accrochage + pilier + nervure de plafond + sol + tronçon de vitrage",
+      "geometry": "secteur polygonal entre apothèmes 13,0 et 22,0 m",
+      "dimensions_m": {
+        "facetWidth": 5.0,
+        "usableFacet": 4.4,
+        "glassSegment": 2.955,
+        "depth": 9.0,
+        "heightArtWall": 5.6,
+        "heightGlass": 7.0
+      },
+      "instances": "une par travée active, rotation Z = -azimut",
+      "material": "MAT_ENDUIT (facette), MAT_SOL_CALCAIRE, MAT_BOIS (nervure), MAT_VERRE",
+      "priority": "A",
+      "flexibility": 1
+    },
+    {
+      "id": "WALL_BAY_k",
+      "type": "facette d'accrochage",
+      "function": "support d'une œuvre",
+      "geometry": "plan vertical",
+      "position_rule": "centre du pied à l'apothème 22,0 m, azimut k × 12,966°",
+      "rotation_rule": "z = 180 - azimut",
+      "dimensions_m": {
+        "width": 4.4,
+        "height": 5.6,
+        "thickness": 0.6
+      },
+      "material": "MAT_ENDUIT",
+      "priority": "A",
+      "flexibility": 1
+    },
+    {
+      "id": "PIER_k",
+      "type": "pilier-lame entre deux travées",
+      "function": "rythme, ombre portée, cadre de chaque travée",
+      "position_rule": "à chaque limite de travée, apothème 22,0 m, azimut (k ± 0,5) × 12,966°",
+      "dimensions_m": {
+        "width": 0.6,
+        "projection": 0.45,
+        "height": 5.6
+      },
+      "edges": "arêtes adoucies r = 3 cm",
+      "material": "MAT_ENDUIT",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_NICHE_SIGNATURE",
+      "type": "niche de la signature (travée 0)",
+      "function": "support de l'œuvre signature, visible dès l'entrée",
+      "geometry": "renfoncement rectangulaire, joues droites, fond plan",
+      "position_m": {
+        "x": 0.0,
+        "y": 23.2,
+        "z": 0,
+        "origin": "milieu du pied du fond de niche"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 180
+      },
+      "dimensions_m": {
+        "width": 4.4,
+        "depth": 1.2,
+        "height": 5.6
+      },
+      "material": "MAT_ENDUIT_NICHE (même teinte, -6 en luminosité, grain plus serré)",
+      "priority": "A",
+      "flexibility": 1
+    },
+    {
+      "id": "ALCOVE_k",
+      "type": "alcove-banc (variante d'une travée sans œuvre)",
+      "function": "aucune travée vide : une travée non attribuée devient un lieu d'assise",
+      "geometry": "renfoncement 3,2 × 0,9 m, banc encastré en bois, fente verticale de jour",
+      "dimensions_m": {
+        "width": 3.2,
+        "depth": 0.9,
+        "height": 2.6,
+        "benchHeight": 0.45,
+        "benchDepth": 0.55,
+        "slitWidth": 0.3,
+        "slitHeight": 2.4,
+        "slitSill": 0.6
+      },
+      "material": "MAT_ENDUIT, MAT_BOIS (assise), MAT_VERRE (fente)",
+      "priority": "B",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_END_W / WALL_END_E",
+      "type": "murs de fin d'arc (radiaux)",
+      "function": "fermer l'arc selon le mode de capacité",
+      "position_rule": "azimut ±(h+0,5) × 12,966°, de r = 13,0 à r = 22,6",
+      "dimensions_m": {
+        "length": 9.6,
+        "thickness": 0.6,
+        "height": "suit la pente 5,6 → 7,0"
+      },
+      "opening": "fente verticale 0,40 × 4,50 m, allège 0,60 m, centrée à r = 17,5 m, ébrasement 0,60 m",
+      "material": "MAT_ENDUIT",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "GLASS_FACADE",
+      "type": "façade vitrée intérieure (côté jardin)",
+      "function": "lumière naturelle, vue sur le jardin",
+      "position_rule": "polygone à l'apothème 13,0 m, un tronçon par travée active",
+      "dimensions_m": {
+        "height": 7.0,
+        "transomHeight": 3.1,
+        "mullionWidth": 0.08,
+        "mullionDepth": 0.3
+      },
+      "material": "MAT_VERRE + meneaux MAT_BOIS",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "DOOR_ENTREE",
+      "type": "porte d'entrée pivotante",
+      "function": "seuil jardin → salle, dans l'axe de la signature",
+      "position_m": {
+        "x": 0,
+        "y": 13.0,
+        "z": 0,
+        "origin": "milieu du seuil"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "dimensions_m": {
+        "width": 2.4,
+        "height": 3.1
+      },
+      "material": "MAT_VERRE, cadre MAT_BOIS",
+      "priority": "A",
+      "flexibility": 2,
+      "state": "ouverte à 90° (aucune animation)"
+    },
+    {
+      "id": "CEIL_SLOPE",
+      "type": "plafond rampant",
+      "function": "monte vers la lumière",
+      "geometry": "plan incliné 5,60 m (r = 22) → 7,00 m (r = 13), pente 8,8°",
+      "material": "MAT_ENDUIT_PLAFOND",
+      "priority": "B",
+      "flexibility": 2
+    },
+    {
+      "id": "RIB_k",
+      "type": "nervure de plafond",
+      "function": "rythme radial, porte les rails d'éclairage",
+      "position_rule": "à chaque limite de travée, prolongé jusqu'au débord (r = 11,5)",
+      "dimensions_m": {
+        "width": 0.24,
+        "depth": 0.55
+      },
+      "material": "MAT_BOIS",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "EAVE",
+      "type": "débord de toiture",
+      "function": "limite le soleil à 2,5 m du vitrage",
+      "position_rule": "de r = 13,0 à r = 11,5, sous-face bois",
+      "dimensions_m": {
+        "overhang": 1.5,
+        "fasciaHeight": 0.35,
+        "edgeZ": 7.3
+      },
+      "material": "MAT_BOIS (sous-face), MAT_ENDUIT (rive)",
+      "priority": "B",
+      "flexibility": 2
+    },
+    {
+      "id": "FLOOR",
+      "type": "sol",
+      "function": "sol de la salle",
+      "material": "MAT_SOL_CALCAIRE",
+      "layout": "pose rayonnante en bandes concentriques de 0,60 m, longueurs libres 0,9 à 1,4 m, joints 3 mm",
+      "priority": "B",
+      "flexibility": 2
+    },
+    {
+      "id": "GARDEN",
+      "type": "jardin de pierre (patio)",
+      "function": "arrivée et respiration ; ne concurrence jamais les œuvres",
+      "geometry": "disque r = 10,0 m + rigole de gravier sous le débord",
+      "content": "gravier ratissé clair, pas japonais en calcaire de (0;0) à la porte, 3 blocs de calcaire bruts (1,6 × 0,9 × 0,7 ; 1,1 × 0,8 × 0,5 ; 0,7 × 0,6 × 0,4) groupés à (-4,5 ; 3,5), 5 touffes de graminées, un arbre multi-troncs à feuillage léger à (4,0 ; 1,5) h 6 m",
+      "outsideArc": "hors de l'arc actif (modes S, M, L) : muret de pierre sèche h 0,90 m sur le cercle r = 10,5 m + panorama lointain (collines basses, ciel clair) en carte image",
+      "priority": "C",
+      "flexibility": 3
+    }
+  ],
+  "materials": "valeurs de départ dans materialsPbr",
+  "materialsPbr": {
+    "MAT_ENDUIT": {
+      "type": "enduit de chaux lisse à la taloche, nuances nuageuses très douces",
+      "baseColor": "adminParameters.plaster",
+      "roughness": [
+        0.82,
+        0.9
+      ],
+      "metallic": 0,
+      "normalStrength": 0.15,
+      "height_mm": 0.6,
+      "variation": "nuages de ±3 en luminosité, échelle 0,8 à 2 m, aucun motif répété visible à 3 m",
+      "texelDensity_px_m": {
+        "desktop": 256,
+        "mobile": 128
+      }
+    },
+    "MAT_ENDUIT_NICHE": {
+      "mix": "MAT_ENDUIT, luminosité -6, grain plus serré",
+      "roughness": [
+        0.85,
+        0.9
+      ],
+      "metallic": 0
+    },
+    "MAT_ENDUIT_PLAFOND": {
+      "mix": "MAT_ENDUIT, luminosité +4, sans nuages",
+      "roughness": 0.92,
+      "metallic": 0
+    },
+    "MAT_SOL_CALCAIRE": {
+      "type": "calcaire adouci (jamais poli)",
+      "baseColor": "adminParameters.floor",
+      "roughness": [
+        0.55,
+        0.65
+      ],
+      "metallic": 0,
+      "ior": 1.5,
+      "fossilFlecks": "rares, 2 à 6 mm",
+      "antiRepeat": "6 variantes de dalles mélangées",
+      "texelDensity_px_m": {
+        "desktop": 256,
+        "mobile": 128
+      }
+    },
+    "MAT_BOIS": {
+      "type": "bois massif huilé mat, fil droit",
+      "baseColor": "adminParameters.wood",
+      "roughness": 0.6,
+      "metallic": 0,
+      "grain": "fil dans la longueur des pièces, échelle réelle",
+      "edgeRadius_cm": 2
+    },
+    "MAT_VERRE": {
+      "type": "verre extra-clair",
+      "transmission": 0.95,
+      "roughness": 0.03,
+      "ior": 1.52,
+      "tint": "#F4F7F6",
+      "mobile": "plan transparent simple, sans reflet"
+    },
+    "MAT_GRAVIER": {
+      "baseColor": "#D8D2C6",
+      "roughness": 0.95,
+      "metallic": 0
+    },
+    "MAT_PIERRE_JARDIN": {
+      "baseColor": "#C9C0B0",
+      "roughness": 0.9,
+      "metallic": 0
+    },
+    "MAT_ARTWORK": {
+      "type": "image du dérivé web approuvé, affichée sans éclairage ni tone mapping (toneMapped = false) pour une fidélité exacte",
+      "source": "API catalogue : image de l'œuvre"
+    }
+  },
+  "textures": {
+    "policy": "textures cuites depuis des matériaux procéduraux ou ressources CC0 consignées",
+    "format": "KTX2 (UASTC normal maps, ETC1S couleurs)",
+    "maxSize_px": {
+      "desktop": 2048,
+      "mobile": 1024
+    },
+    "lightmaps": "UV2 dédié ; IRRADIANCE SEULE (sans couleur de surface) pour que l'enduit, le bois et le sol restent réglables ; un jeu par mode (S, M, L, XL), multiplié par lightmapGain du preset",
+    "artworkImages": "dérivés web approuvés, chargés à la demande depuis le catalogue"
+  },
+  "lighting": {
+    "concept": "jour clair, ciel lumineux ; soleil limité par le débord à une bande de 2,5 m le long du vitrage ; œuvres sous lumière dédiée",
+    "toneMapping": "AgX pour le décor ; œuvres hors tone mapping",
+    "sun": {
+      "id": "L_SUN",
+      "type": "directionnel (cuit)",
+      "azimuth_deg": 150,
+      "elevation_deg": 60,
+      "colorTemperature_K": 5500,
+      "intensity_lux_start": 60000,
+      "softness_deg": 0.6,
+      "rule": "tache de soleil à 2,5 m au plus du vitrage, jamais à moins de 6 m du mur d'accrochage"
+    },
+    "sky": {
+      "id": "L_SKY",
+      "type": "HDRI de ciel clair CC0",
+      "use": "ambiance cuite",
+      "intensity": "standard"
+    },
+    "architectural": [
+      {
+        "id": "L_END_SLITS",
+        "type": "jour des fentes des murs de fin",
+        "baked": true,
+        "note": "lumière indirecte, jamais sur une œuvre"
+      },
+      {
+        "id": "L_ALCOVE_SLITS",
+        "type": "jour des fentes des alcoves",
+        "baked": true
+      }
+    ],
+    "artworkLights": "un spot par travée occupée, voir artworks[].light ; mobile : halo cuit (texture de dégradé) à la place du spot",
+    "darkZones": [
+      "haut des piliers au-dessus de 4 m",
+      "joues de la niche"
+    ],
+    "rules": [
+      "jamais de soleil direct sur une œuvre, quels que soient la caméra et le mode",
+      "œuvres affichées fidèles : DeltaE2000 moyen ≤ 5 entre la vue frontale et le dérivé web, quel que soit le preset"
+    ]
+  },
+  "artworks": [
+    {
+      "id": "SLOT_-6",
+      "bay": -6,
+      "azimuth_deg": -77.797,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_-6",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": -21.459,
+        "y": 4.641,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 257.797
+      },
+      "facing": [
+        0.9774,
+        -0.2114,
+        0
+      ],
+      "light": {
+        "id": "L_ART_-6",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": -18.992,
+          "y": 4.107,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_-6",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_-5",
+      "bay": -5,
+      "azimuth_deg": -64.831,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_-5",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": -19.87,
+        "y": 9.337,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 244.831
+      },
+      "facing": [
+        0.9051,
+        -0.4253,
+        0
+      ],
+      "light": {
+        "id": "L_ART_-5",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": -17.586,
+          "y": 8.264,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_-5",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_-4",
+      "bay": -4,
+      "azimuth_deg": -51.865,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_-4",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": -17.269,
+        "y": 13.558,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 231.865
+      },
+      "facing": [
+        0.7866,
+        -0.6175,
+        0
+      ],
+      "light": {
+        "id": "L_ART_-4",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": -15.284,
+          "y": 11.999,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_-4",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_-3",
+      "bay": -3,
+      "azimuth_deg": -38.898,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_-3",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": -13.786,
+        "y": 17.087,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 218.898
+      },
+      "facing": [
+        0.6279,
+        -0.7783,
+        0
+      ],
+      "light": {
+        "id": "L_ART_-3",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": -12.202,
+          "y": 15.122,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_-3",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_-2",
+      "bay": -2,
+      "azimuth_deg": -25.932,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_-2",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": -9.601,
+        "y": 19.744,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 205.932
+      },
+      "facing": [
+        0.4373,
+        -0.8993,
+        0
+      ],
+      "light": {
+        "id": "L_ART_-2",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": -8.497,
+          "y": 17.475,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_-2",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_-1",
+      "bay": -1,
+      "azimuth_deg": -12.966,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_-1",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": -4.926,
+        "y": 21.395,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 192.966
+      },
+      "facing": [
+        0.2244,
+        -0.9745,
+        0
+      ],
+      "light": {
+        "id": "L_ART_-1",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": -4.36,
+          "y": 18.936,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_-1",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_0",
+      "bay": 0,
+      "azimuth_deg": 0.0,
+      "role": "SIGNATURE",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_NICHE_SIGNATURE",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 3.0,
+        "maxArtworkHeight": 1.9
+      },
+      "position_m": {
+        "x": 0.0,
+        "y": 23.155,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 180.0
+      },
+      "facing": [
+        -0.0,
+        -1.0,
+        0
+      ],
+      "light": {
+        "id": "L_ART_0",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": 0.0,
+          "y": 20.749,
+          "z": 5.795
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 4.9,
+        "intensity_cd_start": 9610.0,
+        "intensity_range_cd": [
+          5770.0,
+          12490.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_0",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_+1",
+      "bay": 1,
+      "azimuth_deg": 12.966,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_+1",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": 4.926,
+        "y": 21.395,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 167.034
+      },
+      "facing": [
+        -0.2244,
+        -0.9745,
+        0
+      ],
+      "light": {
+        "id": "L_ART_+1",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": 4.36,
+          "y": 18.936,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_+1",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_+2",
+      "bay": 2,
+      "azimuth_deg": 25.932,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_+2",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": 9.601,
+        "y": 19.744,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 154.068
+      },
+      "facing": [
+        -0.4373,
+        -0.8993,
+        0
+      ],
+      "light": {
+        "id": "L_ART_+2",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": 8.497,
+          "y": 17.475,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_+2",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_+3",
+      "bay": 3,
+      "azimuth_deg": 38.898,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_+3",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": 13.786,
+        "y": 17.087,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 141.102
+      },
+      "facing": [
+        -0.6279,
+        -0.7783,
+        0
+      ],
+      "light": {
+        "id": "L_ART_+3",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": 12.202,
+          "y": 15.122,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_+3",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_+4",
+      "bay": 4,
+      "azimuth_deg": 51.865,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_+4",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": 17.269,
+        "y": 13.558,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 128.135
+      },
+      "facing": [
+        -0.7866,
+        -0.6175,
+        0
+      ],
+      "light": {
+        "id": "L_ART_+4",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": 15.284,
+          "y": 11.999,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_+4",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_+5",
+      "bay": 5,
+      "azimuth_deg": 64.831,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_+5",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": 19.87,
+        "y": 9.337,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 115.169
+      },
+      "facing": [
+        -0.9051,
+        -0.4253,
+        0
+      ],
+      "light": {
+        "id": "L_ART_+5",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": 17.586,
+          "y": 8.264,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_+5",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    },
+    {
+      "id": "SLOT_+6",
+      "bay": 6,
+      "azimuth_deg": 77.797,
+      "role": "COLLECTION",
+      "artworkRef": null,
+      "catalogId": null,
+      "catalogSlug": null,
+      "assignedAtRuntime": true,
+      "wallId": "WALL_BAY_+6",
+      "usableWall_m": {
+        "width": 4.4,
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.7
+      },
+      "position_m": {
+        "x": 21.459,
+        "y": 4.641,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile (z = ligne d'accrochage par défaut, voir placementRules)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 102.203
+      },
+      "facing": [
+        -0.9774,
+        -0.2114,
+        0
+      ],
+      "light": {
+        "id": "L_ART_+6",
+        "type": "spot (temps réel desktop) / halo cuit (mobile)",
+        "position_m": {
+          "x": 18.992,
+          "y": 4.107,
+          "z": 6.0
+        },
+        "target": "centre de l'œuvre",
+        "tiltFromVertical_deg": 30.0,
+        "distance_m": 5.14,
+        "intensity_cd_start": 10560.0,
+        "intensity_range_cd": [
+          6340.0,
+          13730.0
+        ],
+        "beamAngle_rule": "2*atan((max(largeur,hauteur)/2 + 0,25) / distance), bornée 14 à 34°",
+        "penumbra": 0.5,
+        "castShadow": false,
+        "colorTemperature_K": "adminParameters.artLightTemperature_K"
+      },
+      "label": {
+        "id": "LABEL_+6",
+        "offset_m": "0,30 m à droite du cadre, centre à 1,10 m du sol ; si largeur > 2,2 m : sur le flanc du pilier droit"
+      }
+    }
+  ],
+  "frames": {
+    "FR_DEFAUT": {
+      "type": "cadre flottant du catalogue",
+      "material": "selon l'offre réelle",
+      "profileFace_cm": 1.5,
+      "gap_cm": 0.6,
+      "depth_cm": 3.5,
+      "glazing": false,
+      "passePartout": false,
+      "wallDistance_cm": 1.0,
+      "toConfirm": "profils et finitions de l'offre réelle du site"
+    },
+    "note": "le cadre affiché est toujours un cadre vendu ; sans cadre au catalogue : toile tendue sur châssis, chant 3,5 cm"
+  },
+  "furniture": [
+    {
+      "id": "BENCH_SIGNATURE",
+      "type": "banc galet",
+      "position_m": {
+        "x": 0,
+        "y": 18.2,
+        "z": 0,
+        "origin": "centre au sol"
+      },
+      "rotation_deg": {
+        "z": 0
+      },
+      "dimensions_m": {
+        "length": 2.8,
+        "depth": 0.85,
+        "height": 0.45
+      },
+      "plan": "galet ovoïde asymétrique, flancs bombés",
+      "material": "MAT_BOIS",
+      "priority": "B",
+      "always": true
+    },
+    {
+      "id": "BENCH_WING_W / BENCH_WING_E",
+      "type": "banc galet",
+      "position_rule": "modes L et XL seulement : r = 17,0 m, azimut ±(h-1) × 12,966°, grand axe tangent à l'arc",
+      "dimensions_m": {
+        "length": 2.4,
+        "depth": 0.8,
+        "height": 0.45
+      },
+      "material": "MAT_BOIS",
+      "priority": "C"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_00_JARDIN",
+      "position_m": {
+        "x": 0,
+        "y": 4.0,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 23.2,
+        "z": 1.9
+      },
+      "verticalFov_deg": 50,
+      "room": "Z_JARDIN",
+      "function": "entrée : première impression",
+      "expectedComposition": "le pavillon en arc entoure le regard, vitrage et nervures de chêne, la signature visible au fond de la niche à travers la porte ouverte (19 m)",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.4,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_01_SEUIL",
+      "position_m": {
+        "x": 0,
+        "y": 14.2,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 23.2,
+        "z": 1.6
+      },
+      "verticalFov_deg": 50,
+      "room": "R1_HEMICYCLE",
+      "function": "découverte de la salle et de la signature",
+      "expectedComposition": "niche centrée, les deux ailes de l'arc fuient en courbe de part et d'autre, raies de soleil au sol au premier plan",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.0,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_02_TRAVERSEE",
+      "position_rule": "au milieu de l'aile est, r = 14,2 m, azimut = +(h-0,5) × angle de travée ; regarde l'azimut opposé à r = 20 m",
+      "room": "R1_HEMICYCLE",
+      "verticalFov_deg": 50,
+      "function": "respiration le long du vitrage, retour vers l'aile est",
+      "expectedComposition": "courbe complète de l'arc, jardin à gauche, œuvres à droite",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.6,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_99_PLONGEE",
+      "position_m": {
+        "x": 0,
+        "y": -6.0,
+        "z": 38.0
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 14.0,
+        "z": 0
+      },
+      "verticalFov_deg": 45,
+      "room": "exterieur",
+      "function": "vue de référence en plongée (dossier et aperçus), hors visite",
+      "expectedComposition": "tout le fer à cheval et le jardin",
+      "transition": null
+    },
+    {
+      "id": "CAM_SLOT_-6",
+      "position_m": {
+        "x": -17.984,
+        "y": 3.889,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -21.459,
+        "y": 4.641,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_-5",
+      "position_m": {
+        "x": -16.653,
+        "y": 7.825,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -19.87,
+        "y": 9.337,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_-4",
+      "position_m": {
+        "x": -14.473,
+        "y": 11.362,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -17.269,
+        "y": 13.558,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_-3",
+      "position_m": {
+        "x": -11.554,
+        "y": 14.32,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -13.786,
+        "y": 17.087,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_-2",
+      "position_m": {
+        "x": -8.046,
+        "y": 16.547,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -9.601,
+        "y": 19.744,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_-1",
+      "position_m": {
+        "x": -4.129,
+        "y": 17.931,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -4.926,
+        "y": 21.395,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_0",
+      "position_m": {
+        "x": 0.0,
+        "y": 19.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0.0,
+        "y": 23.155,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_+1",
+      "position_m": {
+        "x": 4.129,
+        "y": 17.931,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 4.926,
+        "y": 21.395,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_+2",
+      "position_m": {
+        "x": 8.046,
+        "y": 16.547,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 9.601,
+        "y": 19.744,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_+3",
+      "position_m": {
+        "x": 11.554,
+        "y": 14.32,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 13.786,
+        "y": 17.087,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_+4",
+      "position_m": {
+        "x": 14.473,
+        "y": 11.362,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 17.269,
+        "y": 13.558,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_+5",
+      "position_m": {
+        "x": 16.653,
+        "y": 7.825,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 19.87,
+        "y": 9.337,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_SLOT_+6",
+      "position_m": {
+        "x": 17.984,
+        "y": 3.889,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 21.459,
+        "y": 4.641,
+        "z": 1.55
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation de l'œuvre de la travée (active seulement si la travée porte une œuvre)",
+      "expectedComposition": "œuvre centrée, piliers de la travée visibles en bord de cadre, 1/3 de sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 1.8,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_98_FINAL",
+      "position_m": {
+        "x": 0,
+        "y": 18.2,
+        "z": 1.2
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 23.2,
+        "z": 1.7
+      },
+      "verticalFov_deg": 45,
+      "room": "R1_HEMICYCLE",
+      "function": "contemplation finale de la signature depuis le banc",
+      "expectedComposition": "signature dans la niche, banc en bas du cadre",
+      "transition": {
+        "type": "fondu",
+        "duration_s": 1.5
+      }
+    }
+  ],
+  "navigation": {
+    "start": "CAM_00_JARDIN",
+    "eyeHeight_m": 1.65,
+    "speed_m_s": 1.2,
+    "collisionMargin_m": 0.45,
+    "walkable": "jardin (pas japonais et gravier) + sol de la salle, hors alcoves et bancs",
+    "guidedTour": "CAM_00_JARDIN, CAM_01_SEUIL, puis CAM_SLOT_k dans l'ordre slotVisitSequence (travées occupées seulement), CAM_02_TRAVERSEE inséré après la dernière travée ouest (modes L et XL), CAM_98_FINAL",
+    "freeExplore": true,
+    "mobile": "déplacement par points de vue (suivant/précédent + toucher une œuvre)",
+    "exit": "bouton Sortir permanent + alternative 2D (liste des œuvres)",
+    "reducedMotion": "transitions en fondu"
+  },
+  "interactions": {
+    "onArtworkClick": "panneau latéral : titre, texte de médiation, formats, prix « à partir de », lien fiche produit, bouton découvrir",
+    "dataSource": "API catalogue du site : jamais écrit dans la scène",
+    "languages": [
+      "fr",
+      "en"
+    ],
+    "labels": "cartels en DOM, ancrés sur LABEL_k"
+  },
+  "ambientSound": {
+    "enabled": false,
+    "defaultOff": true,
+    "zones": {
+      "Z_JARDIN": "vent très léger dans les graminées",
+      "R1_HEMICYCLE": "silence"
+    },
+    "rights": "CC0 ou enregistrement maison uniquement, licence consignée"
+  },
+  "performancePriorities": {
+    "A": [
+      "œuvres et cadres",
+      "facettes, niche et piliers",
+      "nervures de bois",
+      "vitrage et sa lumière au sol"
+    ],
+    "B": [
+      "sol calcaire",
+      "plafond rampant",
+      "bancs",
+      "alcoves"
+    ],
+    "C": [
+      "jardin (arbre, graminées, blocs)",
+      "panorama lointain",
+      "son",
+      "ombres temps réel"
+    ],
+    "targets": {
+      "sceneGlb_MB_max": 4,
+      "sceneGlb_MB_max_mobile": 2.5,
+      "fps_min": 30,
+      "fps_goal": 60,
+      "drawCalls_max_mobile": 60,
+      "mobile": "modules instanciés, lightmaps 512 par module, textures 1024, sans ombres temps réel, halos cuits au lieu des spots, jardin en cartes"
+    }
+  },
+  "visualReferences": {
+    "status": "vues du blockout",
+    "authority": {
+      "dimensions": "ce JSON + plan-au-sol.svg",
+      "appearance": "visuels approuvés"
+    }
+  },
+  "validationCriteria": "fidélité au plan, aux matériaux et à la lumière ; restitution exacte des œuvres"
+}
