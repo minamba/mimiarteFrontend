@@ -119,7 +119,7 @@ const cgv = {
         <>
           <p>
             {I.brand} vende reproducciones de obras digitales originales, impresas por unidad en el momento del
-            pedido: «Impresión artística enmarcada» (papel fine art mate, marco de madera, metacrilato de protección,
+            pedido: «Impresión artística enmarcada» (papel de bellas artes mate, marco de madera, metacrilato de protección,
             paspartú opcional según el formato) y «Lienzo» (tensado sobre bastidor o enmarcado). Las obras son creadas
             por {I.brand} con ayuda de herramientas de creación digital, entre ellas la inteligencia artificial.
           </p>

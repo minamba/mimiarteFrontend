@@ -197,7 +197,7 @@ const ArtworkPage = () => {
               <summary>{t('À propos de l’œuvre')}</summary>
               <div className="pdp__acc-body">
                 {art.description ? art.description.split(/\n+/).map((p) => <p key={p}>{p}</p>) : <p>{t('Une œuvre de la collection {name}.', { name: collectionName })}</p>}
-                {raw.technique && <p className="pdp__muted">{t('Technique :')} {raw.technique}</p>}
+                {raw.technique && <p className="pdp__muted">{t('Technique :')} {t(raw.technique)}</p>}
                 {choice && <p className="pdp__muted">{t(choice.support.label)} : {t(choice.support.description)}</p>}
               </div>
             </details>

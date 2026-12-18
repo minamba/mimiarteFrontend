@@ -31,7 +31,7 @@ function occurrences(liste) {
 }
 
 test('le motif ignore les numéros légitimes et repère la promesse', () => {
-  ['SIRET 编号', 'Saisissez votre numéro de carte', 'Votre numéro de suivi', 'Impressions Fine Art', '艺术微喷']
+  ['SIRET 编号', 'Saisissez votre numéro de carte', 'Votre numéro de suivi', 'Tirages d’art', '艺术微喷']
     .forEach((s) => expect(MOTIF.test(s)).toBe(false));
   ['Impressions Fine Art numérotées', 'Numbered Fine Art prints', 'Nummerierte Fine-Art-Drucke', 'Impresiones Fine Art numeradas',
     'Stampe Fine Art numerate', 'مطبوعات فنية Fine Art مرقّمة', '限量编号艺术微喷', 'Limited edition', 'Édition limitée']
@@ -55,6 +55,6 @@ test('l’ancienne clé « Impressions Fine Art numérotées » n’existe plus'
     const contenu = JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
     const cles = Array.isArray(contenu) ? contenu : Object.keys(contenu);
     expect(cles).not.toContain('Impressions Fine Art numérotées');
-    expect(cles).toContain('Impressions Fine Art');
+    expect(cles).toContain('Tirages d’art');
   });
 });

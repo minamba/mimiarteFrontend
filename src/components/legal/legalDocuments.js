@@ -116,7 +116,7 @@ const cgv = {
         <>
           <p>
             {I.brand} vend des reproductions d’œuvres numériques originales, imprimées à l’unité au moment de la
-            commande : « Tirage d’art encadré » (papier fine art mat, cadre en bois, plexiglas de protection, passe-partout
+            commande : « Tirage d’art encadré » (papier beaux-arts mat, cadre en bois, plexiglas de protection, passe-partout
             en option selon le format) et « Toile » (tendue sur châssis ou encadrée). Les œuvres sont créées par {I.brand}
             à l’aide d’outils de création numérique, dont l’intelligence artificielle.
           </p>

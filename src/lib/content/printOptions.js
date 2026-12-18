@@ -4,6 +4,7 @@ import { tk } from '../i18n/keys';
 import { getLang } from '../i18n/I18nProvider';
 import { languageOf } from '../i18n/languages';
 import { formatMoneyIn } from '../i18n/format';
+import { TECHNIQUE_LABEL } from '../i18n/renamed';
 
 // Teinte du cadre dessiné sur la fiche œuvre, selon nos codes de cadre.
 export const FRAME_TONES = { noir: 'black', chene: 'wood', blanc: 'white', 'chene-fonce': 'darkwood', aucun: 'none' };
@@ -19,7 +20,7 @@ export const matAllowedFor = (ratio) => {
 };
 
 // Technique affichée quand l'œuvre n'en a pas (même texte que le serveur) : traduite à l'affichage par t(valeur).
-export const DEFAULT_TECHNIQUE = tk('Tirage d’art · papier Fine Art ou toile');
+export const DEFAULT_TECHNIQUE = TECHNIQUE_LABEL;
 
 // Textes traduits à l'affichage par t(valeur).
 export const DELIVERY_TEXT = [

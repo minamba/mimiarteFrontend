@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
 import { DEFAULT_LANG, languageOf, splitLangPath } from './languages';
+import { renamed } from './renamed';
 
 // Dictionnaires chargés à la demande (un fichier par langue : le français n'en a pas, c'est la langue source).
 const LOADERS = {
@@ -23,7 +24,9 @@ const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => (vars[
 
 // Recherche dans un dictionnaire ; libellé composé renvoyé par le serveur (« Tirage d’art encadré · Cadre noir ») :
 // chaque morceau est traduit séparément.
-const lookup = (dict, key) => {
+// Un ancien libellé (renamed.js) est d'abord remplacé par son nouveau nom.
+const lookup = (dict, rawKey) => {
+  const key = renamed(rawKey);
   if (typeof key !== 'string') return key;
   if (dict?.[key] != null) return dict[key];
   if (dict && key.includes(' · ')) return key.split(' · ').map((part) => dict[part] ?? part).join(' · ');
@@ -33,7 +36,7 @@ const lookup = (dict, key) => {
 // Traduction hors composant (rarement utile) : dictionnaire déjà chargé, sinon le français.
 export const translate = (key, vars, lang = currentLang) => fill(lookup(cache[lang], key), vars);
 
-const I18nContext = createContext({ lang: DEFAULT_LANG, t: (k, v) => fill(k, v), ready: true });
+const I18nContext = createContext({ lang: DEFAULT_LANG, t: (k, v) => fill(renamed(k), v), ready: true });
 
 // Le texte FRANÇAIS sert de clé : t('Ajouter au panier'). Traduction absente → le français s'affiche (rien ne casse).
 export const I18nProvider = ({ children }) => {

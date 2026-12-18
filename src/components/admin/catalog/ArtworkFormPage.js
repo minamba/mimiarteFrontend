@@ -13,6 +13,7 @@ import { prepareImage, formatBytes } from '../../../lib/images/prepareImage';
 import { mediaUrl } from '../../../lib/images/media';
 
 import { DEFAULT_TECHNIQUE } from '../../../lib/content/printOptions';
+import { renamed } from '../../../lib/i18n/renamed';
 const emptyForm = { title: '', collectionId: '', description: '', technique: '', price: '', imageAlt: '', isPublished: false, isFeatured: false };
 
 // Création / modification d'une œuvre : informations, image (proportions réelles du tableau) et mise en ligne.
@@ -61,7 +62,7 @@ const ArtworkFormPage = () => {
         title: artwork.title ?? '',
         collectionId: String(artwork.collectionId ?? ''),
         description: artwork.description ?? '',
-        technique: artwork.technique === DEFAULT_TECHNIQUE || artwork.technique === 'Impression Fine Art sur papier coton' ? '' : artwork.technique ?? '',
+        technique: renamed(artwork.technique) === DEFAULT_TECHNIQUE || artwork.technique === 'Impression Fine Art sur papier coton' ? '' : artwork.technique ?? '',
         price: artwork.price ?? '',
         imageAlt: artwork.imageAlt ?? '',
         isPublished: Boolean(artwork.isPublished),
