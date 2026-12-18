@@ -1,0 +1,23 @@
+import { toEngineConfig } from '../../../lib/content/exhibitionConfig';
+import { toArtwork } from '../../../lib/content/exhibitions';
+import { placeArtworks } from './placeArtworks';
+
+// Réponse publique (200) → modèle du moteur : configuration, accrochage et œuvres dans l'ordre de visite.
+// Les œuvres viennent UNIQUEMENT de la réponse (œuvres publiées du catalogue) : jamais d'œuvre de démonstration.
+// null = pas de salle 3D possible (moins d'œuvres que le minimum) : la page garde l'ancienne salle.
+export const buildEngineModel = (response) => {
+  if (!response || !Array.isArray(response.artworks)) return null;
+  const config = toEngineConfig(response);
+  const published = response.artworks.filter((a) => a && a.isPublished !== false && a.imagePath);
+  const layout = placeArtworks(published, config);
+  if (layout.reason) return null;
+  return {
+    config,
+    layout,
+    artworks: layout.placements.map((p) => ({
+      ...toArtwork(p.artwork, 'abstract', p.index),
+      imageWidth: p.artwork.imageWidth ?? null,
+      imageHeight: p.artwork.imageHeight ?? null,
+    })),
+  };
+};
