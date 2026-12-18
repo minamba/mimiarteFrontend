@@ -978,5 +978,8 @@
   "Google Analytics (pages consultées, provenance des visites) et Microsoft Clarity (parcours sur les pages, clics, défilement ; données personnelles masquées). Cookies conservés 13 mois au plus.": "Google Analytics（浏览的页面、访问来源）和 Microsoft Clarity（页面浏览轨迹、点击、滚动；个人数据已遮蔽）。Cookie 最长保存 13 个月。",
   "Afficher le mot de passe": "显示密码",
   "Masquer le mot de passe": "隐藏密码",
-  "Collection à la une": "精选系列"
+  "Collection à la une": "精选系列",
+  "Publicité (Meta)": "广告（Meta）",
+  "Meta (Facebook, Instagram) mesure l’efficacité de nos publicités et peut vous montrer des œuvres MimiArte. Cookies conservés 13 mois au plus.": "Meta（Facebook、Instagram）衡量我们广告的效果，并可能向您展示 MimiArte 的作品。Cookie 最长保存 13 个月。",
+  "Avec votre accord, Meta (Facebook, Instagram) mesure aussi l’efficacité de nos publicités.": "经您同意，Meta（Facebook、Instagram）还会衡量我们广告的效果。"
 }

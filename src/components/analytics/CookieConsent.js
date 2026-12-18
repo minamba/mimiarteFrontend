@@ -2,14 +2,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from '../../lib/i18n/router';
 import { CHANGE_EVENT, OPEN_EVENT, readConsent, saveConsent } from '../../lib/analytics/consent';
-import { loadClarityProjectId, loadGaMeasurementId } from '../../lib/analytics/config';
+import { loadClarityProjectId, loadGaMeasurementId, loadMetaPixelId } from '../../lib/analytics/config';
 import { disableClarity, loadClarity } from '../../lib/analytics/clarity';
 import { disableGa, gaPageView, isGaLoaded, loadGa } from '../../lib/analytics/ga';
 import { isExcludedPath, isStaffDevice } from '../../lib/analytics/tracker';
 import { useT } from '../../lib/i18n/I18nProvider';
 
 // Bandeau de consentement aux cookies (CNIL) :
-// - affiché seulement si Google Analytics est configuré (la mesure maison, anonyme et sans cookie, n'en a pas besoin) ;
+// - affiché seulement si Google Analytics, Clarity ou le pixel Meta est configuré (la mesure maison, anonyme et sans
+//   cookie, n'en a pas besoin) ;
+// - deux cases séparées, décochées par défaut : « Statistiques » (GA + Clarity) et « Publicité (Meta) » (pixel) ;
+//   « Accepter » = tout, « Refuser » = tout refuser, « Enregistrer mes choix » = les deux cases ;
+// - choix enregistré avant la case « Publicité » : bandeau rouvert une fois (statistiques pré-réglées sur l'ancien
+//   choix, appliqué en attendant) ; aucun pixel tant que marketing !== true ;
 // - « Tout accepter » et « Tout refuser » ont le même poids ; « Personnaliser » détaille les choix ;
 // - choix gardé 6 mois, modifiable à tout moment par le lien « Gérer les cookies » du pied de page ;
 // - Google Analytics n'est chargé qu'après accord ; jamais en cas de refus.
@@ -18,13 +23,15 @@ const CookieConsent = () => {
   const { pathname } = useLocation();
   const [gaId, setGaId] = useState(null);
   const [clarityId, setClarityId] = useState(null);
+  const [pixelId, setPixelId] = useState(null);
   const [checked, setChecked] = useState(false);     // l'identifiant GA a-t-il été lu ?
   const [open, setOpen] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   const [analytics, setAnalytics] = useState(false);
+  const [marketing, setMarketing] = useState(false);
 
   // Applique un choix enregistré (au chargement ou après une décision).
-  const apply = useCallback((id, consent, clarityId) => {
+  const apply = useCallback((id, consent, clarityId, pixelId) => {
     if (consent?.analytics) {
       if (id) {
         const wasLoaded = isGaLoaded();
@@ -41,15 +48,23 @@ const CookieConsent = () => {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([loadGaMeasurementId(), loadClarityProjectId()]).then(([id, cid]) => {
+    Promise.all([loadGaMeasurementId(), loadClarityProjectId(), loadMetaPixelId()]).then(([id, cid, pid]) => {
       if (!alive) return;
       setGaId(id);
       setClarityId(cid);
+      setPixelId(pid);
       setChecked(true);
-      if (!id && !cid) return;   // ni Google Analytics ni Clarity : aucun cookie, pas de bandeau
+      if (!id && !cid && !pid) return;   // ni Google Analytics, ni Clarity, ni pixel : aucun cookie, pas de bandeau
       const consent = readConsent();
-      if (consent) apply(id, consent, cid);
-      else setOpen(true);
+      if (consent) apply(id, consent, cid, pid);
+      if (!consent) setOpen(true);
+      else if (consent.legacy) {
+        // Ancien choix (sans la case « Publicité ») : redemandé une fois, statistiques pré-réglées sur l'ancien choix.
+        setAnalytics(consent.analytics);
+        setMarketing(false);
+        setCustomizing(true);
+        setOpen(true);
+      }
     });
     return () => { alive = false; };
   }, [apply]);
@@ -57,7 +72,9 @@ const CookieConsent = () => {
   // Lien « Gérer les cookies » du pied de page.
   useEffect(() => {
     const onOpen = () => {
-      setAnalytics(Boolean(readConsent()?.analytics));
+      const saved = readConsent();
+      setAnalytics(Boolean(saved?.analytics));
+      setMarketing(saved?.marketing === true);
       setCustomizing(true);
       setOpen(true);
     };
@@ -67,13 +84,13 @@ const CookieConsent = () => {
 
   // Choix fait dans un autre composant (ou un autre onglet de cette page).
   useEffect(() => {
-    const onChange = (e) => apply(gaId, e.detail, clarityId);
+    const onChange = (e) => apply(gaId, e.detail, clarityId, pixelId);
     window.addEventListener(CHANGE_EVENT, onChange);
     return () => window.removeEventListener(CHANGE_EVENT, onChange);
-  }, [apply, gaId, clarityId]);
+  }, [apply, gaId, clarityId, pixelId]);
 
-  const decide = (value) => {
-    saveConsent(value);   // déclenche CHANGE_EVENT → apply
+  const decide = (stats, ads) => {
+    saveConsent(stats, ads);   // déclenche CHANGE_EVENT → apply
     setOpen(false);
     setCustomizing(false);
   };
@@ -81,7 +98,7 @@ const CookieConsent = () => {
   if (!open || !checked || isExcludedPath(pathname)) return null;
 
   // Ni Google Analytics ni Clarity configurés : le site ne dépose aucun cookie de mesure.
-  if (!gaId && !clarityId) {
+  if (!gaId && !clarityId && !pixelId) {
     return (
       <section className="cookies" role="dialog" aria-labelledby="cookies-title" aria-live="polite">
         <h2 id="cookies-title" className="cookies__title">{t('Cookies')}</h2>
@@ -102,6 +119,7 @@ const CookieConsent = () => {
       <h2 id="cookies-title" className="cookies__title">{t('Un petit cookie ?')}</h2>
       <p className="cookies__text">
         {t('Il nous aide à savoir ce qui vous plaît dans la galerie, pour l’améliorer. C’est vous qui choisissez.')}{' '}
+        {pixelId && <>{t('Avec votre accord, Meta (Facebook, Instagram) mesure aussi l’efficacité de nos publicités.')}{' '}</>}
         <Link to="/legal/cookies" className="cookies__link" onClick={() => setOpen(false)}>{t('En savoir plus')}</Link>
       </p>
 
@@ -125,14 +143,27 @@ const CookieConsent = () => {
               <span aria-hidden="true" />
             </label>
           </li>
+          {pixelId && (
+          <li className="cookies__choice">
+            <div>
+              <p className="cookies__choice-title" id="cookies-ads-label">{t('Publicité (Meta)')}</p>
+              <p className="cookies__choice-text">{t('Meta (Facebook, Instagram) mesure l’efficacité de nos publicités et peut vous montrer des œuvres MimiArte. Cookies conservés 13 mois au plus.')}</p>
+            </div>
+            <label className="cookies__switch">
+              <input type="checkbox" role="switch" checked={marketing} aria-labelledby="cookies-ads-label"
+                onChange={(e) => setMarketing(e.target.checked)} />
+              <span aria-hidden="true" />
+            </label>
+          </li>
+          )}
         </ul>
       )}
 
       <div className="cookies__actions">
-        <button type="button" className="cookies__btn" onClick={() => decide(false)}>{t('Refuser')}</button>
-        <button type="button" className="cookies__btn" onClick={() => decide(true)}>{t('Accepter')}</button>
+        <button type="button" className="cookies__btn" onClick={() => decide(false, false)}>{t('Refuser')}</button>
+        <button type="button" className="cookies__btn" onClick={() => decide(true, true)}>{t('Accepter')}</button>
         {customizing && (
-          <button type="button" className="cookies__btn cookies__btn--text" onClick={() => decide(analytics)}>{t('Enregistrer mes choix')}</button>
+          <button type="button" className="cookies__btn cookies__btn--text" onClick={() => decide(analytics, marketing)}>{t('Enregistrer mes choix')}</button>
         )}
       </div>
     </section>

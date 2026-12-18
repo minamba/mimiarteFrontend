@@ -978,5 +978,8 @@
   "Google Analytics (pages consultées, provenance des visites) et Microsoft Clarity (parcours sur les pages, clics, défilement ; données personnelles masquées). Cookies conservés 13 mois au plus.": "Google Analytics (pages viewed, where visits come from) and Microsoft Clarity (browsing on pages, clicks, scrolling; personal data masked). Cookies kept for up to 13 months.",
   "Afficher le mot de passe": "Show password",
   "Masquer le mot de passe": "Hide password",
-  "Collection à la une": "Featured collection"
+  "Collection à la une": "Featured collection",
+  "Publicité (Meta)": "Advertising (Meta)",
+  "Meta (Facebook, Instagram) mesure l’efficacité de nos publicités et peut vous montrer des œuvres MimiArte. Cookies conservés 13 mois au plus.": "Meta (Facebook, Instagram) measures how well our ads perform and may show you MimiArte artworks. Cookies kept for up to 13 months.",
+  "Avec votre accord, Meta (Facebook, Instagram) mesure aussi l’efficacité de nos publicités.": "With your consent, Meta (Facebook, Instagram) also measures how well our ads perform."
 }

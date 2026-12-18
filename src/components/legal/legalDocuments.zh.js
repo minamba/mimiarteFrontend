@@ -298,6 +298,7 @@ const TREATMENTS = [
   ['客户评价', '提交评价时给予的同意', '发布期间，最长 5 年'],
   ['自有匿名访问量统计', '正当利益（访问统计，不使用 Cookie）', '汇总统计数据最长保存 25 个月；绝不记录 IP 地址'],
   ['Google Analytics 统计', '同意（Cookie 横幅）', 'Cookie：最长 13 个月；数据：最长 14 个月'],
+  ['Meta 广告（像素）', '同意（Cookie 横幅，“广告”选项）', 'Cookie：最长 13 个月'],
   ['网站安全与防欺诈', '正当利益', '必要期间，封禁措施最长 3 年'],
 ];
 
@@ -348,6 +349,7 @@ const confidentialite = {
             <li>网站<strong>托管服务商</strong>（<F k="host.name" />）以及我们的电子邮件服务提供商；</li>
             <li><strong>Google</strong>：如您使用 Google 账户登录或接受 Google Analytics。</li>
             <li><strong>Microsoft</strong>：如您接受 Microsoft Clarity（页面浏览轨迹；您的个人数据会被遮蔽）。</li>
+            <li><strong>Meta</strong>（Facebook、Instagram）：如您接受广告，我们会发送浏览的页面、查看的作品、加入购物车和购买（作品标识、金额、订单号），不含姓名、电子邮件、电话或地址。</li>
             <li><strong>Telegram</strong>：团队内部即时通讯工具，我们通过它接收订单、评价和账户提醒（姓名、电子邮箱、国家、订单内容），以便迅速答复您并处理您的订单。</li>
             <li><strong>IGN（Géoplateforme）</strong>和<strong>Geoapify</strong>：您输入地址时，我们的服务器会将您输入的文字和所选国家发送给它们，以便为您推荐地址（法国使用 IGN，其他国家使用 Geoapify）。不会发送任何其他信息：既不包括您的姓名，也不包括您的电子邮件。</li>
           </ul>
@@ -412,6 +414,7 @@ const STORAGE = [
   ['自有访问量统计', '以匿名方式统计访问次数、浏览页面、来源和国家', '不使用 Cookie', '汇总统计数据：25 个月', '免于征得同意'],
   ['Google Analytics (_ga, _ga_…)', '详细的访问统计', 'Cookie', '最长 13 个月', '经您同意'],
   ['Microsoft Clarity（_clck、_clsk…）', '页面浏览轨迹（点击、滚动），用于改进网站', 'Cookie', '最长 13 个月', '经您同意'],
+  ['Meta Pixel（_fbp、_fbc）', '衡量我们在 Facebook 和 Instagram 上的广告效果', 'Cookie', '最长 13 个月', '经您同意'],
 ];
 
 const cookies = {
@@ -456,6 +459,14 @@ const cookies = {
       body: (
         <p>
           如您同意，Microsoft Clarity 会匿名记录您在页面上的浏览轨迹（点击、滚动），帮助我们让网站更易用。输入框和个人页面（账户、订单、物流跟踪）均被遮蔽：您在其中输入或看到的任何内容都不会被记录。未经您同意，Clarity 绝不会加载。
+        </p>
+      ),
+    },
+    {
+      id: 'meta', title: 'Meta Pixel（广告）',
+      body: (
+        <p>
+          如您勾选“广告（Meta）”，我们会加载 Meta（Facebook、Instagram）像素，用于衡量广告效果，并可向您展示 MimiArte 的作品。它会设置 _fbp 和 _fbc 两个 Cookie，最长保存 13 个月。我们绝不会向其发送您的姓名、电子邮件、电话或地址：仅发送浏览的页面、查看的作品、加入购物车和购买（作品标识、金额、订单号）。未经您同意，像素绝不会加载；您可随时通过“管理 Cookie”撤回同意。
         </p>
       ),
     },

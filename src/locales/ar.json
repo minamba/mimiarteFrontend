@@ -978,5 +978,8 @@
   "Google Analytics (pages consultées, provenance des visites) et Microsoft Clarity (parcours sur les pages, clics, défilement ; données personnelles masquées). Cookies conservés 13 mois au plus.": "Google Analytics (الصفحات المزارة ومصدر الزيارات) وMicrosoft Clarity (مسار التصفح في الصفحات والنقرات والتمرير؛ البيانات الشخصية مخفية). تُحفظ ملفات تعريف الارتباط 13 شهرًا كحد أقصى.",
   "Afficher le mot de passe": "إظهار كلمة المرور",
   "Masquer le mot de passe": "إخفاء كلمة المرور",
-  "Collection à la une": "المجموعة المميّزة"
+  "Collection à la une": "المجموعة المميّزة",
+  "Publicité (Meta)": "الإعلانات (Meta)",
+  "Meta (Facebook, Instagram) mesure l’efficacité de nos publicités et peut vous montrer des œuvres MimiArte. Cookies conservés 13 mois au plus.": "تقيس Meta (Facebook وInstagram) فعالية إعلاناتنا وقد تعرض عليكم أعمالًا من MimiArte. تُحفظ ملفات تعريف الارتباط 13 شهرًا كحد أقصى.",
+  "Avec votre accord, Meta (Facebook, Instagram) mesure aussi l’efficacité de nos publicités.": "بموافقتكم، تقيس Meta (Facebook وInstagram) أيضًا فعالية إعلاناتنا."
 }

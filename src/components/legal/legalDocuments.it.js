@@ -340,6 +340,7 @@ const TREATMENTS = [
   ['Recensioni dei clienti', 'Consenso prestato al momento della pubblicazione della recensione', 'Durata della pubblicazione, al massimo 5 anni'],
   ['Misurazione interna dell’audience, anonima', 'Legittimo interesse (statistiche di frequentazione, senza cookie)', 'Dati aggregati conservati al massimo 25 mesi; l’indirizzo IP non viene mai registrato'],
   ['Statistiche Google Analytics', 'Consenso (banner dei cookie)', 'Cookie: al massimo 13 mesi; dati: al massimo 14 mesi'],
+  ['Pubblicità Meta (pixel)', 'Consenso (banner dei cookie, casella «Pubblicità»)', 'Cookie: al massimo 13 mesi'],
   ['Sicurezza del sito e prevenzione delle frodi', 'Legittimo interesse', 'Durata necessaria, al massimo 3 anni per una misura di blocco'],
 ];
 
@@ -390,6 +391,7 @@ const confidentialite = {
             <li><strong>il fornitore di hosting</strong> del sito (<F k="host.name" />) e il nostro fornitore di posta elettronica;</li>
             <li><strong>Google</strong>, se accedete con il vostro account Google o accettate Google Analytics.</li>
             <li><strong>Microsoft</strong>, se accettate Microsoft Clarity (percorso sulle pagine; i vostri dati personali sono mascherati).</li>
+            <li><strong>Meta</strong> (Facebook, Instagram), se accettate la pubblicità: pagine viste, opere consultate, aggiunte al carrello e acquisti (identificativo dell’opera, importo, numero d’ordine), senza nome, e-mail, telefono o indirizzo.</li>
             <li><strong>Telegram</strong>, messaggistica interna del team: vi riceviamo gli avvisi relativi a ordini, recensioni e account (nome, e-mail, paese, contenuto dell’ordine) per rispondervi ed evadere rapidamente i vostri ordini.</li>
             <li><strong>IGN (Géoplateforme)</strong> e <strong>Geoapify</strong>: quando inserisci un indirizzo, il nostro server trasmette loro il testo digitato e il paese scelto per suggerirti degli indirizzi (IGN per la Francia, Geoapify per gli altri paesi). Non viene inviato nient’altro: né il tuo nome né la tua e-mail.</li>
           </ul>
@@ -459,6 +461,7 @@ const STORAGE = [
   ['Misurazione interna dell’audience', 'Conta le visite, le pagine visitate, la provenienza e il paese, in forma anonima', 'Nessun cookie', 'Dati aggregati: 25 mesi', 'Esente da consenso'],
   ['Google Analytics (_ga, _ga_…)', 'Statistiche dettagliate di frequentazione', 'Cookie', 'Al massimo 13 mesi', 'Con il vostro consenso'],
   ['Microsoft Clarity (_clck, _clsk…)', 'Percorso sulle pagine (clic, scorrimento), per migliorare il sito', 'Cookie', 'Al massimo 13 mesi', 'Con il vostro consenso'],
+  ['Meta Pixel (_fbp, _fbc)', 'Misura dell’efficacia delle nostre pubblicità su Facebook e Instagram', 'Cookie', 'Al massimo 13 mesi', 'Con il vostro consenso'],
 ];
 
 const cookies = {
@@ -505,6 +508,14 @@ const cookies = {
       body: (
         <p>
           Se lo accettate, Microsoft Clarity registra in forma anonima il vostro percorso sulle pagine (clic, scorrimento) per aiutarci a rendere il sito più semplice. I campi di inserimento e le pagine personali (account, ordine, tracciamento) sono mascherati: nulla di ciò che digitate o vedete viene registrato. Senza il vostro consenso, Clarity non viene mai caricato.
+        </p>
+      ),
+    },
+    {
+      id: 'meta', title: 'Meta Pixel (pubblicità)',
+      body: (
+        <p>
+          Se attivate «Pubblicità (Meta)», viene caricato il pixel di Meta (Facebook, Instagram) per misurare l’efficacia delle nostre pubblicità e potervi mostrare opere MimiArte. Deposita i cookie _fbp e _fbc, conservati al massimo 13 mesi. Non gli trasmettiamo mai il vostro nome, l’e-mail, il telefono o l’indirizzo: solo le pagine viste, le opere consultate, le aggiunte al carrello e gli acquisti (identificativo dell’opera, importo, numero d’ordine). Senza il vostro consenso, il pixel non viene mai caricato; potete revocare il consenso in qualsiasi momento tramite «Gestisci i cookie».
         </p>
       ),
     },
