@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { signout } from '../../lib/actions/authActions';
+import { fetchCollections } from '../../lib/actions/collectionActions';
 import logo from '../../assets/logo-header.png';
 import { AdminAccessProvider, useAdminAccess } from './AdminAccess';
 import { permissionForPath } from './users/permissions';
@@ -72,6 +73,9 @@ const AdminShell = () => {
   const isSuperAdmin = access.loaded && !access.error ? access.isSuperAdmin : Boolean(user?.roles?.includes('SuperAdmin'));
   const items = visibleMenu(menu, access, Boolean(user?.roles?.includes('SuperAdmin')));
   const first = items.find((m) => !m.group && m.ready);
+  // En quittant l'admin (« ← Voir le site »), on relit les collections sans les dépubliées : le site public ne doit pas
+  // garder en mémoire la liste de l'admin.
+  useEffect(() => () => { dispatch(fetchCollections()); }, [dispatch]);
 
   // Garde de la page ouverte (la vraie protection est côté serveur).
   const permission = permissionForPath(location.pathname);

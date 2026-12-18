@@ -8,7 +8,7 @@ import { fetchAdminArtworks } from '../../../lib/actions/adminArtworkActions';
 import { placeholderFor, HOME_COLLECTION_COUNT } from '../../../lib/content/homeData';
 import { mediaUrl } from '../../../lib/images/media';
 import { moveItem, plural } from './format';
-import { setCollectionShowcase } from '../../../lib/api/collectionApi';
+import { setCollectionShowcase, setCollectionPublished } from '../../../lib/api/collectionApi';
 import ShowcaseDialog from './ShowcaseDialog';
 import { getErrorMessage } from '../../../lib/api/errors';
 
@@ -33,6 +33,21 @@ const CollectionsAdminPage = () => {
       setShowcaseError(getErrorMessage(e));
     } finally {
       setShowcaseBusy(null);
+    }
+  };
+
+  // Publier / dépublier (comme une œuvre) : dépubliée, la collection et ses œuvres disparaissent du site public.
+  const [publishBusy, setPublishBusy] = useState(null);
+  const togglePublished = async (c) => {
+    setPublishBusy(c.id);
+    setShowcaseError(null);
+    try {
+      await setCollectionPublished(c.id, c.isPublished === false);
+      dispatch(fetchCollections());
+    } catch (e) {
+      setShowcaseError(getErrorMessage(e));
+    } finally {
+      setPublishBusy(null);
     }
   };
 
@@ -120,6 +135,7 @@ const CollectionsAdminPage = () => {
                   <h2 className="clist__name">
                     <Link to={`/admin/collections/${c.id}`}>{c.name}</Link>
                     {i < HOME_COLLECTION_COUNT && <span className="tag tag--gold">Accueil</span>}
+                    {c.isPublished === false && <span className="tag tag--draft" title="Invisible sur le site, ainsi que ses œuvres">Hors ligne</span>}
                     {c.isShowcase && <span className="tag tag--online" title="Mise en avant dans la grande section de l’accueil">★ Vitrine</span>}
                   </h2>
                   {c.description && <p className="clist__desc">{c.description}</p>}
@@ -132,6 +148,11 @@ const CollectionsAdminPage = () => {
                 </div>
 
                 <div className="clist__actions">
+                  <button type="button" className={`abtn abtn--sm ${c.isPublished === false ? 'abtn--primary' : 'abtn--ghost'}`}
+                    disabled={publishBusy === c.id} onClick={() => togglePublished(c)}
+                    title={c.isPublished === false ? 'Remettre la collection et ses œuvres en ligne' : 'Retirer la collection et ses œuvres du site (rien n’est supprimé)'}>
+                    {publishBusy === c.id ? '…' : c.isPublished === false ? 'Publier' : 'Dépublier'}
+                  </button>
                   <button type="button" className={`abtn abtn--sm ${c.isShowcase ? 'abtn--primary' : 'abtn--ghost'}`} aria-pressed={Boolean(c.isShowcase)}
                     disabled={showcaseBusy === c.id} onClick={() => (c.isShowcase ? setShowcaseFor(c) : saveShowcase(c, true))}
                     title={c.isShowcase ? 'Changer l’image de la vitrine, ou la retirer' : 'Mettre cette collection en vitrine sur l’accueil (une seule à la fois), puis choisir son image'}>

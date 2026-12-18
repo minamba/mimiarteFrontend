@@ -13,7 +13,7 @@ const makeStore = () => {
   const store = createStore(rootReducer);
   store.dispatch({ type: COLLECTIONS_FETCH_SUCCESS, payload: [
     { id: 7, slug: 'horizons', name: 'Horizons', sortOrder: 1, themeCount: 0 },
-    { id: 2, slug: 'abstrait', name: 'Abstrait', sortOrder: 2, themeCount: 1, coverImagePath: '/media/c.webp' },
+    { id: 2, slug: 'abstrait', name: 'Abstrait', sortOrder: 2, themeCount: 1, coverImagePath: '/media/c.webp', isPublished: false },
   ] });
   store.dispatch({ type: ADMIN_ARTWORKS_FETCH_SUCCESS, payload: [
     { id: 1, collectionId: 7, collectionName: 'Horizons', title: 'Lumière du soir', price: 159, sortOrder: 1, isPublished: true, imagePath: '/media/a.webp' },
@@ -52,4 +52,14 @@ test('la liste des collections montre les œuvres en ligne, les brouillons et l�
   expect(within(horizons).getByText('1 brouillon')).toBeInTheDocument();
   expect(within(horizons).getByText('Sans couverture')).toBeInTheDocument();
   expect(within(horizons).getByRole('link', { name: 'Œuvres' })).toHaveAttribute('href', '/admin/artworks?collection=7');
+});
+
+test('une collection se publie ou se dépublie comme une œuvre', () => {
+  renderAt('/admin/collections', '/admin/collections', <CollectionsAdminPage />);
+  const horizons = itemWith('Horizons');
+  expect(within(horizons).getByRole('button', { name: 'Dépublier' })).toBeEnabled();
+  expect(within(horizons).queryByText('Hors ligne')).not.toBeInTheDocument();
+  const abstrait = itemWith('Abstrait');
+  expect(within(abstrait).getByText('Hors ligne')).toBeInTheDocument();
+  expect(within(abstrait).getByRole('button', { name: 'Publier' })).toBeEnabled();
 });
