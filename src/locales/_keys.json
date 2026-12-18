@@ -1,7 +1,7 @@
 [
   ", puis revenez à votre commande.",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.",
-  ": le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.",
+  "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.",
   "« {name} » est maintenant l’adresse favorite.",
   "(facultatif, {max} au plus)",
   "(facultatif, publiée avec votre avis)",
@@ -813,7 +813,7 @@
   "Signaler cet avis",
   "Simuler un paiement réussi",
   "Singapour",
-  "Site en maintenance",
+  "Site en maintenance :",
   "Site web",
   "Slovaquie",
   "Slovénie",

@@ -37,6 +37,30 @@ test('maintenance : l’équipe connectée voit le site avec un rappel', () => {
   expect(screen.getByText(/Site en maintenance/)).toBeInTheDocument();
 });
 
+// Signalement d'Adam du 18/12/2026 (390 px) : le bandeau est en flex-wrap ; le titre et la suite doivent former UN seul
+// élément, et le « : » rester collé au titre (espace insécable), pour qu'aucune ligne ne commence par « : ».
+test('maintenance : bandeau équipe sans « : » orphelin (titre et suite dans le même élément)', () => {
+  setSiteMode({ mode: 'maintenance', canBuy: false });
+  renderSite(true);
+  const banner = screen.getByRole('status');
+  const items = [...banner.childNodes].filter((n) => n.nodeType === 1 || n.textContent.trim());
+  expect(items.map((n) => n.nodeName)).toEqual(['SPAN', 'A']);   // 2 éléments flex : texte, lien
+  const strong = items[0].querySelector('strong');
+  expect(strong.textContent).toBe('Site en maintenance\u00a0:');
+  expect(items[0].textContent).toMatch(/^Site en maintenance\u00a0: le public voit la page/);
+  expect(banner.textContent).not.toMatch(/(^| ): /);   // aucun « : » précédé d'une espace ordinaire (sécable)
+});
+
+test('maintenance : aucune langue ne fait commencer la suite du bandeau par « : »', () => {
+  const key = 'le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.';
+  ['en', 'de', 'es', 'it', 'ar', 'zh'].forEach((lang) => {
+    const dict = require(`../../locales/${lang}.json`);
+    expect(dict[key]).toBeTruthy();
+    expect(dict[key]).not.toMatch(/^\s*[:：]/);
+    expect(dict['Site en maintenance\u00a0:']).toMatch(/[:：]$/);
+  });
+});
+
 test('vacances : site visible avec bandeau et date de réouverture', () => {
   setSiteMode({ mode: 'vacances', message: null, reopenAt: '2027-01-04T09:00:00Z', canBuy: false });
   renderSite(false);

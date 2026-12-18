@@ -1,7 +1,7 @@
 {
   ", puis revenez à votre commande.": "，然后返回您的订单。",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.": "，将在 {days} 个工作日内完成审核。负面评价与其他评价一样予以发布。仅当评价含有侮辱性言辞、个人信息、离题或与购买无关的内容、广告或违法内容时才会被拒绝；我们会告知作者拒绝原因。",
-  ": le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "：公众看到的是「即将回归」页面。您能看到本站，是因为您已登录管理后台。",
+  "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "公众看到的是「即将回归」页面。您能看到本站，是因为您已登录管理后台。",
   "« {name} » est maintenant l’adresse favorite.": "「{name}」现已设为首选地址。",
   "(facultatif, {max} au plus)": "（选填，最多 {max} 张）",
   "(facultatif, publiée avec votre avis)": "（选填，将随您的评价一同发布）",
@@ -778,7 +778,7 @@
   "Signaler cet avis": "举报此评价",
   "Simuler un paiement réussi": "模拟付款成功",
   "Singapour": "新加坡",
-  "Site en maintenance": "网站维护中",
+  "Site en maintenance :": "网站维护中：",
   "Site web": "网站",
   "Slovaquie": "斯洛伐克",
   "Slovénie": "斯洛文尼亚",

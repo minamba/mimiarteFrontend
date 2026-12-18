@@ -1,7 +1,7 @@
 {
   ", puis revenez à votre commande.": "، ثم عودوا إلى طلبكم.",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.": "، في غضون {days} أيام عمل. تُنشر التقييمات السلبية مثل غيرها. ولا يُرفض التقييم إلا إذا تضمّن عبارات مسيئة، أو بيانات شخصية، أو محتوى خارج الموضوع أو لا علاقة له بالشراء، أو إعلانًا، أو محتوى غير قانوني؛ ويُبلَّغ صاحبه بسبب الرفض.",
-  ": le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": ": يرى الزوار صفحة «نعود قريبًا». أنتم ترونها لأنكم متصلون بلوحة الإدارة.",
+  "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "يرى الزوار صفحة «نعود قريبًا». أنتم ترونها لأنكم متصلون بلوحة الإدارة.",
   "« {name} » est maintenant l’adresse favorite.": "أصبح «{name}» العنوان المفضّل الآن.",
   "(facultatif, {max} au plus)": "(اختياري، {max} كحدّ أقصى)",
   "(facultatif, publiée avec votre avis)": "(اختياري، يُنشر مع تقييمكم)",
@@ -778,7 +778,7 @@
   "Signaler cet avis": "الإبلاغ عن هذا التقييم",
   "Simuler un paiement réussi": "محاكاة دفع ناجح",
   "Singapour": "سنغافورة",
-  "Site en maintenance": "الموقع قيد الصيانة",
+  "Site en maintenance :": "الموقع قيد الصيانة:",
   "Site web": "الموقع الإلكتروني",
   "Slovaquie": "سلوفاكيا",
   "Slovénie": "سلوفينيا",

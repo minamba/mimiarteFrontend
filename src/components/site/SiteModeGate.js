@@ -37,7 +37,12 @@ export const SiteModeBanner = () => {
   if (site.mode === 'maintenance') {
     return admin ? (
       <div ref={ref} className="sitebanner sitebanner--staff" role="status">
-        <strong>{t('Site en maintenance')}</strong> {t(': le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.')}{' '}
+        {/* Un seul élément pour le titre et la suite : le bandeau est en flex-wrap, deux éléments séparés passaient à
+            la ligne entre eux et la suite commençait par « : » sur téléphone. Le « : » est dans le titre, après une
+            espace insécable (signalement d'Adam du 18/12/2026, 390 px). */}
+        <span className="sitebanner__text">
+          <strong>{t('Site en maintenance :')}</strong> {t('le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.')}
+        </span>{' '}
         <Link to="/admin/mode">{t('Changer le mode')}</Link>
       </div>
     ) : null;

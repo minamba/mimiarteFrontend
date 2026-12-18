@@ -1,7 +1,7 @@
 {
   ", puis revenez à votre commande.": ", poi torni al Suo ordine.",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.": ", entro {days} giorni lavorativi. Le recensioni negative vengono pubblicate come tutte le altre. Una recensione viene rifiutata solo se contiene espressioni offensive, dati personali, contenuti fuori tema o non pertinenti all’acquisto, pubblicità o contenuti illeciti; l’autore viene informato del motivo.",
-  ": le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": ": il pubblico vede la pagina «Torniamo presto». Lei lo vede perché è connesso all’area di amministrazione.",
+  "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "il pubblico vede la pagina «Torniamo presto». Lei lo vede perché è connesso all’area di amministrazione.",
   "« {name} » est maintenant l’adresse favorite.": "«{name}» è ora l’indirizzo preferito.",
   "(facultatif, {max} au plus)": "(facoltativo, massimo {max})",
   "(facultatif, publiée avec votre avis)": "(facoltativa, pubblicata con la Sua recensione)",
@@ -778,7 +778,7 @@
   "Signaler cet avis": "Segnala questa recensione",
   "Simuler un paiement réussi": "Simula un pagamento riuscito",
   "Singapour": "Singapore",
-  "Site en maintenance": "Sito in manutenzione",
+  "Site en maintenance :": "Sito in manutenzione:",
   "Site web": "Sito web",
   "Slovaquie": "Slovacchia",
   "Slovénie": "Slovenia",
