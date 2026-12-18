@@ -47,6 +47,17 @@ export const lightmapNames = (root) => {
   return [...names];
 };
 
+/**
+ * Index de la texture glTF qui porte la lightmap nommée (nom de l'image désigné par extras.mimiarte_lightmap) :
+ * texture de même nom, ou texture dont la source est cette image — source directe (PNG/JPEG) ou source d'une
+ * extension d'image (KHR_texture_basisu pour le KTX2, EXT_texture_webp, EXT_texture_avif). -1 si aucune.
+ */
+export const lightmapTextureIndex = (json, name) => {
+  const image = (json?.images ?? []).findIndex((im) => im?.name === name);
+  const sources = (t) => [t?.source, ...Object.values(t?.extensions ?? {}).map((e) => e?.source)];
+  return (json?.textures ?? []).findIndex((t) => t?.name === name || (image >= 0 && sources(t).includes(image)));
+};
+
 const bake = (m, lightmaps, geometry, stats) => {
   const name = m.userData?.[LIGHTMAP_KEY];
   const lm = typeof name === 'string' ? lightmaps.get(name) : null;

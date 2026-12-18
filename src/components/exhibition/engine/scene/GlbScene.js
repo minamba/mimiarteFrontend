@@ -5,7 +5,7 @@ import {
 } from '../loaders';
 import { checkStructure, nodesFromObject3D, readGlbCameras, readGlbSlots } from '../glbSlots';
 import { buildCollider } from '../collision';
-import { lightmapNames, prepareGlbScene } from './glbPrepare';
+import { lightmapNames, lightmapTextureIndex, prepareGlbScene } from './glbPrepare';
 
 // Décor GLB : module du moteur unique, choisi par la configuration (scene.kind = 'glb'), comme le décor procédural.
 // Interface commune des décors : { config, layout, palette, quality, onReady } ; en plus : onGlb (emplacements,
@@ -16,8 +16,7 @@ const loadLightmaps = async (gltf, names) => {
   const json = gltf.parser?.json ?? {};
   const out = new Map();
   await Promise.all(names.map(async (name) => {
-    const image = (json.images ?? []).findIndex((im) => im?.name === name);
-    const tex = (json.textures ?? []).findIndex((t) => t?.name === name || (image >= 0 && t?.source === image));
+    const tex = lightmapTextureIndex(json, name);   // KTX2 : la source est dans KHR_texture_basisu
     if (tex < 0) return;
     try { out.set(name, await gltf.parser.getDependency('texture', tex)); } catch { /* signalé par prepareGlbScene */ }
   }));

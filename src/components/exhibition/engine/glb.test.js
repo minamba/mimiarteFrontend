@@ -15,7 +15,9 @@ import {
 } from './glbSlots';
 import { fetchVerifiedGlb, parseGlb, pickVariant, SceneLoadError } from './loaders';
 import { buildCollider, eyeAt, settleView, stepTo } from './collision';
-import { fitFrameToCanvas, frameBoxInSlot, hiddenFrames, prepareGlbScene, reportHiddenFrames } from './scene/glbPrepare';
+import {
+  fitFrameToCanvas, frameBoxInSlot, hiddenFrames, lightmapTextureIndex, prepareGlbScene, reportHiddenFrames,
+} from './scene/glbPrepare';
 import { applyGlbFrame } from './Artwork';
 import { loadGlbDecor } from './scene/GlbScene';
 import Decor, { pickDecor } from './scene/Decor';
@@ -568,4 +570,30 @@ test('cadre masqué par défaut : avant le chargement invisible ; image au bon f
   expect(el2.getAttribute('data-frames-hidden')).toBe('1');
   expect(hiddenFrames(other.slot).get('FRAME_T-1')).toBe('image non chargée');
   info.mockRestore();
+});
+
+// ---------------------------------------------------------------- lightmaps compressées (KTX2) : Alluvions v7, 18/12
+
+test('lightmap : texture trouvée par le nom de son image, source directe OU source d’une extension (KTX2, WebP)', () => {
+  // forme réelle du GLB v7 (gltfpack -tc) : textures sans « source », image dans KHR_texture_basisu
+  const ktx2 = {
+    images: [{ name: 'LM_R1_HALL', mimeType: 'image/ktx2' }, { name: 'ALB_R1_HALL', mimeType: 'image/ktx2' }, { name: 'LM_Z_PATIO', mimeType: 'image/ktx2' }],
+    textures: [{ sampler: 0, extensions: { KHR_texture_basisu: { source: 1 } } }, { sampler: 0, extensions: { KHR_texture_basisu: { source: 0 } } },
+      { sampler: 0, extensions: { KHR_texture_basisu: { source: 2 } } }],
+  };
+  expect(lightmapTextureIndex(ktx2, 'LM_R1_HALL')).toBe(1);
+  expect(lightmapTextureIndex(ktx2, 'LM_Z_PATIO')).toBe(2);
+  expect(lightmapTextureIndex(ktx2, 'LM_ABSENTE')).toBe(-1);
+  expect(lightmapTextureIndex({ images: [{ name: 'LM_W' }], textures: [{ extensions: { EXT_texture_webp: { source: 0 } } }] }, 'LM_W')).toBe(0);
+  // PNG / JPEG : source directe ; texture nommée comme l'image
+  expect(lightmapTextureIndex({ images: [{ name: 'A' }, { name: 'LM_TEST' }], textures: [{ source: 0 }, { source: 1 }] }, 'LM_TEST')).toBe(1);
+  expect(lightmapTextureIndex({ images: [], textures: [{ name: 'LM_N' }] }, 'LM_N')).toBe(0);
+  expect(lightmapTextureIndex({}, 'LM_TEST')).toBe(-1);
+});
+
+test('lightmap : JSON du vrai GLB Alluvions v7 (forme copiée) → les 7 LM_* ont leur texture', () => {
+  const names = ['LM_R1_HALL', 'LM_R4_LAISSES', 'LM_R3_PLAINE', 'LM_R0_SEUIL', 'LM_R2_CRUES', 'LM_R5_BRAS_MORT', 'LM_Z_PATIO'];
+  const images = names.flatMap((n) => [{ name: n, mimeType: 'image/ktx2' }, { name: n.replace('LM_', 'ALB_'), mimeType: 'image/ktx2' }]);
+  const textures = images.map((_, i) => ({ sampler: 0, extensions: { KHR_texture_basisu: { source: i } } }));
+  expect(names.map((n) => lightmapTextureIndex({ images, textures }, n))).toEqual([0, 2, 4, 6, 8, 10, 12]);
 });
