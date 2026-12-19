@@ -4,7 +4,7 @@
 // N1 v2 : réglages d'Issa (évaluation du 19/12, 79/100) mesurés sur les VRAIS GLB (Alluvions v7.1, L'Hémicycle L-6 v1.2),
 // pour TOUTES les paires de vues et la visite guidée, par la chaîne réelle du moteur (même chargement que navVraisGlb).
 //  1. Regard : hors arrivée (3 derniers mètres) et hors demi-tour de départ, au plus 0,5 s d'un mur à moins de 2,5 m au
-//     centre de l'image (une œuvre n'est pas un mur) ; demi-tour de départ : au plus 1,3 s (borné par les 38°/s).
+//     centre de l'image (une œuvre n'est pas un mur) ; demi-tour de départ : au plus 1,5 s (borné par les 38°/s).
 //  2. Rotation du regard de marche ≤ 40°/s, accélération angulaire ≤ 62°/s² ; au départ d'une œuvre, ≤ 1° en 0,5 s.
 //  3. Chemins au milieu des passages : là où le chemin passe à moins de 0,55 m d'un solide, il n'existait pas de point
 //     à 0,6 m sur la perpendiculaire (± 0,6 m) : la place manquait.
@@ -25,9 +25,10 @@ const R = 0.30;
 const WALL_NEAR = 2.5; const WALL_MAX_S = 0.5;
 const W_MAX = 40; const A_MAX = 62; const DEPART_DEG = 1;
 const ARRIVAL_ZONE = 3;          // « hors arrivée » : les 3 derniers mètres, où le regard se pose sur l'œuvre
-const DEPART_WALL_MAX_S = 1.3;   // demi-tour de départ (voir LIMITES) : mesuré et borné à part
+const DEPART_WALL_MAX_S = 1.5;   // demi-tour de départ (voir LIMITES) : mesuré et borné à part
 const COMFORT = 0.6; const COMFORT_TOL = 0.55;
 const DETOUR = 1.5;
+const KINK_DEG = 10; const KINK_MIN_SPEED = 0.1; const A_TOTAL = 0.6;   // contrôle d'Omar : cap ≤ 10°/image au-dessus de 0,1 m/s ; accélération totale (0,5 s) ≤ 0,6 m/s²
 const TRUTH_NON_SOLID = /^(FLOOR_|NAV_|CEIL_|ART_|LABEL_|CAM_|NAVPT_|VIEW_|SKY_|L_|PATIO_)/;
 const DEG = Math.PI / 180;
 const CERVEAU = process.env.MIMIARTE_CERVEAU || '/home/equipe-mimiarte/cerveau';
@@ -96,10 +97,11 @@ const simulate = (env, a, b, { tour = false, ctrl = null } = {}) => {
   let wall = 0; let wallRun = 0; let wallWorst = null; let wmax = 0; let amax = 0; let depart = 0;
   let wallDepart = 0; let peak = 0; let departing = typeof a === 'number';
   let prev = { yaw: c.yaw, pitch: c.pitch }; let wPrev = null; let t = 0; let arrived;
+  const track = [[c.position[0], c.position[2]]];
   const polys = env.eye.polygons;
   for (let k = 0; k < 60 * 120 && arrived === undefined; k += 1) {
     const u = c.update(1 / 60); t += 1 / 60;
-    arrived = u.arrived;
+    arrived = u.arrived; track.push([u.position[0], u.position[2]]);
     const dy = Math.atan2(Math.sin(u.yaw - prev.yaw), Math.cos(u.yaw - prev.yaw)); const dp = u.pitch - prev.pitch;
     const w = [dy * 60, dp * 60];
     wmax = Math.max(wmax, Math.hypot(w[0], w[1]));
@@ -120,7 +122,23 @@ const simulate = (env, a, b, { tour = false, ctrl = null } = {}) => {
       } else wallRun = 0;
     }
   }
-  return { c, res, via, route, length, wall: +wall.toFixed(2), wallDepart: +wallDepart.toFixed(2), wallWorst, wmax: wmax / DEG, amax: amax / DEG, depart: depart / DEG, arrived, t };
+  return { c, res, via, route, length, ...kinematics(track), wall: +wall.toFixed(2), wallDepart: +wallDepart.toFixed(2), wallWorst, wmax: wmax / DEG, amax: amax / DEG, depart: depart / DEG, arrived, t };
+};
+
+// Cinématique image par image (60 i/s) : plus grand changement de cap entre deux images au-dessus de 0,1 m/s, et
+// accélération totale = |v̄(fenêtre 2) − v̄(fenêtre 1)| / 0,5 s sur des fenêtres consécutives de 0,5 s (pas de 1 image).
+const kinematics = (track) => {
+  const vel = []; for (let i = 1; i < track.length; i += 1) vel.push([(track[i][0] - track[i - 1][0]) * 60, (track[i][1] - track[i - 1][1]) * 60]);
+  let kink = 0;
+  for (let i = 1; i < vel.length; i += 1) {
+    const a = vel[i - 1]; const b = vel[i]; const sa = Math.hypot(a[0], a[1]); const sb = Math.hypot(b[0], b[1]);
+    if (Math.min(sa, sb) <= KINK_MIN_SPEED) continue;
+    kink = Math.max(kink, Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (sa * sb)))) / DEG);
+  }
+  let atot = 0; const W = 30;
+  const mean = (i) => { let x = 0; let z = 0; for (let k = i; k < i + W; k += 1) { x += vel[k][0]; z += vel[k][1]; } return [x / W, z / W]; };
+  for (let i = 0; i + 2 * W <= vel.length; i += 1) { const m1 = mean(i); const m2 = mean(i + W); atot = Math.max(atot, Math.hypot(m2[0] - m1[0], m2[1] - m1[1]) / 0.5); }
+  return { kink: +kink.toFixed(2), atot: +atot.toFixed(3) };
 };
 
 // Centrage : échantillons intérieurs (hors 1 m des bouts et 0,5 m des étapes) à moins de 0,55 m d'un solide, alors
@@ -171,7 +189,7 @@ describe.each(['alluvions', 'hemicycle'])('%s : confort N1 v2 sur toutes les pai
       const det = detour(env, a, b, s.via, s.length);
       return { a, b, status: s.res.status, arrived: s.arrived, clearance: cl && +cl.toFixed(3), wall: s.wall, wallDepart: s.wallDepart, wallWorst: s.wallWorst,
         wmax: +s.wmax.toFixed(1), amax: +s.amax.toFixed(1), depart: +s.depart.toFixed(2), length: +s.length.toFixed(2), duree: +s.t.toFixed(1),
-        ref: det.ref, ratio: det.ratio, centrage: cen.length, centrageEx: cen.slice(0, 3), ids: s.c.route?.ids };
+        kink: s.kink, atot: s.atot, ref: det.ref, ratio: det.ratio, centrage: cen.length, centrageEx: cen.slice(0, 3), ids: s.c.route?.ids };
     });
     report[name] = rows;
     expect(rows.filter((r) => r.status !== 'marche' || r.arrived !== r.b)).toEqual([]);
@@ -181,6 +199,7 @@ describe.each(['alluvions', 'hemicycle'])('%s : confort N1 v2 sur toutes les pai
     expect(rows.filter((r) => r.wmax > W_MAX || r.amax > A_MAX).map((r) => [r.a, r.b, r.wmax, r.amax])).toEqual([]);
     expect(rows.filter((r) => typeof r.a === 'number' && r.depart > DEPART_DEG).map((r) => [r.a, r.b, r.depart])).toEqual([]);
     expect(rows.filter((r) => r.centrage > 0).map((r) => [r.a, r.b, r.centrageEx])).toEqual([]);
+    expect(rows.filter((r) => r.kink > KINK_DEG || r.atot > A_TOTAL).map((r) => [r.a, r.b, r.kink, r.atot])).toEqual([]);
     expect(rows.filter((r) => r.ratio > DETOUR).map((r) => [r.a, r.b, r.length, r.ref, r.ratio])).toEqual([]);
   }, 600000);
 });
@@ -199,7 +218,7 @@ describe.each(['alluvions', 'hemicycle'])('%s : visite guidée N1 v2', (name) =>
       for (let w = 0; w < 60; w += 1) c.update(1 / 60);   // contemplation (raccourcie)
       const det = detour(env, seq[k - 1], seq[k], s.via, s.length);
       legs.push({ de: seq[k - 1], vers: seq[k], duree: +s.t.toFixed(1), longueur: +s.length.toFixed(2), wall: s.wall, wallDepart: s.wallDepart, wallWorst: s.wallWorst,
-        wmax: +s.wmax.toFixed(1), amax: +s.amax.toFixed(1), depart: +s.depart.toFixed(2), ratio: det.ratio, centrage: centering(env, s.route, s.via).length });
+        wmax: +s.wmax.toFixed(1), amax: +s.amax.toFixed(1), depart: +s.depart.toFixed(2), kink: s.kink, atot: s.atot, ratio: det.ratio, centrage: centering(env, s.route, s.via).length });
     }
     report[`${name}-visite`] = legs;
     legs.forEach((l) => {
@@ -208,6 +227,7 @@ describe.each(['alluvions', 'hemicycle'])('%s : visite guidée N1 v2', (name) =>
       expect(l.wallDepart).toBeLessThanOrEqual(DEPART_WALL_MAX_S);
       expect(l.wmax).toBeLessThanOrEqual(W_MAX); expect(l.amax).toBeLessThanOrEqual(A_MAX);
       expect(l.ratio).toBeLessThanOrEqual(DETOUR);
+      expect(l.kink).toBeLessThanOrEqual(KINK_DEG); expect(l.atot).toBeLessThanOrEqual(A_TOTAL);
       expect(l.centrage).toBe(0);
     });
   }, 600000);

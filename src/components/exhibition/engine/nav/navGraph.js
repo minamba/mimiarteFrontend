@@ -225,15 +225,70 @@ export const pathClearance = (index, points, reach = 1) => {
 };
 
 /**
- * Lissage du chemin suivi (N1 v2) : la courbe est gardée si elle passe à 0,30 m au moins (capsule, re-vérifiée) ET ne
- * se rapproche pas des murs de plus de 5 cm par rapport à la polyligne (jusqu'au confort de 0,6 m) ; sinon polyligne.
+ * Chemin suivi (N1 v2, contrôle d'Omar) : chaque coin de la polyligne est arrondi par un arc de cercle tangent aux deux
+ * segments, du plus grand rayon (1,5 m → 0,1 m) dont l'arc passe la capsule ; on garde de préférence un rayon qui ne
+ * rapproche pas le chemin des murs (jusqu'au confort de la grille). Les droites restantes sont des morceaux de segments
+ * déjà vérifiés : tout le chemin reste à 0,30 m au moins. Une étape de la visite (ids « étape ») est frôlée à 4 cm au plus.
+ * Un coin qu'aucun arc ne passe reste vif : la marche y ralentit presque à l'arrêt (motion.js).
+ * @returns {{ points:number[][], nodes:number[], smoothed:boolean }}
  */
-export const refineRoute = (points, graph) => {
-  const s = smoothRoute(points, graph.index, { radius: graph.radius });
-  if (!s.smoothed || !graph.grid) return s;
-  const reach = graph.grid.comfort + 0.05;
-  const raw = pathClearance(graph.index, points, reach).distance;
-  const smooth = pathClearance(graph.index, s.points, reach).distance;
-  if (smooth >= Math.min(raw, graph.grid.comfort) - 0.05) return s;
-  return { ...densifyWithNodes(points, NAV_DEFAULTS.sampleStep), smoothed: false };
+const RADII = [1.5, 1.0, 0.7, 0.5, 0.35, 0.25, 0.15, 0.1];
+export const refineRoute = (points, graph, ids = []) => {
+  const step = NAV_DEFAULTS.sampleStep;
+  if (points.length < 3) return { ...densifyWithNodes(points, step), smoothed: false };
+  const { index, radius } = graph;
+  const wide = graph.grid ? graph.grid.comfort - 0.03 : radius;
+  const corners = points.map(() => null);
+  const room = [];   // longueur encore libre au début / à la fin de chaque segment
+  for (let k = 0; k + 1 < points.length; k += 1) room.push(distXZ(points[k], points[k + 1]) / 2);
+  for (let k = 1; k + 1 < points.length; k += 1) {
+    const P = points[k]; const A = points[k - 1]; const B = points[k + 1];
+    const u = [A[0] - P[0], A[2] - P[2]]; const v = [B[0] - P[0], B[2] - P[2]];
+    const lu = Math.hypot(u[0], u[1]); const lv = Math.hypot(v[0], v[1]);
+    if (lu < 1e-6 || lv < 1e-6) continue;
+    u[0] /= lu; u[1] /= lu; v[0] /= lv; v[1] /= lv;
+    const inner = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1])));   // angle intérieur du coin
+    if (Math.PI - inner < 1e-3) continue;                                               // tout droit
+    const half = inner / 2;
+    const segOk = Math.min(pathClearance(index, [A, P], wide + 0.05).distance, pathClearance(index, [P, B], wide + 0.05).distance);
+    const want = Math.max(radius, Math.min(wide, segOk - 0.01));
+    const fixed = ids[k] === 'étape';
+    let pick = null;
+    for (const pass of [want, radius]) {
+      for (const r of RADII) {
+        const d = r / Math.tan(half);                          // distance du coin aux points de tangence
+        if (d > room[k - 1] || d > room[k]) continue;
+        if (fixed && r * (1 / Math.sin(half) - 1) > 0.04) continue;
+        const arc = filletArc(P, u, v, d, r, half, step);
+        if (pathClearance(index, arc, pass + 0.01).distance >= pass) { pick = { d, arc }; break; }
+      }
+      if (pick || pass === radius) break;
+    }
+    if (!pick) continue;
+    corners[k] = pick; room[k - 1] -= pick.d; room[k] -= pick.d;
+  }
+  const out = [points[0]]; const nodes = [0];
+  for (let k = 1; k < points.length; k += 1) {
+    const P = points[k];
+    if (corners[k]) {
+      densifyWithNodes([out[out.length - 1], corners[k].arc[0]], step).points.slice(1).forEach((q) => out.push(q));
+      corners[k].arc.slice(1).forEach((q, j, arr) => { out.push(q); if (j === Math.floor(arr.length / 2)) nodes.push(out.length - 1); });
+    } else {
+      densifyWithNodes([out[out.length - 1], P], step).points.slice(1).forEach((q) => out.push(q));
+      nodes.push(out.length - 1);
+    }
+  }
+  return { points: out, nodes, smoothed: corners.some(Boolean) };
+};
+
+// Arc tangent en P (u, v : directions unitaires vers les points voisins), tangence à d du coin, rayon r ; hauteur
+// interpolée. Échantillons ≤ step.
+const filletArc = (P, u, v, d, r, half, step) => {
+  const T1 = [P[0] + u[0] * d, P[2] + u[1] * d]; const T2 = [P[0] + v[0] * d, P[2] + v[1] * d];
+  const bis = [u[0] + v[0], u[1] + v[1]]; const lb = Math.hypot(bis[0], bis[1]);
+  const C = [P[0] + (bis[0] / lb) * (r / Math.sin(half)), P[2] + (bis[1] / lb) * (r / Math.sin(half))];
+  const a1 = Math.atan2(T1[1] - C[1], T1[0] - C[0]); let a2 = Math.atan2(T2[1] - C[1], T2[0] - C[0]);
+  let da = a2 - a1; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  const n = Math.max(2, Math.ceil((Math.abs(da) * r) / step));
+  return Array.from({ length: n + 1 }, (_, j) => { const a = a1 + (da * j) / n; return [C[0] + r * Math.cos(a), P[1], C[1] + r * Math.sin(a)]; });
 };

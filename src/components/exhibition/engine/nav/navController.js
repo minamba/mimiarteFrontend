@@ -97,7 +97,7 @@ export class NavController {
       this.state = this.motion ? this.state : 'bloque';
       return { status: 'bloque', proposal: this.graph ? nearestReachable(this.graph, from, target.position) : null };
     }
-    const smooth = route.prefix ? this.joinPrefix(route) : this.graph ? refineRoute(route.points, this.graph) : { points: densify(route.points), nodes: [0], smoothed: false };
+    const smooth = route.prefix ? this.joinPrefix(route) : this.graph ? refineRoute(route.points, this.graph, route.ids) : { points: densify(route.points), nodes: [0], smoothed: false };
     this.routes += 1;
     this.target = target;
     this.route = { ...route, smoothed: smooth.smoothed, points: smooth.points };
@@ -137,7 +137,7 @@ export class NavController {
   }
 
   joinPrefix(route) {
-    const tail = refineRoute(route.rest.points, this.graph);
+    const tail = refineRoute(route.rest.points, this.graph, route.rest.ids);
     const points = [...route.prefix, ...tail.points.slice(1)];
     return { points, nodes: [0, ...tail.nodes.map((k) => k + route.prefix.length - 1)], smoothed: tail.smoothed, joined: true };
   }

@@ -124,6 +124,16 @@ describe('graphe des points de passage (fixture deux salles + porte)', () => {
   });
 });
 
+test('obstacle suspendu de 1,2 à 1,9 m (dans la tranche 0,15-2,0 m) : solide et contourné', () => {
+  const root = scene(...twoRooms(1.2).children.map((m) => m.clone()), box('SHELF_SUSPENDU', -5, 2.5, 3, 0.6, 0.7, 1.2));
+  const cams = [cam('CAM_A', -5, 0), cam('CAM_C', -5, 4.5), cam('CAM_D', -8, 2.5)];
+  const { graph, index } = buildNavigation({ root, nodes: [], cameras: cams });
+  const r = findRoute(graph, [-5, 1.65, 0], [-5, 1.65, 4.5]);
+  expect(r.ids.length).toBeGreaterThan(2);   // pas de ligne droite sous / à travers le bloc
+  expect(pathClearance(index, smoothRoute(r.points, index).points).distance).toBeGreaterThanOrEqual(R);
+  expect(segmentClear(index, [-5, 0], [-5, 4.5], R)).toBe(false);
+});
+
 describe('lissage re-vérifié', () => {
   // Virage à angle droit en C, murs à 0,33 m de l'extérieur du virage, pilier qui coupe la ligne directe A → B.
   const root = scene(box('WALL_NORD', -3, 0.33 + 0.1, 6, 0.2), box('WALL_EST', 0.33 + 0.1, -3, 0.2, 6), box('COL_PILIER', -2.5, -2.5, 3, 3));
@@ -158,7 +168,7 @@ describe('marche à vitesse humaine', () => {
         const a = sampleMotion(m, t); const b = sampleMotion(m, t + 0.05);
         maxA = Math.max(maxA, Math.abs(b.speed - a.speed) / 0.05);
       }
-      expect(maxA).toBeLessThanOrEqual(WALK.accel + 1e-6);
+      expect(maxA).toBeLessThanOrEqual(0.6 + 1e-6);   // plafond du plan écrit en littéral (contrôle d'Omar)
       expect(m.duration).toBeGreaterThan(20 / speed);
     });
   });
@@ -256,6 +266,25 @@ describe('contrôleur unique : trajet, regard, regard libre', () => {
     expect(Math.abs(mid.yaw - dirToDoor)).toBeLessThan(35 * DEG);
     const end = frames[frames.length - 1];
     expect(end.direction[2]).toBeLessThan(-0.9);   // regarde la toile (vers −z)
+  });
+
+  test('arrivée : regard posé (écart < 0,5°) à l\'image d\'arrivée, rotation ≤ 60°/s image d\'arrivée comprise (demi-tour sur place)', () => {
+    const c = new NavController({ graph });
+    c.jump(A); for (let k = 0; k < 120; k += 1) c.update(1 / 60);
+    const behind = { position: A.position.slice(), lookAt: [-5, 1.55, 4], fov: 50, view: 7 };   // œuvre dans le dos
+    c.goTo(behind);
+    let prev = c.update(1 / 60).direction; let arrivedFrame = null; let wmax = 0;
+    for (let k = 0; k < 60 * 20 && !arrivedFrame; k += 1) {
+      const u = c.update(1 / 60);
+      wmax = Math.max(wmax, Math.acos(Math.max(-1, Math.min(1, prev[0] * u.direction[0] + prev[1] * u.direction[1] + prev[2] * u.direction[2]))) * 60);
+      prev = u.direction;
+      if (u.arrived !== undefined) arrivedFrame = u;
+    }
+    expect(arrivedFrame.arrived).toBe(7);
+    const want = [0, -0.1, 4]; const lw = Math.hypot(...want);
+    const err = Math.acos(Math.max(-1, Math.min(1, (arrivedFrame.direction[0] * want[0] + arrivedFrame.direction[1] * want[1] + arrivedFrame.direction[2] * want[2]) / lw)));
+    expect(err / DEG).toBeLessThan(0.5);
+    expect(wmax / DEG).toBeLessThanOrEqual(60 + 1e-6);
   });
 
   test('aucun chemin : le visiteur reste sur place, point accessible proposé', () => {

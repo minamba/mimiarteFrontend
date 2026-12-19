@@ -3,39 +3,46 @@
 // ralentissement dans les virages (accélération latérale bornée), arrêt à l'arrivée. Départ à la vitesse courante
 // (changement de destination en marche : pas d'à-coup).
 
-export const WALK = Object.freeze({ speed: 1.0, tourSpeed: 1.2, accel: 0.6, lateral: 0.6, minCornerSpeed: 0.25 });
+// N1 v2 (contrôle d'Omar) : accélération TOTALE ≤ 0,6 m/s² (cercle d'adhérence : tangentielle² + latérale² ≤ 0,6²),
+// latérale ≤ 0,35 m/s², cap du corps ≤ 90°/s ; un coin vif (sans arc possible) se passe à 0,05 m/s au plus.
+export const WALK = Object.freeze({ speed: 1.0, tourSpeed: 1.2, accel: 0.6, lateral: 0.35, headingRate: Math.PI / 2, minCornerSpeed: 0.05 });
 
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-// Rayon de courbure horizontal en i, mesuré sur des voisins à ±span mètres (stable avec des pas de 5 cm).
-const curvatureRadius = (pts, cum, i, span = 0.5) => {
-  let a = i; let b = i;
-  while (a > 0 && cum[i] - cum[a] < span) a -= 1;
-  while (b < pts.length - 1 && cum[b] - cum[i] < span) b += 1;
-  if (a === i || b === i) return Infinity;
-  const p = pts[a]; const q = pts[i]; const r = pts[b];
-  const ax = q[0] - p[0]; const az = q[2] - p[2]; const bx = r[0] - q[0]; const bz = r[2] - q[2];
+// Courbure horizontale en i (rad/m) : angle entre le pas entrant et le pas sortant, divisé par leur longueur moyenne.
+// Un coin vif (angle d'un coup) donne une très grande courbure : la vitesse y tombe presque à zéro.
+const curvature = (pts, i) => {
+  if (i === 0 || i === pts.length - 1) return 0;
+  const a = pts[i - 1]; const q = pts[i]; const b = pts[i + 1];
+  const ax = q[0] - a[0]; const az = q[2] - a[2]; const bx = b[0] - q[0]; const bz = b[2] - q[2];
   const la = Math.hypot(ax, az); const lb = Math.hypot(bx, bz);
-  if (la < 1e-6 || lb < 1e-6) return Infinity;
+  if (la < 1e-6 || lb < 1e-6) return 0;
   const turn = Math.acos(Math.max(-1, Math.min(1, (ax * bx + az * bz) / (la * lb))));
-  return turn < 1e-4 ? Infinity : (la + lb) / 2 / turn;
+  return turn < 1e-6 ? 0 : turn / ((la + lb) / 2);
 };
 
 /**
  * @param points polyligne dense (pas ≤ 5 cm) en repère three
  * @returns motion { points, cum, length, v:[], t:[], duration }
  */
-export const planMotion = (points, { speed = WALK.speed, accel = WALK.accel, lateral = WALK.lateral, startSpeed = 0, minCornerSpeed = WALK.minCornerSpeed } = {}) => {
+export const planMotion = (points, { speed = WALK.speed, accel = WALK.accel, lateral = WALK.lateral, headingRate = WALK.headingRate, startSpeed = 0, minCornerSpeed = WALK.minCornerSpeed } = {}) => {
   const n = points.length;
   const cum = new Array(n).fill(0);
   for (let i = 1; i < n; i += 1) cum[i] = cum[i - 1] + dist3(points[i - 1], points[i]);
   const length = cum[n - 1] ?? 0;
-  const limit = points.map((_, i) => Math.min(speed, Math.max(minCornerSpeed, Math.sqrt(lateral * curvatureRadius(points, cum, i)))));
+  // Un coin compte sur ±10 cm (le plus fort des voisins) : on y arrive déjà ralenti.
+  const k0 = points.map((_, i) => curvature(points, i));
+  const kappa = k0.map((_, i) => { let m = 0; for (let j = i; j >= 0 && cum[i] - cum[j] <= 0.1; j -= 1) m = Math.max(m, k0[j]); for (let j = i; j < n && cum[j] - cum[i] <= 0.1; j += 1) m = Math.max(m, k0[j]); return m; });
+  const limit = kappa.map((k) => (k <= 0 ? speed : Math.min(speed, Math.max(minCornerSpeed, Math.min(Math.sqrt(lateral / k), headingRate / k)))));
+  // Coin vif (cap qui tourne de plus de 8° d'un échantillon à l'autre) : franchi à 0,08 m/s au plus, presque à l'arrêt.
+  points.forEach((_, i) => { if (i > 0 && i < n - 1 && k0[i] * (cum[i + 1] - cum[i - 1]) / 2 > (8 * Math.PI) / 180) limit[i] = Math.min(limit[i], 0.08); });
   const v = limit.slice();
   v[0] = Math.min(Math.max(0, startSpeed), speed);
   v[n - 1] = 0;
-  for (let i = 1; i < n; i += 1) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] ** 2 + 2 * accel * (cum[i] - cum[i - 1])));
-  for (let i = n - 2; i >= 0; i -= 1) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * accel * (cum[i + 1] - cum[i])));
+  // Accélération tangentielle disponible = √(A² − latérale²) (cercle d'adhérence).
+  const tang = (i, vi) => Math.sqrt(Math.max(0.25 * accel * accel, accel * accel - (vi * vi * kappa[i]) ** 2));
+  for (let i = 1; i < n; i += 1) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] ** 2 + 2 * tang(i - 1, v[i - 1]) * (cum[i] - cum[i - 1])));
+  for (let i = n - 2; i >= 0; i -= 1) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * tang(i + 1, v[i + 1]) * (cum[i + 1] - cum[i])));
   const t = new Array(n).fill(0);
   for (let i = 1; i < n; i += 1) {
     const ds = cum[i] - cum[i - 1];
