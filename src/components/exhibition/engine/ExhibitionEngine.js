@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { AgXToneMapping, SRGBColorSpace, Vector3 } from 'three';
+import { AgXToneMapping, SRGBColorSpace } from 'three';
 import Decor from './scene/Decor';
 import Artwork from './Artwork';
 import { decorPalette } from './materials';
-import { cameraForView, easeInOutCubic } from './cameras';
 import { glbLayout } from './glbSlots';
-import { settleView } from './collision';
+import { NavController } from './nav/navController';
+import { buildNavigation } from './nav/buildNavigation';
+import { transitionVia } from './nav/tour';
+import { viewTarget } from './nav/viewTarget';
+import { pointerDown, pointerMove, pointerUp, clickAllowed, createGesture } from './nav/gesture';
 import { useT } from '../../../lib/i18n/I18nProvider';
 
 // Moteur UNIQUE d'exposition (R3F). Il lit le modèle construit depuis la réponse publique (model.js) :
@@ -46,51 +49,52 @@ export const applyRendererSettings = (gl, exposureEv = 0) => {
   return gl;
 };
 
-// Caméra : glisse vers la cible (easeInOutCubic, durée du JSON) ; mouvement réduit ou fondu → saut direct.
-const CameraRig = ({ target, reduced }) => {
+// Caméra : UN seul contrôleur (NavController) la possède. Trajet par points de passage vérifiés (capsule contre tous
+// les solides), marche à vitesse humaine, regard dans le sens de la marche puis vers l'œuvre ; arrivée signalée par
+// onArrive(vue) quand la caméra est posée (le panneau de l'œuvre ne s'ouvre qu'alors). Premier affichage, mouvement
+// réduit ou décor GLB pas encore prêt (rien n'est visible) → saut direct. Aucun chemin → le visiteur reste sur place.
+const CameraRig = ({ target, reduced, ready, controller, tour, onArrive, onBlocked, viaFor, onFrame }) => {
   const { camera, invalidate } = useThree();
-  const anim = useRef(null);
-  const look = useRef(new Vector3(...(target?.lookAt ?? [0, 1.6, -10])));
   const first = useRef(true);
+  const wasReady = useRef(false);
 
   useEffect(() => {
     if (!target) return;
-    const toPos = new Vector3(...target.position);
-    const toLook = new Vector3(...target.lookAt);
-    if (first.current || reduced || target.fade || !target.duration) {
+    const c = controller;
+    const justReady = ready && !wasReady.current;   // décor GLB prêt : ses caméras remplacent celles du JSON
+    wasReady.current = ready;
+    if (first.current || reduced || !ready || justReady) {
       first.current = false;
-      camera.position.copy(toPos);
-      look.current.copy(toLook);
-      camera.fov = target.fov;
-      camera.updateProjectionMatrix();
-      camera.lookAt(look.current);
-      anim.current = null;
-      invalidate();
-      return;
+      c.jump(target);
+    } else {
+      const from = c.state === 'arret' ? c.target?.view : null;   // en marche : plus court chemin depuis ici
+      const r = c.goTo(target, { via: viaFor(from, target.view), tour });
+      onBlocked(r.status === 'bloque' ? { target, proposal: r.proposal } : null);
     }
-    anim.current = {
-      t0: performance.now(), ms: target.duration * 1000,
-      fromPos: camera.position.clone(), toPos, fromLook: look.current.clone(), toLook, fromFov: camera.fov, toFov: target.fov,
-    };
     invalidate();
-  }, [target, reduced, camera, invalidate]);
+  }, [target, reduced, ready]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  useFrame(() => {
-    const a = anim.current;
-    if (!a) return;
-    const k = Math.min(1, (performance.now() - a.t0) / a.ms);
-    const e = easeInOutCubic(k);
-    camera.position.lerpVectors(a.fromPos, a.toPos, e);
-    look.current.lerpVectors(a.fromLook, a.toLook, e);
-    camera.fov = a.fromFov + (a.toFov - a.fromFov) * e;
-    camera.updateProjectionMatrix();
-    camera.lookAt(look.current);
-    if (k < 1) invalidate(); else anim.current = null;
+  useFrame((state, delta) => {
+    const u = controller.update(Math.min(delta, 0.1));
+    if (!u) return;
+    camera.position.set(u.position[0], u.position[1], u.position[2]);
+    camera.rotation.set(u.pitch, u.yaw, 0, 'YXZ');
+    if (Math.abs(camera.fov - u.fov) > 1e-3) { camera.fov = u.fov; camera.updateProjectionMatrix(); }
+    if (u.arrived !== undefined) onArrive?.(u.arrived);
+    onFrame?.(u, state, delta);   // mesures (banc navigateur) : rien dans la page
+    if (u.busy) invalidate();
   });
   return null;
 };
 
-const ExhibitionEngine = ({ model, view, onSelect }) => {
+// Donne au DOM (gestes) l'accès à invalidate() du rendu à la demande.
+const Invalidator = forwardRef((_, ref) => {
+  const { invalidate } = useThree();
+  useImperativeHandle(ref, () => invalidate, [invalidate]);
+  return null;
+});
+
+const ExhibitionEngine = ({ model, view, onSelect, onArrive, tour = false, onFrame }) => {
   const t = useT();
   const { config: baseConfig, layout: baseLayout, artworks } = model;
   const quality = useMemo(() => engineQuality(), []);
@@ -116,18 +120,58 @@ const ExhibitionEngine = ({ model, view, onSelect }) => {
     }
   }, [useGlb, layout]);
 
-  const target = useMemo(() => {
-    const raw = cameraForView(view, config, layout);
-    return useGlb && raw?.computed
-      ? settleView(glb.collider, raw, { margin: config.navigation.collisionMargin, eyeHeight: config.navigation.eyeHeight })
-      : raw;
-  }, [view, config, layout, useGlb, glb]);
+  const target = useMemo(() => viewTarget(view, config, layout, useGlb ? glb.collider : null), [view, config, layout, useGlb, glb]);
+  const procedural = status.decor === 'procedural';
+  // Navigation du décor GLB (obstacles + graphe des points de passage), calculée une fois au chargement.
+  const nav = useMemo(() => (useGlb ? buildNavigation({ root: glb.root, nodes: glb.nodes, cameras: config.cameras },
+    { eyeHeight: config.navigation.eyeHeight }) : null), [useGlb, glb, config]);
+  const controller = useMemo(() => new NavController(), []);
+  useEffect(() => { controller.setGraph(nav?.graph ?? null); }, [controller, nav]);
+  const viaFor = useCallback((from, to) => transitionVia(from, to, config, layout, nav?.graph.points ?? []), [config, layout, nav]);
+  const [blocked, setBlocked] = useState(null);
+  const goToProposal = () => {
+    const p = blocked?.proposal;
+    if (!p) return;
+    controller.goTo({ position: p.position, lookAt: blocked.target.lookAt, fov: blocked.target.fov, view: `point:${p.id}` });
+    setBlocked(null);
+    invalidateRef.current?.();
+  };
+
+  const invalidateRef = useRef(null);
+  // Regard libre : glisser (souris ou doigt) tourne la tête sur place, même en marche ; jamais un clic d'œuvre.
+  const gesture = useRef(createGesture());
+  const handlers = {
+    onPointerDown: (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      gesture.current = pointerDown(gesture.current, e.clientX, e.clientY, e.timeStamp);
+    },
+    onPointerMove: (e) => {
+      const r = pointerMove(gesture.current, e.clientX, e.clientY, e.timeStamp);
+      gesture.current = r.g;
+      // capture du pointeur seulement une fois le regard commencé : un simple clic reste un clic sur la toile
+      if (r.started) { controller.dragStart(); e.currentTarget.setPointerCapture?.(e.pointerId); }
+      if (r.dyaw || r.dpitch) { controller.dragBy(r.dyaw, r.dpitch); invalidateRef.current?.(); }
+    },
+    onPointerUp: (e) => {
+      gesture.current = pointerUp(gesture.current, e.timeStamp);
+      if (gesture.current.wasDrag) controller.dragEnd();
+      invalidateRef.current?.();
+    },
+  };
+  handlers.onPointerCancel = handlers.onPointerUp;
+  // Un doigt qui glisse sur la salle 3D sert à regarder : le « glisser pour changer d'œuvre » de la page ne doit pas
+  // le recevoir (il reste sur les flèches et les vignettes).
+  handlers.onTouchStart = (e) => e.stopPropagation();
+  handlers.onTouchEnd = (e) => e.stopPropagation();
+  const select = useCallback((i) => { if (clickAllowed(gesture.current)) onSelect?.(i); }, [onSelect]);
+  const walkReady = procedural || Boolean(nav);
+
   const total = layout.placements.length;
   const fov = target?.fov ?? 50;
-  const procedural = status.decor === 'procedural';
 
   return (
-    <div className="room room--gl room--engine" data-decor={status.decor} data-decor-error={status.error ?? undefined}>
+    <div className="room room--gl room--engine" data-decor={status.decor} data-decor-error={status.error ?? undefined}
+      data-nav={nav ? 'graphe' : (procedural ? 'salle-unique' : 'attente')} style={{ touchAction: 'none' }} {...handlers}>
       <Canvas
         frameloop="demand"
         dpr={quality.dpr}
@@ -149,9 +193,11 @@ const ExhibitionEngine = ({ model, view, onSelect }) => {
         {decorReady && (procedural || useGlb) && layout.placements.map((p) => (
           <Artwork key={`${p.artwork.id}-${p.index}-${p.slot ?? p.bay}`} placement={p} url={artworks[p.index]?.image} rules={config.rules}
             lightColor={palette.light} maxTexture={quality.maxTexture}
-            enabled={(p.loadRank ?? p.index) <= loadedCount} onLoaded={onLoaded} onSelect={onSelect} />
+            enabled={(p.loadRank ?? p.index) <= loadedCount} onLoaded={onLoaded} onSelect={select} />
         ))}
-        <CameraRig target={target} reduced={reduced} />
+        <Invalidator ref={invalidateRef} />
+        <CameraRig target={target} reduced={reduced} ready={walkReady} controller={controller} tour={tour}
+          onArrive={onArrive} onBlocked={setBlocked} viaFor={viaFor} onFrame={onFrame} />
       </Canvas>
       {status.decor === 'glb-chargement' && (
         <div className="room__progress" role="progressbar" aria-label={t('Ouverture de la salle…')}
@@ -163,6 +209,13 @@ const ExhibitionEngine = ({ model, view, onSelect }) => {
         <div className="room__progress" role="progressbar" aria-label={t('Ouverture de la salle…')}
           aria-valuemin={0} aria-valuemax={total} aria-valuenow={loadedCount}>
           <span style={{ width: `${Math.round((100 * loadedCount) / Math.max(1, total))}%` }} />
+        </div>
+      )}
+      {blocked && (
+        <div className="room__message" role="status" style={{ position: 'absolute', left: '50%', bottom: '5.5rem', transform: 'translateX(-50%)',
+          background: 'rgba(20, 20, 20, 0.78)', color: '#fff', padding: '0.6rem 1rem', borderRadius: 4, display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
+          <span>{t('Pas de passage d’ici vers ce point.')}</span>
+          {blocked.proposal && <button type="button" onClick={goToProposal}>{t('Aller au point le plus proche')}</button>}
         </div>
       )}
       <div className="room__vignette" aria-hidden="true" />

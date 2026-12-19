@@ -55,6 +55,7 @@ export class NavController {
 
   /** Saut direct (premier affichage, mouvement réduit). */
   jump(target) {
+    if (target.view === undefined) throw new Error('NavController : cible sans vue');
     this.target = target;
     this.position = target.position.slice();
     const a = anglesOf(target.position, target.lookAt);
@@ -69,6 +70,7 @@ export class NavController {
    * @returns {{ status:'marche'|'deja'|'bloque'|'saut', proposal? }}
    */
   goTo(target, { via = [], tour = false } = {}) {
+    if (target.view === undefined) throw new Error('NavController : cible sans vue');
     if (!this.position) return this.jump(target);
     const same = this.target && this.target.view === target.view && this.state !== 'bloque';
     if (same && this.state === 'arret') return { status: 'deja' };
@@ -189,6 +191,7 @@ export class NavController {
     return {
       position: this.position.slice(), yaw, pitch, fov: this.fov, direction: directionOf(yaw, pitch),
       arrived, moving: this.state === 'marche',
+      progress: this.state === 'marche' && this.motion ? Math.min(1, this.time / Math.max(this.motion.duration, 1e-6)) : 1,
       busy: this.state === 'marche' || this.pendingArrival !== null || this.dragging
         || Math.abs(this.offset.yaw - this.offsetGoal.yaw) > 1e-4 || Math.abs(this.offset.pitch - this.offsetGoal.pitch) > 1e-4
         || (!this.dragging && this.sinceGesture < L.recenterAfter + 0.05 && (this.offset.yaw !== 0 || this.offset.pitch !== 0)),

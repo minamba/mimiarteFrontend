@@ -14,6 +14,7 @@ import { NavController, LOOK, directionOf } from './navController';
 import { clickAllowed, pointerDown, pointerMove, pointerUp } from './gesture';
 import { orderByTour, passesBetween, cameraIdOfView, transitionVia } from './tour';
 import { buildNavigation } from './buildNavigation';
+import { viewTarget } from './viewTarget';
 
 const R = CAPSULE.radius;
 const DEG = Math.PI / 180;
@@ -316,4 +317,16 @@ describe('ordre de visite = guidedTour', () => {
 test('directionOf / angles : lacet 0 = −z, lacet +90° = −x', () => {
   expect(directionOf(0, 0).map((v) => +v.toFixed(6))).toEqual([-0, 0, -1].map((v) => +v.toFixed(6)));
   expect(directionOf(Math.PI / 2, 0)[0]).toBeCloseTo(-1, 9);
+});
+
+test('viewTarget : chaque cible porte sa vue (sinon le contrôleur croirait être déjà arrivé) ; cible sans vue refusée', () => {
+  const config = { cameras: [{ id: 'CAM_0', position: { x: 0, y: 0, z: 1.65 }, lookAt: { x: 0, y: 5, z: 1.5 }, fov: 50 },
+    { id: 'CAM_1', position: { x: 3, y: 0, z: 1.65 }, lookAt: { x: 3, y: 5, z: 1.5 }, fov: 50 }],
+  navigation: { start: 'CAM_0', tour: ['CAM_0', 'CAM_1'], eyeHeight: 1.65, collisionMargin: 0.45 } };
+  const layout = { placements: [{ index: 0, center: { x: 3, y: 5, z: 1.5 }, facing: { x: 0, y: -1 }, width: 1, height: 1 }] };
+  expect(viewTarget('intro', config, layout).view).toBe('intro');
+  expect(viewTarget('overview', config, layout).view).toBe('overview');
+  expect(viewTarget(0, config, layout).view).toBe(0);
+  const c = new NavController();
+  expect(() => c.jump({ position: [0, 0, 0], lookAt: [0, 0, -1] })).toThrow('cible sans vue');
 });
