@@ -15,12 +15,34 @@ export const collectionLabel = (c) => (c ? c.name || c.slug || `Collection ${c.c
 
 // Exposition effective d'une collection (réponse de GET api/admin/exhibitions).
 export const effectiveExhibition = (row, exhibitions = []) => {
+  if (row.exhibition === 'chosen') {
+    const chosen = exhibitions.find((e) => e.id === row.exhibitionId) ?? exhibitions.find((e) => e.code === row.code);
+    return `Choisie : ${exhibitionTitle(chosen) === '—' ? row.code : `${exhibitionTitle(chosen)} (${chosen.code})`}`;
+  }
   if (row.exhibition === 'dedicated') return `Dédiée : ${row.code}`;
   if (row.exhibition === 'default') {
     const def = exhibitions.find((e) => e.isDefault) ?? exhibitions.find((e) => e.code === row.code);
     return `Par défaut : ${exhibitionTitle(def) === '—' ? row.code : exhibitionTitle(def)}`;
   }
   return 'Aucune';
+};
+
+// Libellé d'une exposition dans la liste de choix d'une collection : son titre seul (demande de Min's).
+export const exhibitionOption = (e) => exhibitionTitle(e);
+
+// « Explorer » d'une collection : l'exposition publique si le public la voit ; sinon l'APERÇU de l'exposition choisie
+// (à défaut, celle par défaut, sinon la première), avec les œuvres de la collection si elle en a assez.
+// null : aucune exposition n'existe.
+export const exploreTarget = (row, exhibitions = []) => {
+  if (row.exhibition !== 'none' && row.slug) {
+    return { href: `/expositions/${row.slug}`, title: 'Entrer dans l’exposition telle que la voit le public (nouvel onglet)' };
+  }
+  const id = row.chosenExhibitionId ?? exhibitions.find((e) => e.isDefault)?.id ?? exhibitions[0]?.id;
+  if (id == null) return null;
+  return {
+    href: `/apercu-exposition/${id}?collection=${row.collectionId}`,
+    title: 'Pas encore visible du public : ouvre l’aperçu de l’exposition (nouvel onglet)',
+  };
 };
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

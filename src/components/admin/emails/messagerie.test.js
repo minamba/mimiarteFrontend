@@ -127,7 +127,10 @@ describe('liste, lecture et réponse', () => {
     expect(await screen.findByText(/Les images distantes sont bloquées/)).toBeInTheDocument();
     expect(mail.getMessage).toHaveBeenCalledWith(41, false, 'support', 'reception');
     const frame = screen.getByTitle('Contenu du message');
-    expect(frame).toHaveAttribute('sandbox', '');
+    // Cadre inerte (ni script ni accès à la page) ; seuls les liens peuvent s'ouvrir, dans un nouvel onglet.
+    expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
+    expect(frame.getAttribute('sandbox')).not.toMatch(/allow-scripts|allow-same-origin|allow-top-navigation/);
+    expect(frame.getAttribute('srcdoc')).toMatch(/^<base target="_blank"><meta name="referrer" content="no-referrer">/);
     expect(screen.getByRole('button', { name: /Agrandir/ })).toBeInTheDocument();
     expect(screen.getByText(/Inutile d’écrire « Bonjour »/)).toBeInTheDocument();
 

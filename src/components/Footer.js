@@ -19,10 +19,15 @@ const Footer = () => {
           <Link to="/legal/cgv">{t('CGV')}</Link>
           <Link to="/legal/confidentialite">{t('Confidentialité')}</Link>
           <Link to="/legal/cookies">{t('Cookies')}</Link>
-          <button type="button" className="footer__cookies" onClick={openCookieSettings}>{t('Gérer les cookies')}</button>
         </nav>
       </div>
-      <p className="footer__copy container"><span>© {new Date().getFullYear()} Mimiarte</span></p>
+      {/* Ligne du bas : droits à gauche, réglage des cookies à droite (le menu du haut tient ainsi sur une ligne). */}
+      <div className="footer__copy container">
+        <div className="footer__bottom">
+          <span>© {new Date().getFullYear()} Mimiarte</span>
+          <button type="button" className="footer__cookies" onClick={openCookieSettings}>{t('Gérer les cookies')}</button>
+        </div>
+      </div>
     </footer>
   );
 };

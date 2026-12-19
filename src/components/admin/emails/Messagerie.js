@@ -28,13 +28,19 @@ export const FOLDERS = [
 const PER_PAGE = 10;
 
 // Le courriel à sa largeur sur ordinateur, ramené à celle de l'écran sur téléphone (contenu inchangé, toujours sans script).
-const READING = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+// Liens : TOUJOURS dans un nouvel onglet (<base target="_blank">), sans référent. Dans le cadre lui-même, la plupart des
+// sites refusent de s'afficher (ex. « Confirm now » de Facebook : page cassée).
+const READING = '<base target="_blank"><meta name="referrer" content="no-referrer">'
+  + '<meta name="viewport" content="width=device-width, initial-scale=1">'
   + '<style>html,body{margin:0;padding:8px;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;background:#fff}'
   + 'table,div,td,th,img,p,h1,h2,h3,blockquote{max-width:100%!important;box-sizing:border-box}img{height:auto!important}'
   + 'td,th,p,a,span,h1,h2,h3,blockquote{overflow-wrap:anywhere;word-break:break-word}pre{white-space:pre-wrap}'
   // Le gabarit des e-mails fait 600 px (style en ligne) : dans un cadre plus étroit, il prend toute la largeur
   // au lieu de déborder (plus de défilement horizontal).
   + '@media (max-width:640px){table[width],table[style*="width"]{width:100%!important;table-layout:fixed}td[width]{width:auto!important}}</style>';
+// Droits du cadre de lecture : ouvrir un lien dans un NOUVEL onglet, qui sort du cadre isolé (sinon la page ouverte
+// hériterait du cadre et ne fonctionnerait pas). JAMAIS allow-scripts ni allow-same-origin : le message reste inerte.
+export const READING_SANDBOX = 'allow-popups allow-popups-to-escape-sandbox';
 export const forReading = (html, zoom = 100) => READING + (zoom !== 100 ? `<style>html{zoom:${zoom / 100}}</style>` : '') + (html ?? '');
 const ZOOMS = [50, 60, 70, 80, 90, 100];
 
@@ -596,7 +602,7 @@ const Messagerie = ({ mailbox = 'moi', supportAddress = 'support@mimiarte.com', 
               <div className="mbox__preview">
                 <button type="button" className="mbox__enlarge" onClick={() => setBig(true)}><span aria-hidden="true">⤢</span> Agrandir</button>
                 {open.html
-                  ? <iframe title="Contenu du message" className="mbox__body" sandbox="" srcDoc={forReading(open.html)} />
+                  ? <iframe title="Contenu du message" className="mbox__body" sandbox={READING_SANDBOX} srcDoc={forReading(open.html)} />
                   : <pre className="mbox__body-text">{open.text || '(message vide)'}</pre>}
               </div>
 
@@ -618,7 +624,7 @@ const Messagerie = ({ mailbox = 'moi', supportAddress = 'support@mimiarte.com', 
                       <button type="button" className="mbox-modal__close" aria-label="Fermer" onClick={() => setBig(false)}>×</button>
                     </header>
                     {open.html
-                      ? <iframe title="Le message en grand" className="mbox-big__body" sandbox="" srcDoc={forReading(open.html, zoom)} />
+                      ? <iframe title="Le message en grand" className="mbox-big__body" sandbox={READING_SANDBOX} srcDoc={forReading(open.html, zoom)} />
                       : <pre className="mbox__body-text mbox-big__text">{open.text || '(message vide)'}</pre>}
                     <div className="mbox-big__foot"><button type="button" className="abtn abtn--ghost" onClick={() => setBig(false)}>Fermer le message</button></div>
                   </div>

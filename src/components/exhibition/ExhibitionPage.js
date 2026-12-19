@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../lib/i18n/router';
 import { useT } from '../../lib/i18n/I18nProvider';
 import Logo from '../Logo';
@@ -14,7 +14,8 @@ import GalleryAmbience from '../../lib/audio/galleryAmbience';
 import { fetchCollections } from '../../lib/actions/collectionActions';
 import { fetchArtworks } from '../../lib/actions/artworkActions';
 import { exhibitionBySlug } from '../../lib/content/exhibitions';
-import { getCollectionExhibition } from '../../lib/api/exhibitionApi';
+import { getCollectionExhibition, getExhibitionPreview } from '../../lib/api/exhibitionApi';
+import { getErrorMessage } from '../../lib/api/errors';
 
 const MOVE_MS = 1500;   // durée d'un déplacement de la caméra (identique au CSS)
 const DWELL_MS = 7000;  // temps passé devant chaque œuvre pendant la visite guidée
@@ -25,31 +26,73 @@ const SOUND_KEY = 'mimiarte:son';
 // le même écran (œuvre, salle 3D ou « Chez moi », pièce, photo). Gardé le temps de la visite (navigation dans le site).
 const visits = new Map();
 
-const ExhibitionPage = () => {
+// Aperçu (admin) : ambiance de repli de la salle sans WebGL.
+const PREVIEW_AMBIANCE = { wall: '#2b2621', floor: '#3a2a1e', light: '255, 214, 150' };
+
+// preview = true : APERÇU admin (/apercu-exposition/:id) d'une exposition, brouillon compris, avec des œuvres de
+// démonstration du catalogue (GET api/admin/exhibitions/{id}/preview) ; jamais l'ancienne salle.
+const ExhibitionPage = ({ preview = false }) => {
   const t = useT();
-  const { slug } = useParams();
+  const params = useParams();
+  const [search] = useSearchParams();
+  const previewCollection = preview ? search.get('collection') : null;   // « Explorer » : œuvres de cette collection
+  const slug = preview ? `apercu-${params.id}-${previewCollection ?? ''}` : params.slug;
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { items, loaded } = useSelector((s) => s.collection);
   const artworks = useSelector((s) => s.artwork);
-  const legacy = exhibitionBySlug(items, slug, artworks.items);
+  const legacy = preview ? null : exhibitionBySlug(items, slug, artworks.items);
   // Exposition publiée de la collection : 200 → moteur unique (œuvres publiées du catalogue, ordre de visite) ;
   // 404 ou erreur réseau → null : l'ancienne salle, strictement inchangée.
   const [engine, setEngine] = useState('pending');
+  const [previewInfo, setPreviewInfo] = useState({ title: null, error: null });
   useEffect(() => {
     let alive = true;
     setEngine('pending');
     // Adaptateur et accrochage chargés seulement si une exposition est publiée (morceau à part, pas dans main).
-    getCollectionExhibition(slug)
-      .then(({ data }) => import('./engine/model').then(({ buildEngineModel }) => buildEngineModel(data)))
-      .then((model) => { if (alive) setEngine(model); })
-      .catch(() => { if (alive) setEngine(null); });
+    (preview ? getExhibitionPreview(params.id, previewCollection) : getCollectionExhibition(slug))
+      .then(({ data }) => {
+        if (preview && alive) {
+          const title = data?.exhibition?.title;
+          // Œuvres de la collection demandée (et non de démonstration) : le serveur en a trouvé assez.
+          const own = Boolean(previewCollection) && (data?.artworks ?? []).length > 0
+            && data.artworks.every((a) => String(a.collectionId) === String(previewCollection));
+          setPreviewInfo({ title: title?.fr || data?.exhibition?.code || null, error: null, own });
+        }
+        return import('./engine/model').then(({ buildEngineModel }) => buildEngineModel(data));
+      })
+      .then((model) => {
+        if (!alive) return;
+        setEngine(model);
+        if (preview && !model) {
+          setPreviewInfo((p) => ({ ...p, error: 'Pas assez d’œuvres publiées dans le catalogue pour accrocher cette exposition.' }));
+        }
+      })
+      .catch((e) => {
+        if (!alive) return;
+        setEngine(null);
+        if (preview) setPreviewInfo({ title: null, error: getErrorMessage(e) });
+      });
     return () => { alive = false; };
-  }, [slug]);
-  const exhibition = useMemo(
-    () => (legacy && engine && engine !== 'pending' ? { ...legacy, artworks: engine.artworks } : legacy),
-    [legacy, engine],
-  );
+  }, [slug, preview, params.id, previewCollection]);
+  const exhibition = useMemo(() => {
+    if (preview) {
+      return engine && engine !== 'pending'
+        ? {
+          slug,
+          name: previewInfo.title ?? 'Exposition',
+          placeholder: 'abstract',
+          ambiance: PREVIEW_AMBIANCE,
+          tagline: 'Aperçu de l’exposition',
+          intro: previewInfo.own
+            ? 'Œuvres publiées de la collection, telles qu’elles seront accrochées. Cet aperçu n’est pas visible du public.'
+            : 'Œuvres de démonstration prises dans le catalogue : sur le site, chaque collection y accroche ses propres œuvres.',
+          artworks: engine.artworks,
+        }
+        : null;
+    }
+    return legacy && engine && engine !== 'pending' ? { ...legacy, artworks: engine.artworks } : legacy;
+  }, [preview, slug, previewInfo.title, previewInfo.own, legacy, engine]);
 
   const saved = visits.get(slug);
   const [view, setView] = useState(saved?.view ?? 'intro');        // 'intro' | 'overview' | index de l'œuvre
@@ -200,6 +243,21 @@ const ExhibitionPage = () => {
   const shownIndex = mode === 'situation' ? selected : (typeof view === 'number' ? view : null);
   const artOffer = useArtworkOffer(shownIndex != null ? exhibition?.artworks?.[shownIndex]?.slug : null);
 
+  if (!exhibition && preview) {
+    return (
+      <div className="expo expo--empty">
+        <div className="expo__empty">
+          {engine === 'pending' ? <p className="eyebrow">Ouverture de l’aperçu…</p> : (
+            <>
+              <p className="eyebrow">Aperçu impossible</p>
+              <h1>{previewInfo.error ?? 'Cette exposition ne peut pas être affichée.'}</h1>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (!exhibition) {
     return (
       <div className="expo expo--empty">
@@ -234,7 +292,7 @@ const ExhibitionPage = () => {
     >
       <header className="expo__bar">
         <Logo withTagline={false} className="expo__logo" />
-        <p className="expo__where"><span>{t('Exposition virtuelle')}</span>{exhibition.name}</p>
+        <p className="expo__where"><span>{!preview ? t('Exposition virtuelle') : previewInfo.own ? 'Aperçu · non visible du public' : 'Aperçu · œuvres de démonstration'}</span>{exhibition.name}</p>
         <div className="expo__tools">
           {view !== 'intro' && (
             <div className="expo__modes" role="group" aria-label={t('Mode de visite')}>

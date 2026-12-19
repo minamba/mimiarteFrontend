@@ -173,6 +173,8 @@ export const BaseApp = () => (
     {/* Administration : connexion obligatoire avec le rôle Admin */}
     <Route path="/admin/login" element={<LoginPage />} />
     <Route path="/auth/callback" element={<AuthCallbackPage />} />
+    {/* Aperçu d'une exposition (admin, plein écran, brouillon compris) : le serveur vérifie le droit « expositions » */}
+    <Route path="/apercu-exposition/:id" element={<RequireAdmin><ExhibitionPage preview /></RequireAdmin>} />
     <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
       <Route index element={<Navigate to="collections" replace />} />
       <Route path="home" element={<HomeMediaPage />} />

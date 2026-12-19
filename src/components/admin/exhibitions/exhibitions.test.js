@@ -3,13 +3,13 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ExhibitionsAdminPage from './ExhibitionsAdminPage';
 import ExhibitionFormPage from './ExhibitionFormPage';
 import CollectionExhibitionSettingsPage from './CollectionExhibitionSettingsPage';
-import { checkImportFile, effectiveExhibition, toSettings } from './exhibitionFormat';
+import { checkImportFile, effectiveExhibition, exploreTarget, toSettings } from './exhibitionFormat';
 import { menu, visibleMenu } from '../AdminLayout';
 import { buildAccess } from '../AdminAccess';
 import { PERMISSIONS, normalizePermissions, permissionForPath } from '../users/permissions';
 import {
   MAX_IMPORT_BYTES, getCollectionExhibitionSettings, getExhibition, getExhibitions, importExhibition, publishExhibition,
-  saveCollectionExhibitionSettings, updateExhibition, withdrawExhibition,
+  saveCollectionExhibitionSettings, setCollectionExhibition, updateExhibition, withdrawExhibition,
 } from '../../../lib/api/exhibitionApi';
 import { getArtworks } from '../../../lib/api/artworkApi';
 
@@ -18,6 +18,7 @@ jest.mock('../../../lib/api/exhibitionApi', () => ({
   getExhibitions: jest.fn(), getExhibition: jest.fn(), updateExhibition: jest.fn(), importExhibition: jest.fn(),
   publishExhibition: jest.fn(), withdrawExhibition: jest.fn(),
   getCollectionExhibitionSettings: jest.fn(), saveCollectionExhibitionSettings: jest.fn(), getCollectionExhibition: jest.fn(),
+  setCollectionExhibition: jest.fn(), getExhibitionPreview: jest.fn(),
 }));
 jest.mock('../../../lib/api/artworkApi', () => ({ getArtworks: jest.fn() }));
 
@@ -112,12 +113,65 @@ test('liste : expositions (code, titre, état, collection, défaut, scène) et c
   expect(rows[0].slice(0, 6)).toEqual(['EXPO-DEFAUT-01', 'L\'Hémicycle', 'Brouillon', '—', 'oui', 'Procédurale']);
   expect(rows[1].slice(0, 6)).toEqual(['EXPO-HORIZONS', 'Salle Horizons', 'Publiée', 'Horizons', 'non', 'GLB']);
 
-  const cols = within(screen.getByRole('table', { name: 'Collections' })).getAllByRole('row').slice(1)
-    .map((r) => within(r).getAllByRole('cell').map((c) => c.textContent));
-  expect(cols[0].slice(0, 4)).toEqual(['Horizons', '3', 'Dédiée : EXPO-HORIZONS', 'exposition dédiée']);
-  expect(cols[1].slice(0, 4)).toEqual(['Alluvions', '1', 'Aucune', 'moins de 2 œuvres publiées (1)']);
-  expect(cols[2].slice(0, 4)).toEqual(['Abstrait', '4', 'Par défaut : L\'Hémicycle', 'exposition par défaut']);
+  const rowsOf = within(screen.getByRole('table', { name: 'Collections' })).getAllByRole('row').slice(1);
+  const cols = rowsOf.map((r) => within(r).getAllByRole('cell').map((c) => c.textContent));
+  const effective = rowsOf.map((r) => within(r).getByTestId('effective').textContent);
+  expect(cols.map((c) => [c[0], c[1], c[3]])).toEqual([
+    ['Horizons', '3', 'exposition dédiée'],
+    ['Alluvions', '1', 'moins de 2 œuvres publiées (1)'],
+    ['Abstrait', '4', 'exposition par défaut'],
+  ]);
+  expect(effective).toEqual(['Dédiée : EXPO-HORIZONS', 'Aucune', 'Par défaut : L\'Hémicycle']);
   expect(screen.getAllByRole('link', { name: 'Réglages' })[1]).toHaveAttribute('href', '/admin/expositions/collections/8');
+});
+
+test('liste : chaque collection choisit n’importe quelle exposition (brouillon signalé), ou « Automatique »', async () => {
+  renderAt('/admin/expositions');
+  const select = await screen.findByRole('combobox', { name: 'Exposition de « Alluvions »' });
+  expect(select).toHaveValue('');
+  expect(within(select).getAllByRole('option').map((o) => o.textContent))
+    .toEqual(['Automatique', 'L\'Hémicycle', 'Salle Horizons']);
+
+  // L'espace dédié à Horizons sert aussi Abstrait : le serveur renvoie la ligne recalculée.
+  setCollectionExhibition.mockReturnValue(ok({ ...LIST.collections[2], exhibition: 'chosen', code: 'EXPO-HORIZONS',
+    reason: 'exposition choisie', chosenExhibitionId: 2, exhibitionId: 2 }));
+  fireEvent.change(screen.getByRole('combobox', { name: 'Exposition de « Abstrait »' }), { target: { value: '2' } });
+  expect(setCollectionExhibition).toHaveBeenCalledWith(9, 2);
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Exposition de « Abstrait »' })).toHaveValue('2'));
+  const abstrait = screen.getAllByRole('row').find((r) => r.textContent.startsWith('Abstrait'));
+  expect(within(abstrait).getByTestId('effective')).toHaveTextContent('Choisie : Salle Horizons (EXPO-HORIZONS)');
+  expect(abstrait).toHaveTextContent('exposition choisie');
+
+  // Retour à « Automatique » : null est envoyé.
+  setCollectionExhibition.mockReturnValue(ok(LIST.collections[2]));
+  fireEvent.change(screen.getByRole('combobox', { name: 'Exposition de « Abstrait »' }), { target: { value: '' } });
+  expect(setCollectionExhibition).toHaveBeenLastCalledWith(9, null);
+});
+
+test('liste : refus du serveur affiché, le choix reste celui d’avant', async () => {
+  setCollectionExhibition.mockRejectedValue(httpError(404, 'INTROUVABLE', 'Exposition introuvable.'));
+  renderAt('/admin/expositions');
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Exposition de « Horizons »' }), { target: { value: '1' } });
+  expect(await screen.findByRole('alert')).toHaveTextContent('Exposition introuvable.');
+  expect(screen.getByRole('combobox', { name: 'Exposition de « Horizons »' })).toHaveValue('');
+});
+
+test('liste : « Explorer » ouvre l’exposition publique, sinon son aperçu avec la collection ; « Aperçu » chaque exposition', async () => {
+  renderAt('/admin/expositions');
+  const explore = await screen.findAllByRole('link', { name: 'Explorer ↗' });
+  // Horizons et Abstrait : exposition publique ; Alluvions (rien de visible) : aperçu de l'exposition par défaut.
+  expect(explore.map((a) => a.getAttribute('href')))
+    .toEqual(['/expositions/horizons', '/apercu-exposition/1?collection=8', '/expositions/abstrait']);
+  expect(explore[0]).toHaveAttribute('target', '_blank');
+
+  expect(screen.getAllByRole('link', { name: 'Aperçu ↗' }).map((a) => a.getAttribute('href')))
+    .toEqual(['/apercu-exposition/1', '/apercu-exposition/2']);
+});
+
+test('exploreTarget : exposition choisie en priorité pour l’aperçu, rien si aucune exposition n’existe', () => {
+  const none = { collectionId: 8, slug: 'alluvions', exhibition: 'none' };
+  expect(exploreTarget({ ...none, chosenExhibitionId: 2 }, LIST.exhibitions).href).toBe('/apercu-exposition/2?collection=8');
+  expect(exploreTarget(none, [])).toBeNull();
 });
 
 test('liste : erreur 403 du serveur affichée telle quelle', async () => {
@@ -130,6 +184,8 @@ test('effectiveExhibition : dédiée, par défaut (titre de l’exposition par d
   expect(effectiveExhibition(LIST.collections[0], LIST.exhibitions)).toBe('Dédiée : EXPO-HORIZONS');
   expect(effectiveExhibition(LIST.collections[2], LIST.exhibitions)).toBe('Par défaut : L\'Hémicycle');
   expect(effectiveExhibition(LIST.collections[1], LIST.exhibitions)).toBe('Aucune');
+  expect(effectiveExhibition({ exhibition: 'chosen', code: 'EXPO-HORIZONS', exhibitionId: 2 }, LIST.exhibitions))
+    .toBe('Choisie : Salle Horizons (EXPO-HORIZONS)');
 });
 
 // ---------------------------------------------------------------- fiche

@@ -32,6 +32,16 @@ const settingsUrl = (collectionId) => `${API_BASE_URL}/api/admin/collections/${c
 export const getCollectionExhibitionSettings = (collectionId) => axios.get(settingsUrl(collectionId));
 export const saveCollectionExhibitionSettings = (collectionId, settings) => axios.put(settingsUrl(collectionId), settings);
 
+// Exposition choisie pour une collection : n'importe quelle exposition (partageable), null = règle automatique.
+// 200 : ligne de la collection recalculée { collectionId, exhibition, code, reason, chosenExhibitionId, exhibitionId… }.
+export const setCollectionExhibition = (collectionId, exhibitionId) =>
+  axios.put(`${API_BASE_URL}/api/admin/collections/${collectionId}/exhibition`, { exhibitionId });
+
+// Aperçu d'une exposition (brouillon compris), même forme que l'exposition publique. collectionId (bouton « Explorer ») :
+// œuvres publiées de cette collection si elle en a au moins 2, sinon œuvres de démonstration du catalogue.
+export const getExhibitionPreview = (id, collectionId = null) =>
+  axios.get(`${admin}/${id}/preview`, collectionId ? { params: { collection: collectionId } } : undefined);
+
 // Exposition publique d'une collection (servira au moteur, E3).
 export const getCollectionExhibition = (collectionSlug) =>
   axios.get(`${API_BASE_URL}/api/exhibitions/collection/${encodeURIComponent(collectionSlug)}`);

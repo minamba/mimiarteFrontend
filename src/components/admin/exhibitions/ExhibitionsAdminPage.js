@@ -1,16 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getExhibitions } from '../../../lib/api/exhibitionApi';
+import { getExhibitions, setCollectionExhibition } from '../../../lib/api/exhibitionApi';
 import { getErrorMessage } from '../../../lib/api/errors';
 import ExhibitionImport from './ExhibitionImport';
 import {
-  collectionLabel, effectiveExhibition, exhibitionTitle, formatDate, sceneLabel, statusLabel, statusTag,
+  collectionLabel, effectiveExhibition, exhibitionOption, exhibitionTitle, exploreTarget, formatDate, sceneLabel, statusLabel, statusTag,
 } from './exhibitionFormat';
 
 // Admin · Expositions 3D : les expositions, et l'exposition que reçoit chaque collection (ou pourquoi aucune).
+// Chaque collection peut recevoir N'IMPORTE QUELLE exposition (un même espace peut servir plusieurs collections) ;
+// « Automatique » = règle du serveur (dédiée publiée, sinon par défaut).
 const ExhibitionsAdminPage = () => {
   const [data, setData] = useState({ exhibitions: [], collections: [] });
   const [status, setStatus] = useState({ loading: true, error: null });
+  const [saving, setSaving] = useState(null);   // collection dont le choix part au serveur
+
+  const choose = async (collectionId, value) => {
+    setSaving(collectionId);
+    setStatus((s) => ({ ...s, error: null }));
+    try {
+      const { data: row } = await setCollectionExhibition(collectionId, value === '' ? null : Number(value));
+      setData((d) => ({ ...d, collections: d.collections.map((c) => (c.collectionId === collectionId ? row : c)) }));
+    } catch (e) {
+      setStatus((s) => ({ ...s, error: getErrorMessage(e) }));
+    } finally {
+      setSaving(null);
+    }
+  };
 
   const load = useCallback(() => getExhibitions()
     .then(({ data: d }) => {
@@ -46,7 +62,7 @@ const ExhibitionsAdminPage = () => {
         <div className="ptable__wrap">
           <table className="ptable" aria-label="Expositions">
             <thead>
-              <tr><th>Code</th><th>Titre</th><th>État</th><th>Collection</th><th>Par défaut</th><th>Scène</th><th>Mise à jour</th></tr>
+              <tr><th>Code</th><th>Titre</th><th>État</th><th>Collection</th><th>Par défaut</th><th>Scène</th><th>Mise à jour</th><th aria-label="Actions" /></tr>
             </thead>
             <tbody>
               {exhibitions.map((e) => (
@@ -58,6 +74,10 @@ const ExhibitionsAdminPage = () => {
                   <td>{e.isDefault ? 'oui' : 'non'}</td>
                   <td>{sceneLabel(e.sceneKind)}</td>
                   <td>{formatDate(e.updatedAt)}</td>
+                  <td>
+                    <a href={`/apercu-exposition/${e.id}`} target="_blank" rel="noreferrer"
+                      title="Visiter l’exposition avec des œuvres de démonstration, même en brouillon (nouvel onglet)">Aperçu ↗</a>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -66,7 +86,10 @@ const ExhibitionsAdminPage = () => {
       )}
 
       <h2 className="asection">Collections</h2>
-      <p className="asection__sub">Exposition que voit le public pour chaque collection, avec la raison donnée par le serveur.</p>
+      <p className="asection__sub">
+        Choisissez l’exposition de chaque collection (un même espace peut servir plusieurs collections), ou « Automatique ».
+        Une exposition non publiée n’est jamais montrée au public : la règle automatique s’applique en attendant.
+      </p>
       {collections.length === 0 ? (
         <p className="asection__sub">Aucune collection.</p>
       ) : (
@@ -80,9 +103,29 @@ const ExhibitionsAdminPage = () => {
                 <tr key={c.collectionId}>
                   <td>{collectionLabel(c)}</td>
                   <td>{c.publishedArtworks}</td>
-                  <td>{effectiveExhibition(c, exhibitions)}</td>
+                  <td>
+                    <select className="ptable__input ptable__select"aria-label={`Exposition de « ${collectionLabel(c)} »`}
+                      value={c.chosenExhibitionId ?? ''} disabled={saving === c.collectionId}
+                      onChange={(ev) => choose(c.collectionId, ev.target.value)}>
+                      <option value="">Automatique</option>
+                      {exhibitions.map((e) => <option key={e.id} value={e.id}>{exhibitionOption(e)}</option>)}
+                    </select>
+                    <small className="ptable__note" data-testid="effective">{effectiveExhibition(c, exhibitions)}</small>
+                  </td>
                   <td>{c.reason || '—'}</td>
-                  <td><Link to={`/admin/expositions/collections/${c.collectionId}`}>Réglages</Link></td>
+                  <td>
+                    <div className="ptable__actions ptable__actions--links">
+                      <Link to={`/admin/expositions/collections/${c.collectionId}`}>Réglages</Link>
+                      {(() => {
+                        const target = exploreTarget(c, exhibitions);
+                        return target ? (
+                          <a href={target.href} target="_blank" rel="noreferrer" title={target.title}>Explorer ↗</a>
+                        ) : (
+                          <span className="is-disabled" title="Aucune exposition à visiter : importez-en une">Explorer</span>
+                        );
+                      })()}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

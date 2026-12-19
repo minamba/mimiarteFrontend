@@ -5,7 +5,7 @@ import { createStore } from 'redux';
 import ExhibitionPage from './ExhibitionPage';
 import { chooseRoom } from './Room3D';
 import { exhibitionBySlug } from '../../lib/content/exhibitions';
-import { getCollectionExhibition } from '../../lib/api/exhibitionApi';
+import { getCollectionExhibition, getExhibitionPreview } from '../../lib/api/exhibitionApi';
 import FIXTURE from './__fixtures__/exposition-defaut.json';
 
 // Branchement du moteur unique (E3) : la page appelle GET api/exhibitions/collection/{slug} ;
@@ -24,7 +24,7 @@ jest.mock('./engine/ExhibitionEngine', () => ({
   __esModule: true,
   default: ({ model }) => <div data-testid="moteur">{model.artworks.map((a) => a.title).join(';')}</div>,
 }));
-jest.mock('../../lib/api/exhibitionApi', () => ({ getCollectionExhibition: jest.fn() }));
+jest.mock('../../lib/api/exhibitionApi', () => ({ getCollectionExhibition: jest.fn(), getExhibitionPreview: jest.fn() }));
 jest.mock('../../lib/hooks/useArtworkOffer', () => { const value = { offer: null, loading: false }; return () => value; });
 jest.mock('./SituationView', () => ({ __esModule: true, default: () => null, DEFAULT_PHOTO_ROOM: 'salon' }));
 jest.mock('../ZoomViewer', () => () => null);
@@ -92,6 +92,55 @@ test('réponse attendue → ni ancienne salle ni moteur, seulement l’ouverture
   expect(await screen.findByText('Ouverture de la salle…')).toBeInTheDocument();
   expect(screen.queryByTestId('ancienne-salle')).toBeNull();
   expect(screen.queryByTestId('moteur')).toBeNull();
+});
+
+const renderPreview = () => render(
+  <Provider store={createStore((s = state) => s)}>
+    <MemoryRouter initialEntries={['/apercu-exposition/4']}>
+      <Routes><Route path="/apercu-exposition/:id" element={<ExhibitionPage preview />} /></Routes>
+    </MemoryRouter>
+  </Provider>,
+);
+
+test('aperçu admin : l’exposition (brouillon compris) dans le moteur, avec les œuvres de démonstration de la réponse', async () => {
+  getExhibitionPreview.mockImplementation(() => ok(published(3)).then(({ data }) => ({
+    data: { ...data, exhibition: { ...data.exhibition, title: { fr: 'Ce que l’eau laisse' } } },
+  })));
+  renderPreview();
+  expect(await screen.findByTestId('moteur')).toHaveTextContent('Vraie 0;Vraie 1;Vraie 2');
+  expect(getExhibitionPreview).toHaveBeenCalledWith('4', null);
+  expect(getCollectionExhibition).not.toHaveBeenCalled();
+  expect(screen.getByText('Aperçu · œuvres de démonstration')).toBeInTheDocument();
+  expect(screen.getAllByText('Ce que l’eau laisse').length).toBeGreaterThan(0);
+});
+
+test('« Explorer » : aperçu avec les œuvres de la collection demandée, signalé comme non visible du public', async () => {
+  getExhibitionPreview.mockReturnValue(ok(published(3)));   // œuvres de la collection 9
+  render(
+    <Provider store={createStore((s = state) => s)}>
+      <MemoryRouter initialEntries={['/apercu-exposition/4?collection=9']}>
+        <Routes><Route path="/apercu-exposition/:id" element={<ExhibitionPage preview />} /></Routes>
+      </MemoryRouter>
+    </Provider>,
+  );
+  expect(await screen.findByTestId('moteur')).toHaveTextContent('Vraie 0;Vraie 1;Vraie 2');
+  expect(getExhibitionPreview).toHaveBeenCalledWith('4', '9');
+  expect(screen.getByText('Aperçu · non visible du public')).toBeInTheDocument();
+});
+
+test('aperçu admin : refus du serveur ou trop peu d’œuvres → message, jamais l’ancienne salle', async () => {
+  getExhibitionPreview.mockRejectedValue(Object.assign(new Error('403'), {
+    response: { status: 403, data: { code: 'DROIT_MANQUANT', message: 'Droit « expositions » requis.' } },
+  }));
+  const { unmount } = renderPreview();
+  expect(await screen.findByText('Droit « expositions » requis.')).toBeInTheDocument();
+  expect(screen.queryByTestId('ancienne-salle')).toBeNull();
+  unmount();
+
+  getExhibitionPreview.mockReturnValue(ok(published(1)));
+  renderPreview();
+  expect(await screen.findByText(/Pas assez d’œuvres publiées/)).toBeInTheDocument();
+  expect(screen.queryByTestId('ancienne-salle')).toBeNull();
 });
 
 test('choix du moteur : sans WebGL, ancien repli CSS quel que soit le moteur', () => {
