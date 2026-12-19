@@ -6,7 +6,8 @@ import { useT } from '../../lib/i18n/I18nProvider';
 import Logo from '../Logo';
 import Icon from '../Icons';
 import ArtImage from '../ArtImage';
-import Room3D from './Room3D';
+import Room3D, { chooseRoom } from './Room3D';
+import { supportsWebGL } from './webgl';
 import SituationView, { DEFAULT_PHOTO_ROOM } from './SituationView';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
 import ZoomViewer from '../ZoomViewer';
@@ -103,6 +104,16 @@ const ExhibitionPage = ({ preview = false }) => {
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off');
   const [photoRoom, setPhotoRoom] = useState(saved?.photoRoom ?? DEFAULT_PHOTO_ROOM);
   const [zoomed, setZoomed] = useState(null);   // œuvre ouverte dans la loupe   // « Ma pièce » : photo + placement de l'œuvre
+  // Vue sur laquelle la caméra est posée (signal onArrive de la salle) : le panneau de l'œuvre et la visite guidée
+  // l'attendent. Nouvelle destination = plus d'arrivée tant que la caméra n'y est pas posée (ajusté pendant le rendu,
+  // donc avant le signal de l'ancienne salle, qui arrive dans son effet).
+  const [arrived, setArrived] = useState(null);
+  const [arrivalFor, setArrivalFor] = useState(view);
+  if (arrivalFor !== view) { setArrivalFor(view); setArrived(null); }
+  // Moteur unique : la marche a sa propre durée (arrivée réelle). Ancienne salle : arrivée signalée tout de suite,
+  // ses délais d'avant (déplacement CSS de MOVE_MS compris) sont gardés.
+  const walking = chooseRoom(supportsWebGL, engine) === 'engine';
+  const enterPending = useRef(false);   // « Entrer » : œuvre 0 après l'arrivée sur la vue d'ensemble
   const timer = useRef(0);
   const touch = useRef(null);
   const ambience = useRef(null);
@@ -161,22 +172,36 @@ const ExhibitionPage = ({ preview = false }) => {
   }, []);
 
   // Entrée : la caméra franchit l'ouverture, puis rejoint la première œuvre (ou lance la visite guidée).
+  // Moteur unique : l'œuvre 0 est demandée 1 200 ms après l'ARRIVÉE sur la vue d'ensemble (jamais en pleine marche) ;
+  // toute action du visiteur entre-temps annule. Ancienne salle : minuteur d'avant (MOVE_MS + 300).
   const enter = (guided = false) => {
     if (soundOn) sound().start();
     goTo('overview');
     if (guided) { setTour(true); setPaused(false); return; }
+    if (walking) { enterPending.current = true; return; }
     timer.current = setTimeout(() => goTo(0), MOVE_MS + 300);
   };
+  useEffect(() => {
+    if (!enterPending.current) return undefined;
+    if (view !== 'overview' || mode !== 'room' || tour) { enterPending.current = false; return undefined; }
+    if (arrived !== 'overview') return undefined;
+    const id = setTimeout(() => { enterPending.current = false; goTo(0); }, 1200);
+    return () => clearTimeout(id);
+  }, [view, mode, tour, arrived, goTo]);
 
-  // ---- Visite guidée : la caméra passe seule d'une œuvre à l'autre.
+  // ---- Visite guidée : la caméra passe seule d'une œuvre à l'autre, minuteur lancé à l'ARRIVÉE sur la vue
+  // (vue d'ensemble → œuvre 0 : 1 200 ms ; œuvre k → k+1, dernière → vue d'ensemble : DWELL_MS, plus MOVE_MS pour
+  // l'ancienne salle, qui signale son arrivée dès le début du déplacement).
+  const dwell = DWELL_MS + (walking ? 0 : MOVE_MS);
   useEffect(() => {
     if (!tour || paused || mode !== 'room' || view === 'intro') return undefined;
+    if (arrived !== view) return undefined;
     let id;
     if (typeof view !== 'number') id = setTimeout(() => setView(0), 1200);
-    else if (view >= count - 1) id = setTimeout(() => { setTour(false); setView('overview'); }, MOVE_MS + DWELL_MS);
-    else id = setTimeout(() => setView(view + 1), MOVE_MS + DWELL_MS);
+    else if (view >= count - 1) id = setTimeout(() => { setTour(false); setView('overview'); }, dwell);
+    else id = setTimeout(() => setView(view + 1), dwell);
     return () => clearTimeout(id);
-  }, [tour, paused, mode, view, count]);
+  }, [tour, paused, mode, view, count, arrived, dwell]);
   // L'œuvre regardée dans la salle devient celle de « Chez moi » — sauf au retour sur la page (écran mémorisé).
   const viewSeen = useRef(view);
   useEffect(() => {
@@ -275,7 +300,9 @@ const ExhibitionPage = ({ preview = false }) => {
   }
 
   const shown = mode === 'situation' ? selected : current;
-  const art = shown != null ? exhibition.artworks[shown] : null;
+  // Panneau de l'œuvre : en salle, seulement une fois la caméra posée devant elle (signal onArrive).
+  const panelShown = mode === 'situation' ? selected : (typeof view === 'number' && arrived === view ? view : null);
+  const art = panelShown != null ? exhibition.artworks[panelShown] : null;
 
   return (
     <div ref={rootRef} className={`expo expo--${mode} ${view === 'intro' ? 'is-intro' : ''} ${tour ? 'is-touring' : ''}`}
@@ -317,7 +344,7 @@ const ExhibitionPage = ({ preview = false }) => {
 
       <div className="expo__stage">
         {mode === 'room'
-          ? <Room3D exhibition={exhibition} view={view} onSelect={goManual} engine={engine} />
+          ? <Room3D exhibition={exhibition} view={view} onSelect={goManual} engine={engine} onArrive={setArrived} tour={tour} />
           : <SituationView artwork={exhibition.artworks[selected]} room={photoRoom} onRoomChange={setPhotoRoom} />}
       </div>
 
@@ -347,17 +374,17 @@ const ExhibitionPage = ({ preview = false }) => {
         <aside ref={panelRef} className={`expo__panel ${art ? 'is-open' : ''}`} aria-live="polite">
           {art ? (
             <div key={art.slug} className="expo__panel-inner">
-              <p className="eyebrow">{t('Œuvre {n} / {count}', { n: shown + 1, count })}</p>
+              <p className="eyebrow">{t('Œuvre {n} / {count}', { n: panelShown + 1, count })}</p>
               <h2 className="expo__art-title">{art.title}</h2>
               <p className="expo__art-meta">{exhibition.name} · {t(art.technique)}</p>
               {mode === 'room' && <p className="expo__art-note">{art.note}</p>}
               {tour && mode === 'room' && (
-                <span key={`${shown}-${paused}`} className={`expo__tour-bar ${paused ? 'is-paused' : ''}`}
-                  style={{ '--dwell': `${DWELL_MS}ms`, '--move': `${MOVE_MS}ms` }} aria-hidden="true" />
+                <span key={`${panelShown}-${paused}`} className={`expo__tour-bar ${paused ? 'is-paused' : ''}`}
+                  style={{ '--dwell': `${DWELL_MS}ms`, '--move': `${walking ? 0 : MOVE_MS}ms` }} aria-hidden="true" />
               )}
               <div className="expo__panel-actions">
                 {mode === 'room' ? (
-                  <button type="button" className="btn btn--outline" onClick={() => { setTour(false); setSelected(shown); setMode('situation'); }}>
+                  <button type="button" className="btn btn--outline" onClick={() => { setTour(false); setSelected(panelShown); setMode('situation'); }}>
                     <Icon name="sofa" size={18} /> {t('Voir chez moi')}
                   </button>
                 ) : null}
