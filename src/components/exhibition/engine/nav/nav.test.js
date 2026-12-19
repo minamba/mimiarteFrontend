@@ -5,7 +5,7 @@
 // regard libre, ordre de visite. Les tests sur les vrais GLB sont dans navVraisGlb.test.js.
 import { BoxGeometry, Group, Mesh } from 'three';
 import {
-  CAPSULE, NON_SOLID, buildObstacleIndex, decidingName, isSolidName, pointPolygonDistance, segmentClear,
+  NON_SOLID, buildObstacleIndex, decidingName, isSolidName, pointPolygonDistance, segmentClear,
   segmentPolygonDistance, sliceTriangle, solidPolygonsFromObject3D,
 } from './solids';
 import { buildGraph, findRoute, nearestReachable, pathClearance, smoothRoute, waypoints } from './navGraph';
@@ -16,7 +16,7 @@ import { orderByTour, passesBetween, cameraIdOfView, transitionVia } from './tou
 import { buildNavigation } from './buildNavigation';
 import { viewTarget } from './viewTarget';
 
-const R = CAPSULE.radius;
+const R = 0.30;   // seuil du plan, en littéral (un mutant de CAPSULE ne le déplace pas)
 const DEG = Math.PI / 180;
 
 // Boîte nommée : centre (x, z), tailles (sx, sz), de 0 à h de haut.
