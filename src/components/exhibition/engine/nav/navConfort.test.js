@@ -95,7 +95,7 @@ const simulate = (env, a, b, { tour = false, ctrl = null } = {}) => {
   const res = c.goTo(env.targets[b], { via, tour });
   const route = c.route?.points ?? null; const length = c.motion?.length ?? 0;
   let wall = 0; let wallRun = 0; let wallWorst = null; let wmax = 0; let amax = 0; let depart = 0;
-  let wallDepart = 0; let peak = 0; let departing = typeof a === 'number';
+  let wallDepart = 0; let wall4 = 0; let peak = 0; let departing = typeof a === 'number';
   let prev = { yaw: c.yaw, pitch: c.pitch }; let wPrev = null; let t = 0; let arrived;
   const track = [[c.position[0], c.position[2]]];
   const polys = env.eye.polygons;
@@ -115,6 +115,8 @@ const simulate = (env, a, b, { tour = false, ctrl = null } = {}) => {
     if (u.moving && remaining > ARRIVAL_ZONE) {
       const o = [u.position[0], u.position[2]]; const d = [-Math.sin(u.yaw), -Math.cos(u.yaw)];
       const hit = rayDepth(polys, o, d, WALL_NEAR);
+      const far = rayDepth(polys, o, d, 4);   // relevé (sans seuil) : mur nu à moins de 4 m, ce qu'Issa voyait « plein cadre »
+      if (far.name && !isArt(env, far, o, d) && !departing) wall4 += 1 / 60;
       if (hit.name && !isArt(env, hit, o, d) && departing) wallDepart += 1 / 60;
       else if (hit.name && !isArt(env, hit, o, d)) {
         wall += 1 / 60; wallRun += 1 / 60;
@@ -122,7 +124,7 @@ const simulate = (env, a, b, { tour = false, ctrl = null } = {}) => {
       } else wallRun = 0;
     }
   }
-  return { c, res, via, route, length, ...kinematics(track), wall: +wall.toFixed(2), wallDepart: +wallDepart.toFixed(2), wallWorst, wmax: wmax / DEG, amax: amax / DEG, depart: depart / DEG, arrived, t };
+  return { c, res, via, route, length, ...kinematics(track), wall: +wall.toFixed(2), wallDepart: +wallDepart.toFixed(2), wall4: +wall4.toFixed(2), wallWorst, wmax: wmax / DEG, amax: amax / DEG, depart: depart / DEG, arrived, t };
 };
 
 // Cinématique image par image (60 i/s) : plus grand changement de cap entre deux images au-dessus de 0,1 m/s, et
@@ -187,7 +189,7 @@ describe.each(['alluvions', 'hemicycle'])('%s : confort N1 v2 sur toutes les pai
       const cl = s.route ? pathClearance(env.truth, s.route, 1).distance : null;
       const cen = centering(env, s.route, s.via);
       const det = detour(env, a, b, s.via, s.length);
-      return { a, b, status: s.res.status, arrived: s.arrived, clearance: cl && +cl.toFixed(3), wall: s.wall, wallDepart: s.wallDepart, wallWorst: s.wallWorst,
+      return { a, b, status: s.res.status, arrived: s.arrived, clearance: cl && +cl.toFixed(3), wall: s.wall, wallDepart: s.wallDepart, wall4: s.wall4, wallWorst: s.wallWorst,
         wmax: +s.wmax.toFixed(1), amax: +s.amax.toFixed(1), depart: +s.depart.toFixed(2), length: +s.length.toFixed(2), duree: +s.t.toFixed(1),
         kink: s.kink, atot: s.atot, ref: det.ref, ratio: det.ratio, centrage: cen.length, centrageEx: cen.slice(0, 3), ids: s.c.route?.ids };
     });
@@ -217,7 +219,7 @@ describe.each(['alluvions', 'hemicycle'])('%s : visite guidée N1 v2', (name) =>
       const s = simulate(env, seq[k - 1], seq[k], { tour: true, ctrl: c });
       for (let w = 0; w < 60; w += 1) c.update(1 / 60);   // contemplation (raccourcie)
       const det = detour(env, seq[k - 1], seq[k], s.via, s.length);
-      legs.push({ de: seq[k - 1], vers: seq[k], duree: +s.t.toFixed(1), longueur: +s.length.toFixed(2), wall: s.wall, wallDepart: s.wallDepart, wallWorst: s.wallWorst,
+      legs.push({ de: seq[k - 1], vers: seq[k], duree: +s.t.toFixed(1), longueur: +s.length.toFixed(2), wall: s.wall, wallDepart: s.wallDepart, wall4: s.wall4, wallWorst: s.wallWorst,
         wmax: +s.wmax.toFixed(1), amax: +s.amax.toFixed(1), depart: +s.depart.toFixed(2), kink: s.kink, atot: s.atot, ratio: det.ratio, centrage: centering(env, s.route, s.via).length });
     }
     report[`${name}-visite`] = legs;
