@@ -1,4 +1,5 @@
 import { CAPSULE, segmentClear, segmentClearance } from './solids';
+import { gridRoute, roomyClear } from './navGrid';
 
 // Graphe des points de passage d'un décor et recherche de chemin (fonctions PURES). Repère three, mètres.
 //
@@ -125,7 +126,14 @@ export const findRoute = (graph, from, to, { via = [] } = {}) => {
   for (let k = 0; k + 1 < stops.length; k += 1) {
     const a = stops[k]; const b = stops[k + 1];
     if (dist3(a, b) < 1e-6) continue;
-    if (!clearPath(graph.index, a, b, graph.radius)) {
+    const g = graph.grid;
+    // N1 v2 : avec une grille (sol NAV_*), la ligne droite n'est gardée que si elle reste à 0,57 m des solides hors de ses
+    // 0,8 premiers et derniers mètres ; sinon chemin de la grille (milieu des passages) ; à défaut, graphe de N1.
+    const grid = g && !roomyClear(graph.index, xz(a), xz(b), g.comfort - 0.03, { trimA: 0.8, trimB: 0.8, radius: graph.radius })
+      ? gridRoute(g, graph.index, a, b) : null;
+    if (grid) {
+      grid.slice(1, -1).forEach((p) => { pts.push(p); ids.push('grille'); });
+    } else if (!clearPath(graph.index, a, b, graph.radius)) {
       const chain = dijkstra(graph, a, b);
       if (!chain) return null;
       chain.forEach((i) => { pts.push(graph.points[i].position); ids.push(graph.points[i].id); });
@@ -214,4 +222,18 @@ export const pathClearance = (index, points, reach = 1) => {
     if (c.distance < best.distance) best = { ...c, at: i / (points.length - 1) };
   }
   return best;
+};
+
+/**
+ * Lissage du chemin suivi (N1 v2) : la courbe est gardée si elle passe à 0,30 m au moins (capsule, re-vérifiée) ET ne
+ * se rapproche pas des murs de plus de 5 cm par rapport à la polyligne (jusqu'au confort de 0,6 m) ; sinon polyligne.
+ */
+export const refineRoute = (points, graph) => {
+  const s = smoothRoute(points, graph.index, { radius: graph.radius });
+  if (!s.smoothed || !graph.grid) return s;
+  const reach = graph.grid.comfort + 0.05;
+  const raw = pathClearance(graph.index, points, reach).distance;
+  const smooth = pathClearance(graph.index, s.points, reach).distance;
+  if (smooth >= Math.min(raw, graph.grid.comfort) - 0.05) return s;
+  return { ...densifyWithNodes(points, NAV_DEFAULTS.sampleStep), smoothed: false };
 };

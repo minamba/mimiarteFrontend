@@ -1,22 +1,34 @@
-import { findRoute, nearestReachable, smoothRoute, densify } from './navGraph';
+import { findRoute, nearestReachable, refineRoute, densify } from './navGraph';
+import { segmentClearance } from './solids';
 import { planMotion, sampleMotion, pointAt, WALK } from './motion';
 
 // Contrôleur UNIQUE de la caméra (classe pure, sans React ni three : testable image par image).
 // Une seule animation à la fois : un nouveau trajet remplace l'ancien, depuis la position et la vitesse COURANTES.
-// Regard : lacet et tangage (pas de roulis), amortis (1 − e^(−λ·dt)) et bornés à 60°/s, ce qui le rend
-// indépendant de la fréquence d'images. Pendant la marche, il vise 1,75 m devant sur le chemin, puis se tourne vers
-// l'œuvre sur les 3 derniers mètres. Le regard libre (glisser) s'ajoute par-dessus sans toucher au trajet.
+// Regard (N1 v2, réglages d'Issa) : lacet et tangage (pas de roulis), intégrés à pas fixe de 1/120 s (indépendant de la
+// fréquence d'images). Regard de marche : vitesse angulaire ≤ 38°/s et accélération angulaire ≤ 60°/s² (montée et
+// freinage progressifs) ; au départ d'une œuvre, le regard y reste 0,7 s pendant que le pas démarre. En marche, il vise
+// le point le plus lointain du chemin encore visible (jusqu'à 8 m : il anticipe les virages au lieu de fixer un mur),
+// puis l'œuvre dès qu'elle est en vue directe à moins de 7 m (pleinement à 4 m), et toujours sur les 3 derniers mètres.
+// Le regard libre (glisser) s'ajoute par-dessus sans toucher au trajet ; le total reste ≤ 60°/s.
 
 const DEG = Math.PI / 180;
 export const LOOK = Object.freeze({
-  maxRate: 60 * DEG,        // vitesse angulaire maximale de la caméra (rad/s)
+  maxRate: 60 * DEG,        // vitesse angulaire maximale de la caméra, regard libre compris (rad/s)
+  walkRate: 38 * DEG,       // vitesse angulaire maximale du regard de marche (rad/s)
+  angAccel: 60 * DEG,       // accélération angulaire maximale du regard de marche (rad/s²)
   lambda: 4,                // amortissement du regard de marche
   dragLambda: 12,           // amortissement du regard libre
-  ahead: 1.75,              // point visé devant sur le chemin (m)
+  ahead: 1.75,              // point visé au plus près devant sur le chemin (m)
+  lookAhead: 8,             // anticipation : point du chemin visible le plus lointain, jusqu'à 8 m (m)
+  artSee: 7,                // l'œuvre visée attire le regard dès qu'elle est en vue directe à moins de 7 m…
+  artFull: 4,               // …et le retient pleinement à 4 m
+  departHold: 0.7,          // au départ d'une œuvre, le regard y reste 0,7 s (s)
   turnZone: 3,              // derniers mètres : le regard passe à l'œuvre
   pitchMax: 25 * DEG,       // tangage borné (regard libre)
   recenterAfter: 4,         // secondes sans geste avant le retour vers l'œuvre
   arriveTolerance: 0.5 * DEG,
+  arriveRate: 2 * DEG,      // arrivée : regard posé (écart ≤ 0,5°) et quasi immobile (≤ 2°/s)
+  step: 1 / 120,            // pas d'intégration du regard (s)
 });
 
 const wrap = (a) => { let x = a % (2 * Math.PI); if (x > Math.PI) x -= 2 * Math.PI; if (x < -Math.PI) x += 2 * Math.PI; return x; };
@@ -44,6 +56,8 @@ export class NavController {
     this.yaw = 0; this.pitch = 0; this.fov = 50;
     this.offset = { yaw: 0, pitch: 0 }; this.offsetGoal = { yaw: 0, pitch: 0 };
     this.sinceGesture = Infinity; this.dragging = false;
+    this.rate = { yaw: 0, pitch: 0 };   // vitesse angulaire du regard de marche (rad/s)
+    this.hold = 0;
     this.target = null; this.motion = null; this.time = 0; this.speed = 0;
     this.state = 'vide';     // vide | arret | marche | bloque
     this.arrivedView = undefined;
@@ -60,7 +74,7 @@ export class NavController {
     this.position = target.position.slice();
     const a = anglesOf(target.position, target.lookAt);
     this.yaw = a.yaw; this.pitch = a.pitch; this.fov = target.fov ?? this.fov;
-    this.motion = null; this.speed = 0; this.state = 'arret';
+    this.motion = null; this.speed = 0; this.state = 'arret'; this.rate = { yaw: 0, pitch: 0 }; this.hold = 0;
     this.pendingArrival = target.view;
     return { status: 'saut' };
   }
@@ -83,7 +97,7 @@ export class NavController {
       this.state = this.motion ? this.state : 'bloque';
       return { status: 'bloque', proposal: this.graph ? nearestReachable(this.graph, from, target.position) : null };
     }
-    const smooth = route.prefix ? this.joinPrefix(route) : this.graph ? smoothRoute(route.points, this.graph.index, { radius: this.graph.radius }) : { points: densify(route.points), nodes: [0], smoothed: false };
+    const smooth = route.prefix ? this.joinPrefix(route) : this.graph ? refineRoute(route.points, this.graph) : { points: densify(route.points), nodes: [0], smoothed: false };
     this.routes += 1;
     this.target = target;
     this.route = { ...route, smoothed: smooth.smoothed, points: smooth.points };
@@ -93,6 +107,10 @@ export class NavController {
     });
     this.fromFov = this.fov;
     this.time = 0;
+    // Départ d'une œuvre (à l'arrêt) : le regard y reste un instant pendant que le pas démarre.
+    this.hold = this.state === 'arret' ? this.look.departHold : 0;
+    this.holdGoal = { yaw: this.yaw, pitch: this.pitch };
+    this.lookCache = new Map();
     this.state = 'marche';
     this.arrivedView = undefined;
     this.pendingArrival = null;
@@ -119,7 +137,7 @@ export class NavController {
   }
 
   joinPrefix(route) {
-    const tail = smoothRoute(route.rest.points, this.graph.index, { radius: this.graph.radius });
+    const tail = refineRoute(route.rest.points, this.graph);
     const points = [...route.prefix, ...tail.points.slice(1)];
     return { points, nodes: [0, ...tail.nodes.map((k) => k + route.prefix.length - 1)], smoothed: tail.smoothed, joined: true };
   }
@@ -138,52 +156,120 @@ export class NavController {
 
   dragEnd() { this.dragging = false; this.sinceGesture = 0; }
 
+  // ------------------------------------------------------------ regard de marche
+
+  // Ligne de vue horizontale dégagée (à hauteur des yeux, tranche des solides) entre deux points three.
+  sees(from, to) {
+    if (!this.graph?.index) return true;
+    return segmentClearance(this.graph.index, [from[0], from[2]], [to[0], to[2]], 0.03, 0.02).distance >= 0.02;
+  }
+
+  // Point visé en marche à l'abscisse s : le point du chemin le plus lointain encore visible (pas de 0,5 m, jusqu'à
+  // lookAhead), au moins `ahead` devant. Mis en cache par tranche de 0,25 m du chemin en cours (déterministe).
+  lookPoint(s, position) {
+    const L = this.look; const m = this.motion;
+    const key = Math.round(s / 0.25);
+    if (this.lookCache.has(key)) return this.lookCache.get(key);
+    let best = pointAt(m, s + L.ahead);
+    for (let d = L.ahead + 0.5; d <= L.lookAhead + 1e-9 && s + d - 0.5 < m.length; d += 0.5) {
+      const q = pointAt(m, s + d);
+      if (!this.sees(position, q)) break;
+      best = q;
+    }
+    this.lookCache.set(key, best);
+    return best;
+  }
+
+  // But du regard de base pendant la marche (lacet, tangage).
+  walkGoal(sample, final) {
+    const L = this.look; const m = this.motion; const p = sample.position;
+    if (this.time < this.hold) return this.holdGoal;
+    const remaining = m.length - sample.s;
+    const q = this.lookPoint(sample.s, p);
+    const walk = Math.hypot(q[0] - p[0], q[2] - p[2]) > 0.2 ? { yaw: anglesOf(p, q).yaw, pitch: 0 } : { yaw: this.yaw, pitch: this.pitch };
+    // L'œuvre visée, dès qu'elle est en vue directe (et pas dans le dos du visiteur).
+    const art = this.target.lookAt;
+    const d = Math.hypot(art[0] - p[0], art[2] - p[2]);
+    let wArt = 0;
+    if (d < L.artSee) {
+      const k = Math.min(1, 0.3 / Math.max(d, 1e-6));
+      const front = [art[0] + (p[0] - art[0]) * k, art[1], art[2] + (p[2] - art[2]) * k];
+      if (this.sees(p, front)) {
+        const toArt = anglesOf(p, art);
+        const off = Math.abs(wrap(toArt.yaw - walk.yaw));
+        const facing = Math.max(0, Math.min(1, (110 * DEG - off) / (40 * DEG)));   // 1 jusqu'à 70°, 0 au-delà de 110°
+        wArt = Math.max(0, Math.min(1, (L.artSee - d) / (L.artSee - L.artFull))) * facing;
+      }
+    }
+    const looking = blend(walk, anglesOf(p, art), wArt);
+    const wEnd = remaining >= L.turnZone ? 0 : 1 - remaining / L.turnZone;
+    return blend(looking, final, wEnd);
+  }
+
+  // Un pas fixe h du regard de base : vitesse vers le but bornée (walkRate, freinage √(2·α·écart)), accélération ≤ α.
+  stepGaze(goal, h) {
+    const L = this.look;
+    const ey = wrap(goal.yaw - this.yaw); const ep = goal.pitch - this.pitch;
+    const err = Math.hypot(ey, ep);
+    let vy = 0; let vp = 0;
+    if (err > 1e-9) {
+      const speed = Math.min(L.lambda * err, L.walkRate, Math.sqrt(2 * L.angAccel * err));
+      vy = (ey / err) * speed; vp = (ep / err) * speed;
+    }
+    let ay = vy - this.rate.yaw; let ap = vp - this.rate.pitch;
+    const a = Math.hypot(ay, ap); const amax = L.angAccel * h;
+    if (a > amax) { ay *= amax / a; ap *= amax / a; }
+    this.rate = { yaw: this.rate.yaw + ay, pitch: this.rate.pitch + ap };
+    return { yaw: this.rate.yaw * h, pitch: this.rate.pitch * h };
+  }
+
   // ------------------------------------------------------------ image
   /**
-   * Avance de dt secondes. @returns { position, yaw, pitch, fov, direction, arrived (vue ou undefined), moving }
+   * Avance de dt secondes (intégration à pas fixe ≤ 1/120 s). @returns { position, yaw, pitch, fov, direction,
+   * arrived (vue ou undefined), moving }
    */
   update(dt) {
     if (!this.position || !this.target) return null;
     const L = this.look;
     let arrived;
-    let goal;
     const final = anglesOf(this.target.position, this.target.lookAt);
-    if (this.state === 'marche' && this.motion) {
-      this.time += dt;
-      const s = sampleMotion(this.motion, this.time);
-      this.position = s.position; this.speed = s.speed;
-      const remaining = this.motion.length - s.s;
-      const aheadPoint = pointAt(this.motion, s.s + L.ahead);
-      const walkDir = Math.hypot(aheadPoint[0] - s.position[0], aheadPoint[2] - s.position[2]) > 0.2
-        ? { yaw: anglesOf(s.position, aheadPoint).yaw, pitch: 0 } : { yaw: this.yaw, pitch: this.pitch };
-      const w = remaining >= L.turnZone ? 0 : 1 - remaining / L.turnZone;
-      goal = blend(walkDir, final, w);
-      const k = this.motion.length > 0 ? s.s / this.motion.length : 1;
-      this.fov = this.fromFov + ((this.target.fov ?? this.fromFov) - this.fromFov) * k;
-      if (s.done) { this.motion = null; this.speed = 0; this.state = 'arret'; this.pendingArrival = this.target.view; }
-    } else {
-      goal = final;
-    }
+    const n = Math.max(1, Math.ceil(dt / L.step - 1e-9)); const h = dt / n;
+    for (let sub = 0; sub < n; sub += 1) {
+      let goal = final;
+      if (this.state === 'marche' && this.motion) {
+        this.time += h;
+        const smp = sampleMotion(this.motion, this.time);
+        this.position = smp.position; this.speed = smp.speed;
+        goal = this.walkGoal(smp, final);
+        const k = this.motion.length > 0 ? smp.s / this.motion.length : 1;
+        this.fov = this.fromFov + ((this.target.fov ?? this.fromFov) - this.fromFov) * k;
+        if (smp.done) { this.motion = null; this.speed = 0; this.state = 'arret'; this.pendingArrival = this.target.view; }
+      }
+      // Regard de base (borné, progressif) + regard libre (amorti) ; le total reste ≤ maxRate.
+      const dB = this.stepGaze(goal, h);
+      this.sinceGesture += h;
+      if (!this.dragging && this.sinceGesture >= L.recenterAfter) this.offsetGoal = { yaw: 0, pitch: 0 };
+      let dO = {
+        yaw: wrap(this.offsetGoal.yaw - this.offset.yaw) * (1 - Math.exp(-L.dragLambda * h)),
+        pitch: (this.offsetGoal.pitch - this.offset.pitch) * (1 - Math.exp(-L.dragLambda * h)),
+      };
+      const cap = L.maxRate * h;
+      if (Math.hypot(dB.yaw + dO.yaw, dB.pitch + dO.pitch) > cap) {
+        // on réduit le regard libre seulement (le regard de base est déjà borné à walkRate < maxRate)
+        let lo = 0; let hi = 1;
+        for (let it = 0; it < 20; it += 1) { const mid = (lo + hi) / 2; if (Math.hypot(dB.yaw + dO.yaw * mid, dB.pitch + dO.pitch * mid) > cap) hi = mid; else lo = mid; }
+        dO = { yaw: dO.yaw * lo, pitch: dO.pitch * lo };
+      }
+      this.yaw = wrap(this.yaw + dB.yaw); this.pitch += dB.pitch;
+      this.offset.yaw = wrap(this.offset.yaw + dO.yaw); this.offset.pitch += dO.pitch;
 
-    // Regard de marche (amorti) + regard libre (amorti), puis borne commune à 60°/s.
-    const dB = { yaw: wrap(goal.yaw - this.yaw) * (1 - Math.exp(-L.lambda * dt)), pitch: (goal.pitch - this.pitch) * (1 - Math.exp(-L.lambda * dt)) };
-    this.sinceGesture += dt;
-    if (!this.dragging && this.sinceGesture >= L.recenterAfter) this.offsetGoal = { yaw: 0, pitch: 0 };
-    const dO = {
-      yaw: wrap(this.offsetGoal.yaw - this.offset.yaw) * (1 - Math.exp(-L.dragLambda * dt)),
-      pitch: (this.offsetGoal.pitch - this.offset.pitch) * (1 - Math.exp(-L.dragLambda * dt)),
-    };
-    const total = Math.hypot(dB.yaw + dO.yaw, dB.pitch + dO.pitch);
-    const cap = L.maxRate * dt;
-    const scale = total > cap ? cap / total : 1;
-    this.yaw = wrap(this.yaw + dB.yaw * scale); this.pitch += dB.pitch * scale;
-    this.offset.yaw = wrap(this.offset.yaw + dO.yaw * scale); this.offset.pitch += dO.pitch * scale;
-
-    // Arrivée = position atteinte ET regard de base posé sur l'œuvre (le regard libre ne la retarde pas).
-    if (this.pendingArrival !== null && this.state === 'arret'
-      && Math.abs(wrap(final.yaw - this.yaw)) < L.arriveTolerance && Math.abs(final.pitch - this.pitch) < L.arriveTolerance) {
-      this.yaw = final.yaw; this.pitch = final.pitch;
-      arrived = this.pendingArrival; this.arrivedView = arrived; this.pendingArrival = null;
+      // Arrivée = position atteinte ET regard de base posé sur l'œuvre (le regard libre ne la retarde pas).
+      // (sans à-coup : le regard finit sa course à vitesse quasi nulle, il n'est pas recalé d'un bloc)
+      if (this.pendingArrival !== null && this.state === 'arret'
+        && Math.abs(wrap(final.yaw - this.yaw)) < L.arriveTolerance && Math.abs(final.pitch - this.pitch) < L.arriveTolerance
+        && Math.hypot(this.rate.yaw, this.rate.pitch) < L.arriveRate) {
+        arrived = this.pendingArrival; this.arrivedView = arrived; this.pendingArrival = null;
+      }
     }
     const yaw = this.yaw + this.offset.yaw;
     const pm = L.pitchMax;
