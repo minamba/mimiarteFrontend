@@ -14,6 +14,8 @@ export const addArtwork = (data) => axios.post(url, data);
 export const updateArtwork = (data) => axios.put(url, data);
 export const deleteArtwork = (id) => axios.delete(`${url}/${id}`);
 export const reorderArtworks = (collectionId, ids) => axios.put(`${url}/order`, { collectionId, ids });
+// « À l'honneur » (admin) : une seule œuvre à la fois ; on = false la retire.
+export const setArtworkHonor = (id, on = true) => axios.put(`${url}/${id}/honor`, { on });
 
 // Image de l'œuvre : le fichier, sa description et ses dimensions réelles (proportions du tableau).
 export const uploadArtworkImage = (id, { blob, width, height }, alt) => {

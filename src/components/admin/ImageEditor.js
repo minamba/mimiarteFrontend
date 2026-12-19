@@ -10,8 +10,8 @@ import { saveMedia, saveMediaSettings, clearMediaStatus, slotId } from '../../li
 // Proportions estimées de l'emplacement (remplacées par la mesure réelle dès que l'aperçu est chargé).
 const VARIANTS = {
   hero: { scrollTo: '.hero', offset: 0, measure: '.hero', aspect: { desktop: 1440 / 830, mobile: 390 / 776 } },
-  card: { scrollTo: '.collections', offset: 70, measure: '.collection-card', aspect: { desktop: 4 / 3, mobile: 4 / 3 } },
-  featured: { scrollTo: '.featured', offset: 70, measure: '.featured__safe', aspect: { desktop: 16 / 9, mobile: 390 / 300 } },
+  card: { scrollTo: '.hcol', offset: 70, measure: '.hcol__card', aspect: { desktop: 1.13, mobile: 1.45 } },
+  featured: { scrollTo: '.hfeat', offset: 70, measure: '.hfeat__media', aspect: { desktop: 1.27, mobile: 390 / 254 } },
   // Page de connexion : servie par le serveur d'identité (autre origine), aperçu de la vraie page.
   login: {
     scrollTo: null, offset: 0, measure: '.auth__bg', aspect: { desktop: 16 / 9, mobile: 390 / 304 },

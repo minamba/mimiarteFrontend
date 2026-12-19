@@ -42,8 +42,3 @@ export const featuredCollection = {
   placeholder: 'alluvions',
   alt: tk('Laisse de crue, œuvre de la collection Alluvions : une ligne bleu nuit granuleuse monte en diagonale entre des lavis crème et des couches ocre et vert-de-gris'),
 };
-
-export const quote = {
-  text: tk('Une sélection d’œuvres contemporaines pour des intérieurs qui ont du caractère.'),
-  signature: [tk('La sélection'), 'Mimiarte'],
-};

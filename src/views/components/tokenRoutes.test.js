@@ -16,9 +16,10 @@ jest.mock('../../components', () => {
   const Empty = () => null;
   return {
     Navbar: Empty, Hero: Empty, CollectionsSection: Empty, FeaturedCollection: Empty, ExhibitionsSection: Empty,
-    QuoteSection: Empty, Footer: Empty, ComingSoon: () => <p>introuvable</p>,
+    Footer: Empty, ComingSoon: () => <p>introuvable</p>,
   };
 });
+jest.mock('../../components/home/HomeSections', () => ({ SelectionSection: () => null, ArtAtHome: () => null, VisitBanner: () => null, CraftSection: () => null }));
 jest.mock('../../components/orders/TrackOrderPage', () => () => <p>page-suivi</p>);
 jest.mock('../../components/reviews/ReviewOrderPage', () => ({ mode }) => <p>{`page-avis-${mode}`}</p>);
 jest.mock('../../components/site/UnsubscribePage', () => () => <p>page-desinscription</p>);

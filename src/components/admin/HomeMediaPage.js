@@ -63,7 +63,7 @@ const HomeMediaPage = () => {
 
       <h2 className="asection">Couvertures des collections</h2>
       <p className="asection__sub">
-        Les {HOME_COLLECTION_COUNT} premières collections apparaissent sur l’accueil. Format paysage conseillé (4:3), 1200 px de large.
+        Les {HOME_COLLECTION_COUNT} premières collections apparaissent sur l’accueil. Vignette presque carrée (environ 9:8), 1200 px de large.
       </p>
       {collections.loading && !collections.loaded && <p className="state">Chargement des collections…</p>}
       <div className="slots">
@@ -71,7 +71,7 @@ const HomeMediaPage = () => {
           <ImageSlot
             key={c.id}
             slot={{ type: 'collection', id: c.id }}
-            measureSelector={`.collections__item--${i + 1} .collection-card`}
+            measureSelector={`.hcol__item--${i + 1} .hcol__card`}
             title={c.name}
             variant="card"
             label={c.name}

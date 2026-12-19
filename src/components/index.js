@@ -3,7 +3,6 @@ export { default as Hero } from './Hero';
 export { default as CollectionsSection } from './CollectionsSection';
 export { default as FeaturedCollection } from './FeaturedCollection';
 export { default as ExhibitionsSection } from './ExhibitionsSection';
-export { default as QuoteSection } from './QuoteSection';
 export { default as Footer } from './Footer';
 export { default as ComingSoon } from './ComingSoon';
 export { default as Logo } from './Logo';

@@ -1,11 +1,10 @@
+import { useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from '../lib/i18n/router';
 import { mediaUrl } from '../lib/images/media';
 import ArtImage from './ArtImage';
-import { useRef } from 'react';
-import useParallax from '../lib/hooks/useParallax';
-import useWideImage, { useImageRatio } from '../lib/hooks/useWideImage';
 import Icon from './Icons';
+import useReveal from '../lib/hooks/useReveal';
 import { featuredCollection as f } from '../lib/content/homeContent';
 import { useT } from '../lib/i18n/I18nProvider';
 
@@ -17,6 +16,8 @@ const clip = (text, max = 220) => {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 40)).replace(/[,;:.]$/, '')}…`;
 };
 
+// Accueil · « Collection à la une » : image à gauche, texte à droite sur fond sombre.
+// Classes hfeat / hfeat__media : mesurées par l'éditeur d'images de l'admin (ImageEditor) — garder les noms.
 const FeaturedCollection = () => {
   const t = useT();
   const custom = useSelector((s) => s.media.homeImages.featured);
@@ -37,37 +38,29 @@ const FeaturedCollection = () => {
   // n'est pas encore publiée, pas de lien vers une page qui ne la montre pas).
   const exhibition = showcase ? showcase.slug : f.exhibition;
   const alt = preview?.alt || (banner ? custom?.altText : null) || (cover ? showcase.coverAlt || showcase.name : null) || t(f.alt);
-  const parallaxRef = useParallax();
-  const safeRef = useRef(null);
-  const wide = useWideImage(safeRef, image);
-  const ratio = useImageRatio(image);   // sur téléphone, la zone prend les proportions exactes de la photo
+  const collectionUrl = showcase ? `/collections/${slug}` : f.cta.to;
+  const ref = useRef(null);
+  useReveal(ref, [title]);
 
   return (
-  <section className="featured featured--parallax" aria-labelledby="featured-title" ref={parallaxRef}>
-    <div className="featured__media" style={ratio ? { '--img-ratio': ratio } : undefined}>
-      {/* Fond flouté tiré de la même image : comble les bords quand le tableau est affiché en entier */}
-      {image && <div className="featured__backdrop" style={{ backgroundImage: `url("${image}")` }} aria-hidden="true" />}
-      {/* Zone sûre : s'arrête avant le coin du panneau noir, pour ne jamais cacher une partie du tableau */}
-      <div className={`featured__safe ${wide ? 'is-wide' : ''}`} ref={safeRef}>
-        <ArtImage image={image} placeholder={showcase ? slug : f.placeholder} alt={alt} framing={framing} />
+    <section className="hfeat" aria-labelledby="featured-title" ref={ref}>
+      <div className="hfeat__media">
+        <ArtImage image={image} placeholder={showcase ? slug : f.placeholder} alt={alt} framing={framing} className="hfeat__img" />
       </div>
-    </div>
-    <div className="featured__body">
-      <p className="eyebrow eyebrow--line">{showcase ? t('Collection à la une') : t(f.eyebrow)}</p>
-      <h2 id="featured-title" className="featured__title">{title}</h2>
-      {text && <p className="featured__text">{text}</p>}
-      <div className="featured__actions">
-        {exhibition && (
-          <Link to={`/expositions/${exhibition}`} className="btn btn--gold">
-            <Icon name="cube" size={18} /> {t('Entrer dans l’exposition')}
-          </Link>
-        )}
-        <Link to={showcase ? `/collections/${slug}` : f.cta.to} className="btn btn--outline">
-          {t(f.cta.label)} <Icon name="arrowRight" size={18} className="btn__arrow" />
-        </Link>
+      <div className="hwriting" data-reveal>
+        <p className="eyebrow">{showcase ? t('Collection à la une') : t(f.eyebrow)}</p>
+        <h2 id="featured-title" className="htitle hfeat__title"><em>{title}</em></h2>
+        {text && <p>{text}</p>}
+        <div className="hfeat__actions">
+          <Link to={collectionUrl} className="btn btn--gold">{t(f.cta.label)}</Link>
+          {exhibition && (
+            <Link to={`/expositions/${exhibition}`} className="btn btn--outline hfeat__expo">
+              <Icon name="cube" size={18} /> {t('Entrer dans l’exposition')}
+            </Link>
+          )}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
   );
 };
 

@@ -55,7 +55,7 @@ test('Api vide : ni grille ni menu ni exposition, donc aucun lien vers une colle
   expect(exhibitionList([], {}, [])).toEqual([]);
   renderWith(<CollectionsSection />, []);
   expect(screen.getByRole('heading', { name: /Collections/ })).toBeInTheDocument();
-  expect(document.querySelector('.collections__grid')).toBeNull();
+  expect(document.querySelector('.hcol__grid')).toBeNull();
   expect(document.querySelector('a[href^="/collections/"]')).toBeNull();
 });
 

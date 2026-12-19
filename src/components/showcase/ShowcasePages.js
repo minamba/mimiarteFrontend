@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from '../../lib/i18n/router';
 import ArtImage from '../ArtImage';
@@ -7,9 +7,8 @@ import ArtworkGrid from './ArtworkGrid';
 import { fetchArtworks } from '../../lib/actions/artworkActions';
 import { fetchCollections } from '../../lib/actions/collectionActions';
 import { homeCollections } from '../../lib/content/homeData';
-import { getBestSellers } from '../../lib/api/artworkApi';
 import useFavorites from '../../lib/hooks/useFavorites';
-import { NEW_PERIOD_DAYS, bestSellerList, favoriteArtworks, newArtworks } from './showcaseData';
+import { favoriteArtworks } from './showcaseData';
 import { useT } from '../../lib/i18n/I18nProvider';
 
 // Œuvres publiées (store « artwork »), chargées une fois.
@@ -87,56 +86,6 @@ export const CollectionsIndexPage = () => {
   );
 };
 
-// ------------------------------------------------------------------------------------------- Nouveautés
-export const NewArtworksPage = () => {
-  const t = useT();
-  const artworks = useArtworks();
-  useTitle(t('Nouveautés'));
-  const works = useMemo(() => newArtworks(artworks.items), [artworks.items]);
-
-  return (
-    <section className="showcase container">
-      <ShowcaseHead eyebrow={t('Fraîchement accrochées')} title={t('Les')} accent={t('nouveautés')}
-        text={t('Les dernières œuvres entrées dans la galerie ces {days} derniers jours.', { days: NEW_PERIOD_DAYS })} count={works.length} />
-      {!artworks.loaded && <p className="cpage__empty">{t('Chargement des œuvres…')}</p>}
-      {artworks.loaded && works.length === 0 && <Empty><p>{t('De nouvelles œuvres arrivent très bientôt.')}</p></Empty>}
-      {works.length > 0 && <ArtworkGrid works={works} label={t('Nouveautés')} />}
-    </section>
-  );
-};
-
-// ------------------------------------------------------------------------------------------- Best-sellers
-export const BestSellersPage = () => {
-  const t = useT();
-  const artworks = useArtworks();
-  const [ranking, setRanking] = useState(undefined);   // undefined : en cours ; null : indisponible
-  useEffect(() => {
-    let alive = true;
-    getBestSellers().then(({ data }) => alive && setRanking(data)).catch(() => alive && setRanking(null));
-    return () => { alive = false; };
-  }, []);
-
-  const { mode, works } = useMemo(() => bestSellerList(artworks.items, ranking), [artworks.items, ranking]);
-  const ranked = mode === 'ventes';
-  useTitle(ranked ? t('Best-sellers') : t('Nos coups de cœur'));
-  const loading = !artworks.loaded || ranking === undefined;
-
-  return (
-    <section className="showcase container">
-      {ranked
-        ? <ShowcaseHead eyebrow={t('Les plus aimées')} title={t('Nos')} accent={t('best-sellers')}
-            text={t('Les œuvres les plus commandées ces {days} derniers jours.', { days: ranking.periodDays ?? 90 })} count={works.length} />
-        : <ShowcaseHead eyebrow={t('Sélection de la galerie')} title={t('Nos')} accent={t('coups de cœur')}
-            text={t('Les œuvres que nous aimons particulièrement en ce moment.')} count={works.length} />}
-      {loading && <p className="cpage__empty">{t('Chargement des œuvres…')}</p>}
-      {!loading && works.length === 0 && <Empty><p>{t('Notre sélection arrive très bientôt.')}</p></Empty>}
-      {!loading && works.length > 0 && (
-        <ArtworkGrid works={works} label={ranked ? t('Best-sellers') : t('Coups de cœur')} badge={ranked ? (_, i) => (i < 3 ? t('N° {n}', { n: i + 1 }) : null) : undefined} />
-      )}
-    </section>
-  );
-};
-
 // ------------------------------------------------------------------------------------------- Favoris
 export const FavoritesPage = () => {
   const t = useT();
@@ -157,3 +106,7 @@ export const FavoritesPage = () => {
     </section>
   );
 };
+
+// Best-sellers et Coups de cœur : pages de la maquette « Sélections » (SelectionPages.js).
+export { BestSellersPage, CoupsDeCoeurPage } from './SelectionPages';
+export { NewArtworksPage } from './NewArtworksPage';

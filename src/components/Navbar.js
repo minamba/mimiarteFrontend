@@ -11,17 +11,22 @@ import { navCollections } from '../lib/content/homeData';
 import { cartCount as countCart } from '../lib/reducers/cartReducer';
 import { useT } from '../lib/i18n/I18nProvider';
 import { tk } from '../lib/i18n/keys';
+import { useOverlayNavRequested } from '../lib/hooks/useOverlayNav';
+import useBestSellers, { hasSales } from '../lib/hooks/useBestSellers';
 
 const links = [
   { to: '/expositions', label: tk('Expositions') },
   { to: '/new', label: tk('Nouveautés') },
-  { to: '/best-sellers', label: tk('Best-sellers') },
 ];
 
 const Navbar = () => {
   const t = useT();
   const { pathname } = useLocation();
   const isHome = splitLangPath(pathname).rest === '/';
+  const overlayRequested = useOverlayNavRequested();
+  // Entrée qui suit les données : « Best-sellers » quand il y a de vraies ventes, sinon « Coups de cœur ».
+  const sales = hasSales(useBestSellers());
+  const navLinks = [...links, sales ? { to: '/best-sellers', label: tk('Best-sellers') } : { to: '/coups-de-coeur', label: tk('Coups de cœur') }];
   const [menuOpen, setMenuOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -62,10 +67,12 @@ const Navbar = () => {
     };
   }, [collectionsOpen]);
 
-  const solid = !isHome || scrolled || menuOpen;
+  // Transparent sur l'accueil et sur toute page qui le demande (grand visuel en haut, ex. page d'une collection).
+  const overlay = isHome || overlayRequested;
+  const solid = !overlay || scrolled || menuOpen;
 
   return (
-    <header className={`navbar ${solid ? 'navbar--solid' : ''} ${isHome ? 'navbar--overlay' : ''} ${scrolled ? 'navbar--scrolled' : ''}`}>
+    <header className={`navbar ${solid ? 'navbar--solid' : ''} ${overlay ? 'navbar--overlay' : ''} ${scrolled ? 'navbar--scrolled' : ''}`}>
       <span className="navbar__shine" aria-hidden="true" />
       <div className="navbar__inner">
         <Logo />
@@ -96,7 +103,7 @@ const Navbar = () => {
               </li>
             </ul>
           </div>
-          {links.map((l) => (
+          {navLinks.map((l) => (
             <NavLink key={l.to} to={l.to} className="navbar__link">
               {t(l.label)}
             </NavLink>

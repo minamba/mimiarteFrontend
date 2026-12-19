@@ -98,9 +98,9 @@ test('cartes de grille : srcset + sizes + chargement différé ; œuvre sans vig
   expect(without).not.toHaveAttribute('sizes');
 });
 
-test('page collection : les cartes ont leur srcset', () => {
+test('page collection : les images des œuvres ont leur srcset', () => {
   const { container } = renderAt('/collections/confluences', '/collections/:slug', <CollectionPage />);
-  const cards = [...container.querySelectorAll('.artcard img.framed__img')];
+  const cards = [...container.querySelectorAll('.cwork__art img')];
   expect(cards.length).toBe(2);
   expect(cards.filter((i) => i.hasAttribute('srcset')).length).toBe(1);
 });

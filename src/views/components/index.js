@@ -6,7 +6,8 @@ import { fetchCollections } from '../../lib/actions/collectionActions';
 import { fetchArtworks } from '../../lib/actions/artworkActions';
 import CollectionPage from '../../components/CollectionPage';
 import ArtworkPage from '../../components/artwork/ArtworkPage';
-import { Navbar, Hero, CollectionsSection, FeaturedCollection, ExhibitionsSection, QuoteSection, Footer, ComingSoon } from '../../components';
+import { Navbar, Hero, CollectionsSection, FeaturedCollection, ExhibitionsSection, Footer, ComingSoon } from '../../components';
+import { SelectionSection, ArtAtHome, VisitBanner, CraftSection } from '../../components/home/HomeSections';
 import ExhibitionPage from '../../components/exhibition/ExhibitionPage';
 import LegalPage from '../../components/legal/LegalPage';
 import { PREFIXED } from '../../lib/i18n/languages';
@@ -14,7 +15,7 @@ import { Navigate as LocalizedNavigate } from '../../lib/i18n/router';
 import { useT } from '../../lib/i18n/I18nProvider';
 import { tk } from '../../lib/i18n/keys';
 import ContactPage from '../../components/contact/ContactPage';
-import { BestSellersPage, CollectionsIndexPage, FavoritesPage, NewArtworksPage } from '../../components/showcase/ShowcasePages';
+import { BestSellersPage, CollectionsIndexPage, CoupsDeCoeurPage, FavoritesPage, NewArtworksPage } from '../../components/showcase/ShowcasePages';
 import AdminLayout from '../../components/admin/AdminLayout';
 import ThemesPage from '../../components/admin/ThemesPage';
 import ThemeFormPage from '../../components/admin/ThemeFormPage';
@@ -97,9 +98,11 @@ const HomePage = () => {
   <>
     <Hero />
     <CollectionsSection />
+    <SelectionSection />
     <FeaturedCollection />
-    <ExhibitionsSection />
-    <QuoteSection />
+    <ArtAtHome />
+    <VisitBanner />
+    <CraftSection />
   </>
   );
 };
@@ -141,6 +144,7 @@ const publicRoutes = (key) => [
       <Route path="artworks/:slug" element={<ArtworkPage />} />
       <Route path="new" element={<NewArtworksPage />} />
       <Route path="best-sellers" element={<BestSellersPage />} />
+      <Route path="coups-de-coeur" element={<CoupsDeCoeurPage />} />
       <Route path="search" element={<ComingSoon title={tk('Recherche')} />} />
       <Route path="wishlist" element={<FavoritesPage />} />
       <Route path="account" element={<AccountLayout />}>

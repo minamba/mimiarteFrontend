@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { I18nProvider } from './lib/i18n/I18nProvider';
 import store from './lib/stores/store';
 import App from './App';
+import ScrollToTop from './components/ScrollToTop';
 import { installNavigationGuard } from './lib/analytics/navigationGuard';
 import './index.css';
 
@@ -16,6 +17,7 @@ root.render(
   <React.StrictMode>
     <Provider store={store}>
       <BrowserRouter>
+        <ScrollToTop />
         <I18nProvider><App /></I18nProvider>
       </BrowserRouter>
     </Provider>

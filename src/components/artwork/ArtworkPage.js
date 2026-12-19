@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Link } from '../../lib/i18n/router';
@@ -9,15 +10,17 @@ import ArtImage from '../ArtImage';
 import Icon from '../Icons';
 import ComingSoon from '../ComingSoon';
 import ZoomViewer from '../ZoomViewer';
+import { PrintGrid } from '../home/HomeSections';
+import galleryImage from '../../assets/login-fond.webp';
 import { ModelRoom, ROOMS, WALLS, dimensionsFor, matCm } from '../exhibition/SituationView';
 import { fetchArtworks } from '../../lib/actions/artworkActions';
 import { fetchCollections } from '../../lib/actions/collectionActions';
 import { addToCart } from '../../lib/actions/cartActions';
 import { toArtwork } from '../../lib/content/exhibitions';
 import { placeholderFor } from '../../lib/content/homeData';
-import { mediaUrl } from '../../lib/images/media';
 import useFavorites from '../../lib/hooks/useFavorites';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
+import useReveal from '../../lib/hooks/useReveal';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, canAddToCart, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 import { ApproxPrice } from '../common/ApproxPrice';
 import ArtworkReviewsSection, { RatingSummaryLink, useArtworkReviews } from '../reviews/ArtworkReviews';
@@ -25,13 +28,28 @@ import {
   FRAME_TONES, DELIVERY_TEXT, defaultSelection, nextSelection, describeSelection, findPrice, sizeLabel,
 } from '../../lib/content/printOptions';
 
-// Vues de la galerie : l'œuvre seule (avec l'encadrement choisi), un détail de la matière, puis deux mises en situation.
-const VIEWS = [
+// Fiche d'une œuvre (maquette « Fiche produit », 19/12/2026) : galerie (œuvre, détail, 3 pièces), options en boutons,
+// histoire de l'œuvre, « L'œuvre chez vous » (pièce, couleur du mur, dimensions), matériaux, avis, exposition, même collection.
+
+const room = (id) => ROOMS.find((r) => r.id === id) ?? ROOMS[0];
+// Vues de la galerie : l'œuvre seule (avec l'encadrement choisi), un détail de la matière, puis trois pièces.
+export const VIEWS = [
   { id: 'oeuvre', label: tk('L’œuvre') },
   { id: 'detail', label: tk('Détail de la matière') },
   { id: 'salon', label: tk('Dans un salon'), room: 'salon' },
   { id: 'chambre', label: tk('Dans une chambre'), room: 'chambre' },
+  { id: 'bureau', label: tk('Dans un bureau'), room: 'bureau' },
 ];
+// Pièces de « L'œuvre chez vous ».
+export const SIM_ROOMS = [
+  { id: 'salon', label: tk('Salon') },
+  { id: 'chambre', label: tk('Chambre') },
+  { id: 'bureau', label: tk('Bureau') },
+  { id: 'salle', label: tk('Salle à manger') },
+];
+// Supports : icône et titre de l'encadrement (la toile a un cadre « flottant », à distance de la toile).
+const SUPPORT_ICON = { papier: 'frame', toile: 'canvas' };
+const RELATED_COUNT = 4;
 
 // L'œuvre accrochée au mur, avec le cadre choisi (noir, chêne, blanc, chêne foncé, aucun) et le passe-partout.
 // Passe-partout : même largeur en cm sur les 4 côtés, convertie en % de la largeur et de la hauteur du cadre.
@@ -39,23 +57,22 @@ const FramedArt = ({ art, tone, mat, longCm = 60 }) => {
   const { w, h } = dimensionsFor(art.ratio, longCm);
   const m = matCm(longCm);
   return (
-  <div className="pdp__wall">
-    <div className={`pdp__frame pdp__frame--${tone} ${mat ? 'has-mat' : ''}`}
-      style={{ '--r': art.ratio, '--mx': `${(m / w) * 100}%`, '--my': `${(m / h) * 100}%` }}>
-      <ArtImage image={art.image} placeholder={art.placeholder} framing={art.framing} alt={art.alt} eager className={`pdp__art art-var-${art.variant}`} />
+    <div className="pdp__wall">
+      <div className={`pdp__frame pdp__frame--${tone} ${mat ? 'has-mat' : ''}`}
+        style={{ '--r': art.ratio, '--mx': `${(m / w) * 100}%`, '--my': `${(m / h) * 100}%` }}>
+        <ArtImage image={art.image} placeholder={art.placeholder} framing={art.framing} alt={art.alt} eager className={`pdp__art art-var-${art.variant}`} />
+      </div>
     </div>
-  </div>
   );
 };
 
-const Viewer = ({ view, art, tone, mat, longCm }) => {
+const Viewer = ({ view, art, tone, mat, longCm, wall, format }) => {
   const t = useT();
   const dummy = useRef(null);
   if (view.room) {
-    const room = ROOMS.find((r) => r.id === view.room) ?? ROOMS[0];
     return (
       <div className="pdp__room">
-        <ModelRoom artwork={art} room={room} wall={WALLS[0]} format={{ long: longCm }} light={1} sceneRef={dummy} frameTone={tone} mat={mat} />
+        <ModelRoom artwork={art} room={room(view.room)} wall={wall} format={format} light={1} sceneRef={dummy} frameTone={tone} mat={mat} />
       </div>
     );
   }
@@ -67,7 +84,48 @@ const Viewer = ({ view, art, tone, mat, longCm }) => {
   return <FramedArt art={art} tone={tone} mat={mat} longCm={longCm} />;
 };
 
-// Fiche d'une œuvre : galerie, options d'impression, prix et ajout au panier.
+// Fenêtre « Guide des tailles » : chaque format dessiné à l'échelle, pour comparer d'un coup d'œil.
+const SizeGuide = ({ sizes, current, onPick, onClose }) => {
+  const t = useT();
+  const { locale } = useFormat();
+  const closeRef = useRef(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeRef.current?.focus();
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; opener?.focus?.(); };
+  }, [onClose]);
+  const max = Math.max(...sizes.map((z) => Math.max(z.widthCm, z.heightCm)));
+  return createPortal(
+    <div className="pdp__modal" onClick={onClose}>
+      <div className="pdp__dialog" role="dialog" aria-modal="true" aria-labelledby="size-guide-title" onClick={(e) => e.stopPropagation()}>
+        <button ref={closeRef} type="button" className="pdp__disc pdp__dialog-close" onClick={onClose} aria-label={t('Fermer')}><Icon name="close" size={20} /></button>
+        <h2 id="size-guide-title">{t('Guide des tailles')}</h2>
+        <p>{t('Largeur × hauteur, en centimètres.')}</p>
+        <ul className="pdp__guide">
+          {sizes.map((z) => (
+            <li key={z.code}>
+              <span className="pdp__guide-box" aria-hidden="true"><i style={{ width: `${(z.widthCm / max) * 80}px`, height: `${(z.heightCm / max) * 80}px` }} /></span>
+              <span className="pdp__guide-size">{sizeLabel(z, locale)}</span>
+              <button type="button" onClick={() => { onPick(z.code); onClose(); }} aria-pressed={z.code === current}>
+                {z.code === current ? t('Sélectionné') : t('Choisir')}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <a className="pdp__guide-link" href="#chez-vous" onClick={onClose}>{t('Comparer dans une pièce')}</a>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+// Coin de cadre dessiné (bouton d'encadrement).
+const Corner = ({ tone }) => <span className={`pdp__corner pdp__corner--${tone}`} aria-hidden="true" />;
+
 const ArtworkPage = () => {
   const t = useT();
   const { money, locale } = useFormat();
@@ -84,6 +142,12 @@ const ArtworkPage = () => {
   const [view, setView] = useState(VIEWS[0]);
   const [zoom, setZoom] = useState(false);
   const [added, setAdded] = useState(false);
+  const [guide, setGuide] = useState(false);
+  const [simRoom, setSimRoom] = useState(SIM_ROOMS[0].id);
+  const [wallId, setWallId] = useState(WALLS[0].id);
+  const touch = useRef(null);
+  const pageRef = useRef(null);
+  const simRef = useRef(null);
 
   useEffect(() => {
     if (!artworks.loaded) dispatch(fetchArtworks());
@@ -94,12 +158,19 @@ const ArtworkPage = () => {
   const collection = raw ? collections.items.find((c) => c.id === raw.collectionId) : null;
   const collectionSlug = raw?.collectionSlug ?? collection?.slug;
   const art = useMemo(() => (raw ? toArtwork(raw, placeholderFor(collectionSlug)) : null), [raw, collectionSlug]);
+  // Dans la même collection : les autres œuvres publiées (ordre de l'admin), 4 au plus.
+  const related = useMemo(() => (raw ? artworks.items
+    .filter((a) => a.collectionId === raw.collectionId && a.slug !== raw.slug && a.isPublished !== false && a.imagePath)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .slice(0, RELATED_COUNT)
+    .map((a, i) => toArtwork(a, placeholderFor(collectionSlug), i)) : []), [artworks.items, raw, collectionSlug]);
   // Avis clients publiés sur cette œuvre (note près du titre, section en bas, données structurées).
   const reviews = useArtworkReviews(raw?.id);
+  useReveal(pageRef, [slug, Boolean(art), related.length]);
 
   useEffect(() => { document.title = art ? `${art.title} · Mimiarte` : t('Œuvre · Mimiarte'); }, [art, t]);
   // Nouvelle œuvre : vue par défaut ; nouvelle offre : version de base sélectionnée.
-  useEffect(() => { setView(VIEWS[0]); setAdded(false); }, [slug]);
+  useEffect(() => { setView(VIEWS[0]); setAdded(false); setGuide(false); }, [slug]);
   // Choix de départ : celui venu de l'exposition (« Acheter ce modèle ») s'il est valide, sinon la version de base.
   useEffect(() => {
     if (!offer?.supports?.length) { setSel(null); return; }
@@ -120,6 +191,9 @@ const ArtworkPage = () => {
     return () => clearTimeout(id);
   }, [added]);
 
+  const step = useCallback((d) => setView((v) => VIEWS[(VIEWS.findIndex((x) => x.id === v.id) + d + VIEWS.length) % VIEWS.length]), []);
+  const closeGuide = useCallback(() => setGuide(false), []);
+
   if (!art) {
     return artworks.loaded
       ? <ComingSoon title={t('Œuvre introuvable')} />
@@ -129,14 +203,20 @@ const ArtworkPage = () => {
   const ready = Boolean(offer && sel && offer.supports.length);
   const choice = ready ? describeSelection(offer, sel) : null;
   const price = ready ? findPrice(offer, sel) : null;
+  const priceNoMat = ready ? findPrice(offer, { ...sel, mat: null }) : null;
   const matPrice = ready && choice.size?.matAllowed && choice.support.mats.length
     ? findPrice(offer, { ...sel, mat: choice.support.mats[0].code }) : null;
   const tone = FRAME_TONES[sel?.frame] ?? 'black';
   const longCm = choice?.size ? Math.max(choice.size.widthCm, choice.size.heightCm) : 60;
+  const format = choice?.size ? { long: longCm, label: sizeLabel(choice.size, locale) } : { long: longCm, hidden: true };
+  const wall = WALLS.find((w) => w.id === wallId) ?? WALLS[0];
   const collectionName = raw.collectionName ?? collection?.name;
-  const cover = collection?.coverImagePath ? mediaUrl(collection.coverImagePath) : null;
   const set = (patch) => { setSel((s) => nextSelection(offer, s, patch)); setAdded(false); };
-  const viewerProps = { art, tone, mat: Boolean(sel?.mat), longCm };
+  const viewerProps = { art, tone, mat: Boolean(sel?.mat), longCm, wall, format };
+  // Histoire : la description sans sa première phrase (déjà affichée sous le titre), en paragraphes.
+  const lead = art.note || art.description;
+  const rest = art.description && art.note && art.description.startsWith(art.note) ? art.description.slice(art.note.length) : art.description;
+  const story = (rest || '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
 
   const add = () => {
     if (price == null || !canAddToCart(site)) return;   // maintenance : l'ajout reste permis (le paiement, non)
@@ -154,8 +234,25 @@ const ArtworkPage = () => {
     setAdded(true);
   };
 
+  const sizeButtons = (className) => (
+    <div className={`pdp__choices pdp__choices--sizes ${className ?? ''}`}>
+      {choice.support.sizes.map((z) => (
+        <button key={z.code} type="button" className="pdp__opt" aria-pressed={z.code === sel.size} onClick={() => set({ size: z.code })}>
+          {sizeLabel(z, locale)}
+        </button>
+      ))}
+    </div>
+  );
+  const onSwipeEnd = (e) => {
+    const x0 = touch.current;
+    touch.current = null;
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 55) step(dx < 0 ? 1 : -1);
+  };
+
   return (
-    <div className="pdp container">
+    <div className="pdp" ref={pageRef}>
       <nav className="pdp__crumbs" aria-label={t('Fil d’Ariane')}>
         <Link to="/">{t('Accueil')}</Link><span aria-hidden="true">›</span>
         <Link to="/collections">{t('Collections')}</Link><span aria-hidden="true">›</span>
@@ -163,22 +260,23 @@ const ArtworkPage = () => {
         <span aria-current="page">{art.title}</span>
       </nav>
 
-      <div className="pdp__grid">
+      <section id="offre" className="pdp__offer" aria-labelledby="artwork-title">
         {/* ---------------- Galerie */}
         <div className="pdp__gallery">
-          <div className="pdp__stage">
-            <Viewer view={view} {...viewerProps} />
-            <button type="button" className={`pdp__fav ${isFavorite(art.slug) ? 'is-on' : ''}`} onClick={() => toggle(art.slug)}
-              aria-pressed={isFavorite(art.slug)} aria-label={isFavorite(art.slug) ? t('Retirer des favoris') : t('Ajouter aux favoris')}>
-              <Icon name="heart" />
+          <div className="pdp__stage" onKeyDown={(e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }}
+            onTouchStart={(e) => { touch.current = e.touches[0].clientX; }} onTouchEnd={onSwipeEnd}>
+            <button type="button" className="pdp__view" onClick={() => setZoom(true)} aria-label={t('Agrandir : {view}', { view: t(view.label) })}>
+              <Viewer view={view} {...viewerProps} />
             </button>
-            {art.image && (
-              <button type="button" className="pdp__zoom" onClick={() => setZoom(true)} aria-label={t('Agrandir : {view}', { view: t(view.label) })}>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
-                </svg>
-              </button>
-            )}
+            <button type="button" className={`pdp__disc pdp__fav ${isFavorite(art.slug) ? 'is-on' : ''}`} onClick={() => toggle(art.slug)}
+              aria-pressed={isFavorite(art.slug)} aria-label={isFavorite(art.slug) ? t('Retirer des favoris') : t('Ajouter aux favoris')}>
+              <Icon name="heart" size={20} />
+            </button>
+            <button type="button" className="pdp__disc pdp__zoom" onClick={() => setZoom(true)} aria-label={t('Plein écran')}>
+              <Icon name="overview" size={20} />
+            </button>
+            <button type="button" className="pdp__nav pdp__nav--prev" onClick={() => step(-1)} aria-label={t('Image précédente')}><Icon name="chevronLeft" size={18} /></button>
+            <button type="button" className="pdp__nav pdp__nav--next" onClick={() => step(1)} aria-label={t('Image suivante')}><Icon name="chevronRight" size={18} /></button>
           </div>
 
           <div className="pdp__thumbs" role="group" aria-label={t('Vues de l’œuvre')}>
@@ -191,42 +289,21 @@ const ArtworkPage = () => {
               </button>
             ))}
           </div>
-
-          <div className="pdp__acc">
-            <details open>
-              <summary>{t('À propos de l’œuvre')}</summary>
-              <div className="pdp__acc-body">
-                {art.description ? art.description.split(/\n+/).map((p) => <p key={p}>{p}</p>) : <p>{t('Une œuvre de la collection {name}.', { name: collectionName })}</p>}
-                {raw.technique && <p className="pdp__muted">{t('Technique :')} {t(raw.technique)}</p>}
-                {choice && <p className="pdp__muted">{t(choice.support.label)} : {t(choice.support.description)}</p>}
-              </div>
-            </details>
-            <details>
-              <summary>{t('Matériaux et finitions')}</summary>
-              <div className="pdp__acc-body">
-                {offer?.supports.map((s) => <p key={s.code}><strong>{t(s.label)}.</strong> {t(s.description)}</p>)}
-                <p className="pdp__muted">{t('Passe-partout : il fait partie du format du cadre ; l’image est donc un peu plus petite que les dimensions annoncées.')}</p>
-              </div>
-            </details>
-            <details>
-              <summary>{t('Livraison et retours')}</summary>
-              <div className="pdp__acc-body">
-                {DELIVERY_TEXT.map((text) => <p key={text}>{t(text)}</p>)}
-              </div>
-            </details>
-          </div>
+          <a className="pdp__try" href="#chez-vous"><Icon name="sofa" size={20} /> {t('Voir l’œuvre chez vous')}</a>
         </div>
 
         {/* ---------------- Informations et achat */}
         <div className="pdp__info">
-          {collectionName && <p className="eyebrow eyebrow--line pdp__eyebrow">{t('Collection {name}', { name: collectionName })}</p>}
-          <h1 className="pdp__title">{art.title}</h1>
+          {collectionSlug
+            ? <Link to={`/collections/${collectionSlug}`} className="eyebrow pdp__eyebrow">{t('Collection {name}', { name: collectionName })}</Link>
+            : collectionName && <p className="eyebrow pdp__eyebrow">{t('Collection {name}', { name: collectionName })}</p>}
+          <h1 id="artwork-title" className="pdp__title">{art.title}</h1>
           <RatingSummaryLink data={reviews} />
           <p className="pdp__price" aria-live="polite">
             {price != null ? formatPrice(price) : (offerLoading ? '…' : t('Prix sur demande'))}
             {price != null && <ApproxPrice value={price} className="pdp__approx" />}
           </p>
-          {art.description && <p className="pdp__lead">{art.note || art.description}</p>}
+          {lead && <p className="pdp__lead">{lead}</p>}
 
           {offerError && <p className="alert alert--error" role="alert">{offerError}</p>}
           {!offerLoading && offer && !offer.supports.length && (
@@ -235,44 +312,37 @@ const ArtworkPage = () => {
 
           {ready && (
             <>
-              <div className="pdp__selects">
-                <label className="pdp__field">
-                  <span>{t('Support d’impression')}</span>
-                  <span className="pdp__select">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m12 4 8 4-8 4-8-4 8-4Z" /><path d="m4 12 8 4 8-4M4 16l8 4 8-4" />
-                    </svg>
-                    <select value={sel.support} onChange={(e) => set({ support: e.target.value })}>
-                      {offer.supports.map((s) => <option key={s.code} value={s.code}>{t(s.label)}</option>)}
-                    </select>
-                  </span>
-                </label>
-                <label className="pdp__field">
-                  <span>{t('Dimensions')}</span>
-                  <span className="pdp__select">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-                      <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
-                    </svg>
-                    <select value={sel.size} onChange={(e) => set({ size: e.target.value })}>
-                      {choice.support.sizes.map((z) => <option key={z.code} value={z.code}>{sizeLabel(z, locale)}</option>)}
-                    </select>
-                  </span>
-                </label>
-              </div>
-
-              <fieldset className="pdp__frames">
-                <legend>{t('Encadrement')}</legend>
-                <div className={`pdp__frame-list ${choice.support.frames.length > 3 ? 'pdp__frame-list--many' : ''}`}>
-                  {choice.support.frames.map((f) => (
-                    <button key={f.code} type="button" className={`pdp__frame-opt ${f.code === sel.frame ? 'is-active' : ''}`}
-                      aria-pressed={f.code === sel.frame} onClick={() => set({ frame: f.code })}>
-                      <span className={`pdp__swatch pdp__swatch--${FRAME_TONES[f.code] ?? 'none'}`} aria-hidden="true" />
-                      <span className="pdp__frame-name">{t(f.label)}</span>
-                      {f.code === sel.frame && <span className="pdp__check" aria-hidden="true">✓</span>}
+              <div className="pdp__opts">
+                <h3>{t('Support d’impression')}</h3>
+                <div className="pdp__choices pdp__choices--supports">
+                  {offer.supports.map((s) => (
+                    <button key={s.code} type="button" className="pdp__opt" aria-pressed={s.code === sel.support} onClick={() => set({ support: s.code })}>
+                      <Icon name={SUPPORT_ICON[s.code] ?? 'frame'} size={20} /> {t(s.label)}
                     </button>
                   ))}
                 </div>
-              </fieldset>
+              </div>
+
+              <div className="pdp__opts">
+                <div className="pdp__labelrow">
+                  <h3>{t('Dimensions')}</h3>
+                  <button type="button" className="pdp__guide-open" onClick={() => setGuide(true)}>{t('Guide des tailles')}</button>
+                </div>
+                {sizeButtons()}
+              </div>
+
+              <div className="pdp__opts">
+                <h3>{sel.support === 'toile' ? t('Encadrement flottant') : t('Encadrement')}</h3>
+                <div className="pdp__choices pdp__choices--frames" style={{ '--cols': choice.support.frames.length }}>
+                  {choice.support.frames.map((f) => (
+                    <button key={f.code} type="button" className="pdp__opt pdp__opt--frame" aria-pressed={f.code === sel.frame} onClick={() => set({ frame: f.code })}>
+                      <Corner tone={FRAME_TONES[f.code] ?? 'none'} />
+                      <span>{t(f.label)}</span>
+                      {f.code === sel.frame && <Icon name="check" size={13} className="pdp__check" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {matPrice != null && (
                 <label className="pdp__mat">
@@ -282,13 +352,11 @@ const ArtworkPage = () => {
                     <strong>{t(choice.support.mats[0].label)}</strong>
                     <small>
                       {t('L’œuvre respire dans une large marge blanche, comme en galerie')}
-                      {matPrice > (findPrice(offer, { ...sel, mat: null }) ?? 0) ? ` (+${formatPrice(matPrice - findPrice(offer, { ...sel, mat: null }))})` : ''}.
+                      {matPrice > (priceNoMat ?? 0) ? ` (+${formatPrice(matPrice - priceNoMat)})` : ''}.
                     </small>
                   </span>
                 </label>
               )}
-
-              <p className="pdp__summary">{t(choice.summary)}</p>
 
               {!site.canBuy && (
                 <p className="alert alert--info" role="status">
@@ -299,7 +367,6 @@ const ArtworkPage = () => {
                 <Icon name="cart" size={22} />
                 <span>{t('Ajouter au panier')}</span>
                 {price != null && <span className="pdp__cta-price">— {formatPrice(price)}</span>}
-                <Icon name="arrowRight" size={22} className="pdp__cta-arrow" />
               </button>
               {added && (
                 <p className="pdp__added" role="status">
@@ -310,44 +377,124 @@ const ArtworkPage = () => {
             </>
           )}
 
-          <ul className="pdp__trust">
-            <li><Icon name="truck" size={24} /> {t('Livraison offerte')}</li>
-            <li><Icon name="shield" size={24} /> {t('Œuvre garantie')}</li>
-            <li>
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18" /></svg>
-              {t('Paiement sécurisé (Stripe)')}
-            </li>
+          <ul className="pdp__promises">
+            <li><Icon name="truck" size={20} /> {t('Livraison offerte en France')}</li>
+            <li><Icon name="diamond" size={20} /> {t('Imprimé à la commande')}</li>
+            <li><Icon name="lock" size={20} /> {t('Paiement sécurisé avec Stripe')}</li>
           </ul>
-
-          {collectionSlug && (
-            <Link to={`/expositions/${collectionSlug}`} className="pdp__expo">
-              <ArtImage image={cover} placeholder={placeholderFor(collectionSlug)} framing={collection?.coverFraming} className="pdp__expo-img" />
-              <span className="pdp__expo-shade" aria-hidden="true" />
-              <span className="pdp__expo-text">
-                <small>{t('Découvrir l’exposition')}</small>
-                <em>{collectionName}</em>
-              </span>
-              <span className="pdp__expo-go" aria-hidden="true"><Icon name="arrowRight" size={20} /></span>
-            </Link>
-          )}
         </div>
+      </section>
+
+      {/* ---------------- L'histoire de l'œuvre */}
+      <section className="pdp__story" aria-labelledby="story-title">
+        <div className="pdp__macro" style={art.image ? { backgroundImage: `url("${art.image}")` } : undefined} role="img"
+          aria-label={t('Détail de la matière de {title}', { title: art.title })} />
+        <div className="pdp__words" data-reveal>
+          <p className="eyebrow">{t('L’histoire de l’œuvre')}</p>
+          <h2 id="story-title" className="htitle">{art.title}</h2>
+          {story.map((p) => <p key={p}>{p}</p>)}
+          {collectionSlug && <Link to={`/collections/${collectionSlug}`} className="hlink">{t('Découvrir la collection {name}', { name: collectionName })}</Link>}
+        </div>
+      </section>
+
+      {/* ---------------- L'œuvre chez vous */}
+      <section id="chez-vous" className="pdp__sim" aria-labelledby="sim-title">
+        <div className="pdp__sim-top">
+          <h2 id="sim-title" className="htitle">{t('L’œuvre')} <em>{t('chez vous')}</em></h2>
+          <div className="pdp__rooms" role="group" aria-label={t('Pièce')}>
+            {SIM_ROOMS.map((r) => (
+              <button key={r.id} type="button" aria-pressed={r.id === simRoom} onClick={() => setSimRoom(r.id)}>{t(r.label)}</button>
+            ))}
+          </div>
+        </div>
+        <div className="pdp__sim-grid">
+          <div className="pdp__mock">
+            <ModelRoom artwork={art} room={room(simRoom)} wall={wall} format={format} light={1} sceneRef={simRef} frameTone={tone} mat={Boolean(sel?.mat)} />
+          </div>
+          <div className="pdp__settings">
+            <h3>{t('Couleur du mur')}</h3>
+            <div className="pdp__paint">
+              {WALLS.map((w) => (
+                <button key={w.id} type="button" style={{ background: w.color }} aria-label={t(w.label)} aria-pressed={w.id === wall.id} onClick={() => setWallId(w.id)} />
+              ))}
+              <span>{t(wall.label)}</span>
+            </div>
+            {ready && (
+              <>
+                <h3>{t('Dimensions')}</h3>
+                {sizeButtons('pdp__choices--sim')}
+                <p className="pdp__spec">{t(choice.summary)}</p>
+              </>
+            )}
+            <p className="pdp__note">{t('Aperçu à l’échelle indicative. Les couleurs peuvent varier selon votre écran.')}</p>
+            <a className="hlink" href="#offre">{t('Revenir à ma sélection')}</a>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- Matériaux et finitions */}
+      <section className="pdp__facts" aria-labelledby="facts-title">
+        <div>
+          <h2 id="facts-title" className="htitle">{t('Matériaux')} <em>{t('et finitions')}</em></h2>
+          <p>{t('Un tirage d’art du Studio Mimiarte. Les textures que vous voyez font partie de l’image : le tirage est lisse, sans relief au toucher.')}</p>
+        </div>
+        <div className="pdp__questions">
+          {offer?.supports.map((s) => (
+            <details key={s.code}>
+              <summary>{t(s.label)}</summary>
+              <p>{t(s.description)}</p>
+              {s.mats?.length > 0 && <p className="pdp__muted">{t('Passe-partout : il fait partie du format du cadre ; l’image est donc un peu plus petite que les dimensions annoncées.')}</p>}
+            </details>
+          ))}
+          <details>
+            <summary>{t('Livraison et retours')}</summary>
+            {DELIVERY_TEXT.map((text) => <p key={text}>{t(text)}</p>)}
+            <p><Link to="/legal/cgv">{t('Conditions de vente')}</Link></p>
+          </details>
+          <details>
+            <summary>{t('Avis sur la galerie')}</summary>
+            <p><Link to="/avis">{t('Lire les avis des clients Mimiarte')}</Link></p>
+          </details>
+        </div>
+      </section>
+
+      <div className="pdp__reviews">
+        <ArtworkReviewsSection art={art} data={reviews} />
       </div>
 
-      <ArtworkReviewsSection art={art} data={reviews} />
+      {/* ---------------- Exposition virtuelle */}
+      {collectionSlug && (
+        <section className="hvisit pdp__visit" aria-labelledby="visit-title">
+          <img className="hvisit__bg" src={galleryImage} alt="" loading="lazy" decoding="async" />
+          <div className="hwriting hvisit__text" data-reveal>
+            <p className="eyebrow">{t('Exposition virtuelle')}</p>
+            <h2 id="visit-title" className="htitle"><em>{collectionName}</em></h2>
+            <Link to={`/expositions/${collectionSlug}`} className="btn btn--gold">{t('Entrer dans l’exposition')}</Link>
+          </div>
+        </section>
+      )}
+
+      {/* ---------------- Dans la même collection */}
+      {related.length > 0 && (
+        <section className="hsec pdp__related" aria-labelledby="related-title">
+          <div className="hwrap">
+            <h2 id="related-title" className="htitle">{t('Dans la même')} <em>{t('collection')}</em></h2>
+            <PrintGrid works={related} square />
+          </div>
+        </section>
+      )}
+
+      {guide && ready && <SizeGuide sizes={choice.support.sizes} current={sel.size} onPick={(code) => set({ size: code })} onClose={closeGuide} />}
 
       {zoom && view.id === 'oeuvre' && art.image && (
         <ZoomViewer src={art.image} alt={art.alt || art.title} title={art.title} onClose={() => setZoom(false)} />
       )}
       {zoom && !(view.id === 'oeuvre' && art.image) && (
         <div className="pdp__lightbox" role="dialog" aria-modal="true" aria-label={t('{title} — {view}, en plein écran', { title: art.title, view: t(view.label) })} onClick={() => setZoom(false)}>
-          {/* La vue sélectionnée, en grand : l'œuvre seule en pleine définition, sinon le détail ou la pièce choisis */}
-          {view.id === 'oeuvre'
-            ? <img src={art.image} alt={art.alt} />
-            : (
-              <div className={`pdp__lightbox-stage pdp__lightbox-stage--${view.id}`} onClick={(e) => e.stopPropagation()}>
-                <Viewer view={view} {...viewerProps} />
-              </div>
-            )}
+          {/* La vue sélectionnée, en grand : le détail ou la pièce choisis */}
+          <div className={`pdp__lightbox-stage pdp__lightbox-stage--${view.id}`} onClick={(e) => e.stopPropagation()}>
+            <Viewer view={view} {...viewerProps} />
+          </div>
           <button type="button" className="pdp__lightbox-close" onClick={() => setZoom(false)} aria-label={t('Fermer')}><Icon name="close" /></button>
         </div>
       )}
