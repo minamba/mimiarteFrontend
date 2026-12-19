@@ -58,6 +58,7 @@ import ReviewsPage from '../../components/reviews/ReviewsPage';
 import ReviewOrderPage from '../../components/reviews/ReviewOrderPage';
 import ReviewsAdminPage from '../../components/admin/reviews/ReviewsAdminPage';
 import ReviewAdminDetailPage from '../../components/admin/reviews/ReviewAdminDetailPage';
+import TokenRouteGate from '../../components/analytics/TokenRouteGate';
 
 const HomePage = () => {
   const dispatch = useDispatch();
@@ -152,17 +153,18 @@ const publicRoutes = (key) => [
         <Route path="securite" element={<SecurityPage />} />
         <Route path="*" element={<LocalizedNavigate to="/account" replace />} />
       </Route>
-      <Route path="desinscription" element={<UnsubscribePage />} />
+      {/* Routes à jeton : rien n'est rendu tant que l'adresse réelle n'est pas la page (TokenRouteGate) */}
+      <Route path="desinscription" element={<TokenRouteGate><UnsubscribePage /></TokenRouteGate>} />
       <Route path="about" element={<ComingSoon title={tk('À propos')} />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="cart" element={<CartPage />} />
       <Route path="commande" element={<CheckoutPage />} />
       <Route path="commande/merci" element={<CheckoutDonePage />} />
       <Route path="commande/annulee" element={<CheckoutCancelledPage />} />
-      <Route path="commande/paiement-test" element={<TestPaymentPage />} />
-      <Route path="suivi/:jeton" element={<TrackOrderPage />} />
+      <Route path="commande/paiement-test" element={<TokenRouteGate><TestPaymentPage /></TokenRouteGate>} />
+      <Route path="suivi/:jeton" element={<TokenRouteGate><TrackOrderPage /></TokenRouteGate>} />
       <Route path="avis" element={<ReviewsPage />} />
-      <Route path="avis/:jeton" element={<ReviewOrderPage mode="token" />} />
+      <Route path="avis/:jeton" element={<TokenRouteGate><ReviewOrderPage mode="token" /></TokenRouteGate>} />
       <Route path="legal/:page" element={<LegalPage />} />
       <Route path="*" element={<ComingSoon title={tk('Page introuvable')} />} />
   </Route>,

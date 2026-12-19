@@ -1,5 +1,6 @@
 import { splitLangPath } from '../i18n/languages';
 import { isExcludedPath, isStaffDevice, pageInfo } from './tracker';
+import { hasPrivateParam, hasPrivateReferrer, isTokenPath } from './privatePage';
 
 // PIXEL META (Facebook, Instagram) — chargé UNIQUEMENT après la case « Publicité (Meta) » du bandeau (consentement
 // « marketing »), jamais pour l'équipe ni dans l'admin. Aucune donnée personnelle : pas d'Advanced Matching (init sans
@@ -13,48 +14,15 @@ const PIXEL_ID = /^\d{10,20}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,149}$/i;
 const ORDER_NUMBER = /^[A-Za-z0-9-]{1,40}$/;
 const COOKIES = ['_fbp', '_fbc'];
-// Le vrai fbevents.js joint l'adresse complète de la page (paramètre dl) à chaque envoi : jamais de pixel sur une page
-// dont l'adresse porte un jeton personnel (suivi de commande, avis, désinscription, paiement test). La confirmation
-// (/commande/merci) n'envoie que Purchase, pas de PageView ; elle ôte d'abord le jeton de l'adresse (CheckoutDonePage).
-// Casse ignorée : le routeur (react-router 6) affiche aussi /Suivi/<jeton>.
-const TOKEN_PAGE = /^\/(suivi|avis)\/[^/]+|^\/desinscription(\/|$)|^\/commande\/paiement-test(\/|$)/i;
+// Le vrai fbevents.js joint l'adresse complète de la page (paramètre dl) et le référent (rl) à chaque envoi : la règle
+// des pages privées (page à jeton, paramètre privé ?/#, référent de même origine porteur de l'un ou de l'autre) est
+// commune à tous les traceurs tiers et vit dans privatePage.js. La confirmation (/commande/merci) n'envoie que
+// Purchase, pas de PageView ; elle ôte d'abord le jeton de l'adresse (CheckoutDonePage). Adresse à paramètre privé :
+// ni script, ni PageView, ni événement ; le Purchase est mis en attente et part une fois l'adresse nettoyée.
+export { isTokenPath, hasPrivateParam, hasPrivateReferrer, PRIVATE_PARAMS } from './privatePage';
 const NO_PAGEVIEW = /^\/commande\/merci(\/|$)/;
 const rest = (path) => splitLangPath(path ?? '').rest;
-/** Vrai pour une page dont l'adresse porte un jeton personnel, avec ou sans préfixe de langue (/en/suivi/x). */
-export const isTokenPath = (path) => {
-  const p = typeof path === 'string' ? path : '';
-  return TOKEN_PAGE.test(rest(p)) || TOKEN_PAGE.test(p.replace(/^\/[a-z]{2}(?=\/)/i, ''));
-};
-
-// GARDE-FOU GÉNÉRAL : tant que l'adresse (?… ou #…) porte un de ces paramètres (casse ignorée), rien ne part chez Meta :
-// ni script, ni PageView, ni événement. Le Purchase est mis en attente et part une fois l'adresse nettoyée.
-export const PRIVATE_PARAMS = ['jeton', 'token', 'code', 'email', 'e-mail', 'mail'];
 const WATCH_MS = 250;
-const paramNames = (part) => {
-  try { return [...new URLSearchParams(part).keys()]; } catch { return []; }
-};
-/** Vrai si l'adresse porte un paramètre de la liste noire, dans la requête ou dans le fragment (#a=b ou #/route?a=b). */
-export const hasPrivateParam = (loc = typeof window !== 'undefined' ? window.location : null) => {
-  if (!loc) return false;
-  const hash = (loc.hash ?? '').replace(/^#/, '');
-  const names = [...paramNames(loc.search ?? ''), ...paramNames(hash)];
-  if (hash.includes('?')) names.push(...paramNames(hash.slice(hash.indexOf('?') + 1)));
-  return names.some((n) => PRIVATE_PARAMS.includes(n.trim().toLowerCase()));
-};
-
-// GARDE-FOU DU RÉFÉRENT : le vrai fbevents.js joint aussi document.referrer (paramètre rl) à chaque envoi. En même
-// origine, le navigateur y met l'adresse COMPLÈTE de la page précédente (ex. /suivi/<jeton> ouverte, puis une œuvre
-// dans un nouvel onglet). Ce référent ne change plus de toute la vie de la page : pixel refusé pour toute la page
-// (ni script, ni stub, ni envoi, ni mise en attente). Un référent d'une autre origine ne porte que l'origine : il passe.
-const pageReferrer = () => (typeof document !== 'undefined' ? document.referrer || '' : '');
-/** Vrai si le référent est de la même origine ET porte une page à jeton ou un paramètre privé (requête ou fragment). */
-export const hasPrivateReferrer = (referrer = pageReferrer(), origin = typeof window !== 'undefined' ? window.location.origin : '') => {
-  if (!referrer) return false;
-  let url;
-  try { url = new URL(referrer); } catch { return false; }
-  if (url.origin !== origin) return false;
-  return isTokenPath(url.pathname) || hasPrivateParam({ search: url.search, hash: url.hash });
-};
 
 // Noms d'événements Meta pour les événements du suivi central (tracker.trackEvent).
 const PIXEL_EVENTS = {

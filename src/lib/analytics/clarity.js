@@ -2,6 +2,9 @@
 // Comme Google Analytics : chargé UNIQUEMENT après « Accepter », jamais pour l'équipe ni dans l'admin.
 // Les champs de saisie sont masqués par Clarity ; les zones personnelles (compte, commande, suivi, admin) portent en plus
 // data-clarity-mask="True" : rien de ce qu'elles affichent n'est enregistré.
+// Pages privées (page à jeton, paramètre privé, référent privé : privatePage.js) : jamais chargé (ni script ni window.clarity).
+
+import { thirdPartyBlocked } from './privatePage';
 
 let loadedId = null;
 
@@ -17,7 +20,7 @@ const consent = (granted) => {
 };
 
 export const loadClarity = (projectId) => {
-  if (!projectId || typeof window === 'undefined' || !/^[a-z0-9]+$/i.test(projectId)) return false;
+  if (!projectId || typeof window === 'undefined' || !/^[a-z0-9]+$/i.test(projectId) || thirdPartyBlocked()) return false;
   if (loadedId === projectId) { consent(true); return true; }
   loadedId = projectId;
   // File d'attente officielle : les appels faits avant l'arrivée du script sont rejoués par lui.

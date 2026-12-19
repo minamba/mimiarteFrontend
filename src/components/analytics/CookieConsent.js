@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Link } from '../../lib/i18n/router';
 import { CHANGE_EVENT, OPEN_EVENT, readConsent, saveConsent } from '../../lib/analytics/consent';
 import { loadClarityProjectId, loadGaMeasurementId, loadMetaPixelId } from '../../lib/analytics/config';
-import { disableClarity, loadClarity } from '../../lib/analytics/clarity';
+import { disableClarity, isClarityLoaded, loadClarity } from '../../lib/analytics/clarity';
 import { disableGa, gaPageView, isGaLoaded, loadGa } from '../../lib/analytics/ga';
 import { disablePixel, isPixelActive, loadPixel, pixelPageView } from '../../lib/analytics/pixel';
 import { isExcludedPath, isStaffDevice } from '../../lib/analytics/tracker';
@@ -21,7 +21,7 @@ import { useT } from '../../lib/i18n/I18nProvider';
 // - Google Analytics n'est chargé qu'après accord ; jamais en cas de refus.
 const CookieConsent = () => {
   const t = useT();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [gaId, setGaId] = useState(null);
   const [clarityId, setClarityId] = useState(null);
   const [pixelId, setPixelId] = useState(null);
@@ -78,6 +78,18 @@ const CookieConsent = () => {
     });
     return () => { alive = false; };
   }, [apply]);
+
+  // Adresse changée (chemin ou requête) : le choix est réappliqué. Google Analytics et Clarity, refusés sur une adresse
+  // privée (privatePage.js), se chargent ainsi sur l'adresse redevenue propre (confirmation après replaceState).
+  // Seulement s'il manque un outil accepté : rien n'est rejoué quand tout est déjà chargé.
+  useEffect(() => {
+    if (!checked) return;
+    const consent = readConsent();
+    if (!consent) return;
+    const missing = (consent.analytics && ((gaId && !isGaLoaded()) || (clarityId && !isClarityLoaded())))
+      || (consent.marketing === true && pixelId && !isPixelActive());
+    if (missing) apply(gaId, consent, clarityId, pixelId);
+  }, [checked, pathname, search, apply, gaId, clarityId, pixelId]);
 
   // Lien « Gérer les cookies » du pied de page.
   useEffect(() => {
