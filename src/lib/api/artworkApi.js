@@ -42,3 +42,15 @@ export const uploadArtworkPrintFile = (id, file, onProgress) => {
 };
 export const deleteArtworkPrintFile = (id) => axios.delete(`${url}/${id}/print-file`);
 export const getArtworkPrintFileLink = (id) => axios.get(`${url}/${id}/print-file/link`);
+
+// Fichiers d'impression SIGNÉS (P, M, G) d'une œuvre (admin, droit « fichiers-signes ») : tranches requises et présentes, dépôt.
+const signedUrl = (id) => `${API_BASE_URL}/api/admin/artworks/${id}/print-files/signed`;
+export const getArtworkSignedFiles = (id) => axios.get(signedUrl(id));
+export const uploadArtworkSignedFile = (id, tranche, file, replaceImage, onProgress) => {
+  const form = new FormData();
+  form.append('file', file);
+  return axios.put(`${signedUrl(id)}/${tranche}`, form, {
+    params: replaceImage ? { remplacerImage: true } : undefined,
+    onUploadProgress: (e) => onProgress?.(e.total ? Math.round((e.loaded / e.total) * 100) : 0),
+  });
+};

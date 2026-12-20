@@ -21,6 +21,8 @@ export const PERMISSIONS = [
   { key: 'utilisateurs.motdepasse', label: 'Modifier un mot de passe', group: 'Équipe', parent: 'utilisateurs' },
   { key: 'utilisateurs.bannir', label: 'Bannir', group: 'Équipe', parent: 'utilisateurs' },
   { key: 'utilisateurs.supprimer', label: 'Supprimer un compte', group: 'Équipe', parent: 'utilisateurs' },
+  // Super-admin d'office ; les autres comptes seulement s'il le coche (jamais par défaut, 20/12/2026).
+  { key: 'fichiers-signes', label: 'Fichiers signés', group: 'Catalogue' },
 ];
 
 const byKey = Object.fromEntries(PERMISSIONS.map((p) => [p.key, p]));

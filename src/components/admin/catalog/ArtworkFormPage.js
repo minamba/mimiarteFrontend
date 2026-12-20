@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PriceAdvisor from './PriceAdvisor';
 import PrintFileCard from './PrintFileCard';
+import SignedFilesCard from './SignedFilesCard';
 import RegenerateImage from './RegenerateImage';
 import ArtworkZoom from './ArtworkZoom';
 import { getArtworkGeneration } from '../../../lib/api/aiApi';
@@ -215,6 +216,7 @@ const ArtworkFormPage = () => {
               placeholder="ex. Coucher de soleil doré sur une mer calme, peinture à l’huile" />
           </label>
           <PrintFileCard artwork={artwork} />
+          <SignedFilesCard artwork={artwork} />
         </fieldset>
 
         {/* --- Informations */}
