@@ -103,8 +103,8 @@ test('carnet : favorite en premier avec son étoile, hors zone signalé, « Déf
   expect(within(cards[0]).getByText('Favorite')).toBeInTheDocument();
   expect(within(cards[0]).queryByRole('button', { name: /Définir comme favorite/ })).not.toBeInTheDocument();
   expect(within(cards[2]).getByText(/Hors de notre zone de livraison/)).toBeInTheDocument();
-  // Facturation identique à la livraison favorite par défaut.
-  expect(screen.getByText('Identique à l’adresse de livraison favorite')).toBeInTheDocument();
+  // Pas encore d'adresse de facturation : la livraison favorite en tient lieu (ancien réglage), signalé tel quel.
+  expect(screen.getByText('Reprend l’adresse de livraison favorite')).toBeInTheDocument();
 
   fireEvent.click(within(cards[1]).getByRole('button', { name: /Définir comme favorite/ }));
   await waitFor(() => expect(setFavoriteAddress).toHaveBeenCalledWith(2));
@@ -156,7 +156,7 @@ test('carnet : ajouter une adresse (validation avant envoi, nom du client propos
   expect(await screen.findByText('Adresse de livraison ajoutée.')).toBeInTheDocument();
 });
 
-test('facturation : décocher « identique » et saisir une adresse à part', async () => {
+test('facturation : toujours une adresse complète (plus de case « identique »), préremplie avec la favorite', async () => {
   getAddresses.mockResolvedValue({ data: book([maison]) });
   const billing = { ...maison, id: 9, label: null, company: 'Atelier Essai', line1: '5 quai Sud', postalCode: '69002', city: 'Lyon', isDefault: false };
   setBillingAddress.mockResolvedValue({ data: book([maison], { billing, billingSameAsShipping: false, effectiveBilling: billing }) });
@@ -164,7 +164,8 @@ test('facturation : décocher « identique » et saisir une adresse à part', as
 
   fireEvent.click(await screen.findByRole('button', { name: 'Modifier l’adresse de facturation' }));
   const dialog = screen.getByRole('dialog', { name: 'Adresse de facturation' });
-  fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Identique à l’adresse de livraison favorite' }));
+  expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(within(dialog).getByLabelText('Adresse')).toHaveValue('12 rue des Arts');   // départ : la favorite
   fireEvent.change(within(dialog).getByLabelText(/Société/), { target: { value: 'Atelier Essai' } });
   fireEvent.change(within(dialog).getByLabelText('Adresse'), { target: { value: '5 quai Sud' } });
   fireEvent.change(within(dialog).getByLabelText('Code postal'), { target: { value: '69002' } });
@@ -177,4 +178,55 @@ test('facturation : décocher « identique » et saisir une adresse à part', as
   }));
   expect(await screen.findByText('Adresse de facturation enregistrée.')).toBeInTheDocument();
   expect(screen.getByText(/5 quai Sud/)).toBeInTheDocument();
+});
+
+test('livraison : « Identique à l’adresse de facturation » coché = pas de formulaire, enregistrement direct', async () => {
+  const billing = { ...maison, id: 9, label: null, company: 'Atelier Essai', line1: '5 quai Sud', postalCode: '69002', city: 'Lyon', isDefault: false };
+  getAddresses.mockResolvedValue({ data: book([maison], { billing, billingSameAsShipping: false, effectiveBilling: billing }) });
+  addAddress.mockResolvedValue({ data: book([maison], { billing, billingSameAsShipping: false }) });
+  renderPage();
+
+  fireEvent.click(await screen.findByRole('button', { name: /Ajouter une adresse/ }));
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle adresse de livraison' });
+  const same = within(dialog).getByRole('checkbox', { name: 'Identique à l’adresse de facturation' });
+  expect(same).not.toBeChecked();   // une adresse existe déjà : formulaire libre par défaut
+  expect(within(dialog).getByLabelText('Adresse')).toHaveValue('');
+
+  fireEvent.click(same);
+  expect(within(dialog).queryByLabelText('Adresse')).not.toBeInTheDocument();   // plus de formulaire
+  expect(dialog).toHaveTextContent('5 quai Sud');                               // rappel de la facturation
+
+  fireEvent.click(same);
+  expect(within(dialog).getByLabelText('Adresse')).toHaveValue('');              // décoché : saisie d'avant
+
+  fireEvent.click(same);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() => expect(addAddress).toHaveBeenCalledWith(expect.objectContaining({
+    line1: '5 quai Sud', postalCode: '69002', city: 'Lyon', company: 'Atelier Essai', lastName: 'Essai',
+  })));
+});
+
+test('livraison : première adresse, « identique » coché d’office ; décocher ouvre le formulaire', async () => {
+  const billing = { ...maison, id: 9, label: null, line1: '5 quai Sud', postalCode: '69002', city: 'Lyon', isDefault: false };
+  getAddresses.mockResolvedValue({ data: book([], { billing, billingSameAsShipping: false, effectiveBilling: billing }) });
+  renderPage();
+
+  fireEvent.click(await screen.findByRole('button', { name: /Ajouter une adresse/ }));
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle adresse de livraison' });
+  const same = within(dialog).getByRole('checkbox', { name: 'Identique à l’adresse de facturation' });
+  expect(same).toBeChecked();
+  expect(within(dialog).queryByLabelText('Adresse')).not.toBeInTheDocument();
+  fireEvent.click(same);
+  expect(within(dialog).getByLabelText('Adresse')).toBeInTheDocument();
+});
+
+test('livraison : ancien réglage (facturation = livraison favorite), la case est quand même proposée', async () => {
+  getAddresses.mockResolvedValue({ data: book([maison]) });   // billing null, billingSameAsShipping true
+  renderPage();
+
+  fireEvent.click(await screen.findByRole('button', { name: /Ajouter une adresse/ }));
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle adresse de livraison' });
+  fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Identique à l’adresse de facturation' }));
+  expect(dialog).toHaveTextContent('12 rue des Arts');
+  expect(within(dialog).queryByLabelText('Adresse')).not.toBeInTheDocument();
 });

@@ -303,7 +303,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .dropdown__menu a:hover { color: var(--gold-light); }
 .dropdown__all a { color: var(--gold-light); }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {   /* menu complet ; en dessous (tablettes, langues aux mots longs) : menu ☰ */
   .navbar__toggle { display: none; }
   .navbar__nav {
     display: flex;
@@ -611,7 +611,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   display: grid;
   background: #f4f1ea;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .admin { grid-template-columns: 250px 1fr; }
 }
 
@@ -623,7 +623,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   flex-direction: column;
   gap: 2rem;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .admin__sidebar {
     position: sticky;
     top: 0;
@@ -1130,7 +1130,7 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .preview--featured .preview__title { font-size: clamp(1.4rem, 3vw, 2.2rem); }
 
 /* Bord du menu admin en vague (fondu vers la page, liseré doré comme sur l'accueil) */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .admin__sidebar {
     position: sticky;
     z-index: 2;
@@ -3215,7 +3215,7 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .account__menu.is-open > :nth-child(3) { animation-delay: 0.1s; }
 .account__menu.is-open > :nth-child(4) { animation-delay: 0.15s; }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .dropdown__menu {
     display: block;
     visibility: hidden;
@@ -3242,7 +3242,7 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 }
 
 /* ---- Téléphone : menu principal qui se déroule, liens qui glissent, sous-menu en accordéon */
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .navbar__nav {
     display: flex;
     visibility: hidden;
@@ -3810,7 +3810,7 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
   overflow: hidden;
 }
 .clist__actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 0.4rem; }
-@media (max-width: 900px) {
+@media (max-width: 1279px) {   /* tablette, et ordinateur étroit avec le menu latéral */
   .clist__item { grid-template-columns: auto 96px minmax(0, 1fr); }
   .clist__actions { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
 }
@@ -3844,7 +3844,8 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 }
 .acard__img {
   max-width: 100%;
-  max-height: 100%;
+  max-height: 182px;   /* hauteur fixe : 100 % ne se résout pas dans la grille (portraits qui débordaient sur iPad) */
+  min-height: 0;
   object-fit: contain;
   box-shadow: 0 6px 16px rgba(21, 21, 21, 0.18);
 }
@@ -3884,7 +3885,7 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .acard__actions .order { margin-right: auto; }
 
 /* Formulaire d'une œuvre */
-@media (min-width: 1000px) {
+@media (min-width: 1280px) {   /* deux colonnes seulement sur grand écran (menu latéral de 250 px en plus) */
   .artform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.25rem; align-items: start; }
   .artform__image { position: sticky; top: 1rem; margin: 0; }
 }
@@ -4914,9 +4915,9 @@ html[lang='ar'] body { font-family: var(--font-body), 'Noto Naskh Arabic', 'Geez
 .contact__title { margin: 0.5rem 0 0.8rem; font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 500; line-height: 1.1; }
 .contact__title em { color: var(--gold); }
 .contact__intro { margin: 0; font-size: 1.05rem; line-height: 1.6; color: var(--muted); max-width: 38rem; }
-.contact__form { display: grid; gap: 1.1rem; padding: clamp(1.25rem, 4vw, 2.2rem); background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.contact__form { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 1.1rem; padding: clamp(1.25rem, 4vw, 2.2rem); background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .contact__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1.1rem; }
-.contact__field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; position: relative; }
+.contact__field { min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; position: relative; }
 .contact__field small { color: var(--muted); }
 .contact__field input, .contact__field select, .contact__field textarea {
   padding: 0.75rem 0.9rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 1rem; background: #fdfbf7; color: var(--text);
@@ -5422,7 +5423,7 @@ html[lang='ar'] body { font-family: var(--font-body), 'Noto Naskh Arabic', 'Geez
 
 /* Menu admin : sur ordinateur la colonne fait la hauteur de l'écran ; seule la liste des sections défile
    quand elle ne tient pas (logo et compte restent visibles). */
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .admin__sidebar { gap: 1.25rem; }
   .admin__nav {
     flex: 1 1 auto;
@@ -5442,14 +5443,14 @@ html[lang='ar'] body { font-family: var(--font-body), 'Noto Naskh Arabic', 'Geez
   .admin__user { flex: none; }
   .admin__back { flex: none; }
 }
-@media (min-width: 900px) and (max-height: 760px) {
+@media (min-width: 1100px) and (max-height: 760px) {
   .admin__nav-link { padding-top: 0.45rem; padding-bottom: 0.45rem; }
   .admin__nav-group { margin-top: 0.9rem; }
 }
 
-/* Menu admin sur téléphone et petite tablette : barre fixe en haut + tiroir latéral */
+/* Menu admin sur téléphone et tablette (jusqu’à l’iPad portrait, 1024 px) : barre fixe en haut + tiroir latéral */
 .admin__topbar, .admin__overlay { display: none; }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .admin { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: start; }
   .admin__topbar {
     position: sticky; top: 0; z-index: 40;
@@ -5494,7 +5495,7 @@ html[lang='ar'] body { font-family: var(--font-body), 'Noto Naskh Arabic', 'Geez
   body.admin-menu-open { overflow: hidden; }
   .admin__main { padding-left: clamp(1rem, 4vw, 1.5rem); padding-right: clamp(1rem, 4vw, 1.5rem); }
 }
-@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 1099px) and (prefers-reduced-motion: reduce) {
   .admin__sidebar, .admin__burger span { transition: none; }
 }
 
@@ -5570,6 +5571,7 @@ body { padding-top: var(--sitebanner-h, 0px); }
 .addr__favbtn svg { vertical-align: -2px; margin-right: 0.2rem; }
 .addr__same { margin: 0 0 0.5rem; }
 .addr__samecheck { margin-bottom: 1rem; }
+.addr__copy { margin: 0 0 1rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: #fcf9f2; line-height: 1.6; }
 .addr__section { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
 .addr__section:last-child { border-bottom: 0; }
 .addr__hint { margin: 0.75rem 0 0; }
@@ -5725,12 +5727,12 @@ body { padding-top: var(--sitebanner-h, 0px); }
 .sigs__display-fields { display: grid; gap: 10px; align-content: start; }
 .sigs__display-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-@media (max-width: 900px) {
+@media (max-width: 1099px) {   /* téléphone et tablette en portrait : liste, puis message en plein écran */
   .mbox__grid { grid-template-columns: minmax(0, 1fr); }
   /* Un message ouvert prend tout l'écran du téléphone ; « Retour à la liste » le referme. */
   .mbox__reading:not(.is-reading) { display: none; }
   .mbox__reading.is-reading { position: fixed; inset: 0; z-index: 900; overflow: auto; border-radius: 0; }
-  .mbox__reading.is-reading .mbox__body { height: calc(100vh - 220px); min-height: 360px; }
+  .mbox__reading.is-reading .mbox__body { height: calc(100vh - 220px); height: calc(100dvh - 220px); min-height: 360px; }
   .mbox__back { display: inline-block; }
   .sigs__display { grid-template-columns: minmax(0, 1fr); }
 }
@@ -6524,3 +6526,148 @@ a.sel__category:hover, .sel__legend h3 a:hover, .sel__line:hover { text-decorati
 .amb__actions, .amb__rename { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .amb__rename input { flex: 1; min-width: 10rem; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 @media (max-width: 700px) { .amb__fields { grid-template-columns: 1fr; } }
+
+/* =====================================================================
+   ADMIN SUR TABLETTE ET TÉLÉPHONE (signalement de l'utilisateur, 20/12/2026)
+   ===================================================================== */
+
+/* Cases à cocher dessinées : sur iPad, Safari réduisait la case native à un point à côté d'un long texte
+   (élément flex rétréci). Taille fixe, jamais rétrécie, bien contrastée. Les interrupteurs (role=switch) gardent leur style. */
+.admin input[type='checkbox']:not([role='switch']),
+.amodal input[type='checkbox']:not([role='switch']) {
+  -webkit-appearance: none; appearance: none;
+  flex: none; display: inline-grid; place-content: center;
+  width: 20px; height: 20px; min-width: 20px; margin: 0.05rem 0 0; padding: 0;
+  border: 1.5px solid #8a8174; border-radius: 5px; background: #fff;
+  cursor: pointer; vertical-align: -4px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.admin input[type='checkbox']:not([role='switch'])::before,
+.amodal input[type='checkbox']:not([role='switch'])::before {
+  content: ''; width: 11px; height: 6px; margin-top: -2px;
+  border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(0);
+  transition: transform 0.12s;
+}
+.admin input[type='checkbox']:not([role='switch']):checked,
+.amodal input[type='checkbox']:not([role='switch']):checked { background: var(--black); border-color: var(--black); }
+.admin input[type='checkbox']:not([role='switch']):checked::before,
+.amodal input[type='checkbox']:not([role='switch']):checked::before { transform: rotate(-45deg) scale(1); }
+.admin input[type='checkbox']:not([role='switch']):focus-visible,
+.amodal input[type='checkbox']:not([role='switch']):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.admin input[type='checkbox']:not([role='switch']):disabled,
+.amodal input[type='checkbox']:not([role='switch']):disabled { opacity: 0.45; cursor: not-allowed; }
+.perm-grid__item { gap: 0.6rem; }
+
+/* Barre de filtres : « Du » et « au » à côté de leur date (et non au-dessus) */
+.toolbar .field--inline { display: flex; flex-direction: row; align-items: center; gap: 0.45rem; min-width: 0; }
+.toolbar .field--inline > span:not(.sr-only) { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.toolbar input, .toolbar select { min-width: 0; }
+
+/* Onglets (Toutes / En ligne / Brouillons…) : jamais plus larges que l'écran, défilent si besoin */
+.admin .segmented { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.admin .segmented::-webkit-scrollbar { display: none; }
+.admin .segmented__btn { flex: none; white-space: nowrap; }
+
+/* Tablette : en-tête de page sur deux lignes propres */
+@media (max-width: 1099px) {
+  .apage__head { align-items: flex-start; }
+}
+
+/* Téléphone */
+@media (max-width: 760px) {
+  .apage__head { flex-direction: column; align-items: stretch; gap: 0.85rem; margin-bottom: 1.25rem; }
+  .apage__head > .abtn, .apage__head > div:last-child:not(:first-child) { align-self: flex-start; }
+  .toolbar { gap: 0.6rem; }
+  .toolbar > .field--inline, .toolbar > select, .toolbar > .segmented { flex: 1 1 100%; }
+  .toolbar > .field--inline input, .toolbar > .field--inline select { flex: 1 1 auto; width: 100%; }
+  .toolbar__count { margin-left: 0; }
+  /* iOS zoome sur un champ en dessous de 16 px */
+  .admin input:not([type='checkbox']):not([type='radio']), .admin select, .admin textarea,
+  .amodal input:not([type='checkbox']):not([type='radio']), .amodal select, .amodal textarea { font-size: 16px; }
+
+}
+
+/* Tableaux de listes en fiches sur téléphone et tablette en portrait (jusqu’à 1099 px) */
+@media (max-width: 1099px) {
+  /* Tableaux en fiches : une ligne = une carte, chaque valeur précédée du nom de sa colonne */
+  .ptable__wrap:has(.ptable--cards) { overflow: visible; background: transparent; border: 0; border-radius: 0; }
+  .ptable--cards, .ptable--cards tbody, .ptable--cards tr, .ptable--cards td { display: block; width: 100%; }
+  .ptable--cards thead { display: none; }
+  .ptable--cards tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0.75rem; }
+  .ptable--cards tr {
+    margin-bottom: 0; padding: 0.7rem 0.9rem;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  }
+  .ptable--cards td {
+    position: relative; min-height: 1.9rem;
+    padding: 0.4rem 0 0.4rem 36%; border-bottom: 1px dashed #efe9dc; white-space: normal; overflow-wrap: anywhere; text-align: left;
+  }
+  .ptable--cards td:last-child { border-bottom: 0; }
+  .ptable--cards td::before {
+    content: attr(data-label); position: absolute; left: 0; top: 0.55rem; width: calc(36% - 0.75rem); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  .ptable--cards td[data-label='']::before, .ptable--cards td:not([data-label])::before { display: none; }
+  .ptable--cards td[data-label=''], .ptable--cards td:not([data-label]) { padding-left: 0; }
+  .ptable--cards td.ptable__actions, .ptable--cards td.ctable__actions {
+    display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.4rem; width: 100%; padding: 0.6rem 0 0.2rem;
+  }
+  .ptable--cards td.ptable__actions::before, .ptable--cards td.ctable__actions::before { display: none; }
+  .ptable--cards select, .ptable--cards .ptable__input { width: 100%; max-width: 100%; }
+  .otable tr.is-attention td:first-child { box-shadow: none; }
+  .otable tr.is-attention { box-shadow: inset 3px 0 0 #c0574b; }
+  .otable__num { text-align: left; }
+}
+
+/* Collections (admin) : nom et badges passent à la ligne plutôt que de sortir de la carte */
+.clist__name { flex-wrap: wrap; row-gap: 0.3rem; }
+@media (max-width: 760px) {
+  .clist__item { grid-template-columns: auto 72px minmax(0, 1fr); gap: 0.75rem; padding: 0.8rem; }
+  .clist__name { font-size: 1.15rem; }
+  .clist__actions .abtn { flex: 1 1 auto; justify-content: center; }
+}
+/* Sécurité : rien ne fait défiler la page de l'admin de côté sur téléphone ou tablette */
+@media (max-width: 1099px) {
+  .admin__main { overflow-x: clip; }
+}
+
+/* Barre du site : jamais plus large que l'écran (langues aux libellés longs : espagnol, allemand…) */
+.navbar__inner { min-width: 0; }
+.navbar__actions { flex: none; }
+.langmenu__list { max-width: calc(100vw - 1.5rem); }
+@media (max-width: 1199px) {
+  /* Menu ☰ sur tablette : liste déroulante qui défile si elle est plus haute que l'écran */
+  .navbar__nav { max-height: calc(100dvh - var(--header-h)); overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* Exposition, « Chez moi » (signalement de l'utilisateur, 20/12/2026) : les réglages commencent SOUS la carte de l'œuvre
+   (position mesurée par ExhibitionPage) et s'arrêtent au-dessus des vignettes. Hauteur prise sur la zone réellement
+   visible (100 % du conteneur) et non 100vh : sur iPad, 100vh compte la zone sous les barres de Safari, et le haut des
+   réglages (« Pièce type / Ma pièce ») passait sous la carte, en portrait comme en paysage. */
+@media (min-width: 900px) {
+  .expo--situation .situ__controls {
+    top: calc(var(--panel-bottom, 222px) + 14px);
+    bottom: auto;
+    max-height: calc(100% - var(--panel-bottom, 222px) - 14px - 108px);
+    overscroll-behavior: contain;
+  }
+}
+
+/* Écran d'accueil d'une exposition : texte lisible sur n'importe quelle photo (signalement de l'utilisateur, 20/12/2026).
+   Ombre portée douce sous chaque texte ; le titre (dégradé découpé dans le texte) prend un drop-shadow. */
+.expo__intro .eyebrow,
+.expo__intro-tagline,
+.expo__intro-text,
+.expo__intro-hint { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 2px 14px rgba(0, 0, 0, 0.45); }
+.expo__intro-title { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)) drop-shadow(0 6px 22px rgba(0, 0, 0, 0.4)); }
+.expo__intro-text { color: rgba(247, 244, 237, 0.9); }
+.expo__intro-hint { color: rgba(247, 244, 237, 0.72); }
+
+/* Téléphone et tablette en portrait : le texte occupe tout l'écran, le voile aussi (plus seulement le bas) */
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  .expo__intro {
+    background:
+      linear-gradient(0deg, rgba(10, 8, 6, 0.9) 0%, rgba(10, 8, 6, 0.55) 45%, rgba(10, 8, 6, 0.45) 100%),
+      rgba(10, 8, 6, 0.25);
+  }
+  .expo__intro-text { color: #f7f4ed; }
+}

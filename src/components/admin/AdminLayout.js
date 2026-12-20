@@ -7,6 +7,7 @@ import logo from '../../assets/logo-header.png';
 import { AdminAccessProvider, useAdminAccess } from './AdminAccess';
 import { permissionForPath } from './users/permissions';
 import ReviewsMenuBadge from './reviews/ReviewsMenuBadge';
+import useTableLabels from '../../lib/hooks/useTableLabels';
 
 // Exporté pour les tests (ex. entrée « Expositions 3D » selon le droit « expositions »).
 export const menu = [
@@ -90,6 +91,8 @@ const AdminShell = () => {
   // Téléphone : le menu est un tiroir ouvert par le bouton de la barre du haut, refermé à chaque changement de page.
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef(null);
+  const mainRef = useRef(null);
+  useTableLabels(mainRef);   // tableaux en fiches sur téléphone
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -145,7 +148,7 @@ const AdminShell = () => {
         <Link to="/" className="admin__back">← Voir le site</Link>
       </aside>
 
-      <div className="admin__main">
+      <div className="admin__main" ref={mainRef}>
         {content}
       </div>
     </div>

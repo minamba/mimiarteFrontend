@@ -175,7 +175,7 @@ const AmbientSoundsPage = () => {
       <h2 className="asection">Son de chaque collection</h2>
       <p className="asection__sub">« Ambiance par défaut » : le fond sonore actuel des expositions (salle, pas et murmures lointains).</p>
       <div className="ptable__wrap">
-        <table className="ptable">
+        <table className="ptable ptable--cards">
           <thead><tr><th scope="col">Collection</th><th scope="col">Son d’ambiance</th></tr></thead>
           <tbody>
             {data.collections.map((c) => (

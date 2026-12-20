@@ -117,7 +117,7 @@ const EmailHistoryPage = () => {
         <div className="empty"><p className="empty__title">Aucun e-mail pour ces filtres</p></div>
       ) : (
         <div className={`ptable__wrap ${loading ? 'is-loading' : ''}`}>
-          <table className="ptable">
+          <table className="ptable ptable--cards">
             <thead>
               <tr>
                 <th scope="col">Envoyé le</th><th scope="col">Destinataire</th><th scope="col">Objet</th>

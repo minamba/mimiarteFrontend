@@ -11,6 +11,10 @@ import { tk } from '../../lib/i18n/keys';
 
 const shortName = (a) => a.label || a.line1;
 
+// Champs recopiés de l'adresse de facturation (le libellé et le téléphone restent propres à l'adresse de livraison).
+const BILLING_FIELDS = ['firstName', 'lastName', 'company', 'line1', 'line2', 'postalCode', 'city', 'country'];
+const same = (a, b) => BILLING_FIELDS.every((k) => (a?.[k] ?? '').trim() === (b?.[k] ?? '').trim());
+
 // Carnet de livraison (espace client et fiche client de l'admin) : une carte par adresse, la favorite en premier
 // avec son étoile ; modifier, supprimer (confirmation), « Définir comme favorite », « Ajouter une adresse ».
 // api : { add(data), update(id, data), remove(id), favorite(id) } → renvoient le carnet à jour.
@@ -20,7 +24,7 @@ const ShippingAddresses = ({
   book, api, onSaved, defaults, title = tk('Adresses de livraison'), titleClassName = 'cdetail__title', titleLevel = 2,
 }) => {
   const t = useT();
-  const [editing, setEditing] = useState(null);   // { id (null : nouvelle), form, isDefault }
+  const [editing, setEditing] = useState(null);   // { id (null : nouvelle), form, isDefault, asBilling, before }
   const [removing, setRemoving] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);         // erreur dans la fenêtre ouverte
@@ -30,6 +34,14 @@ const ShippingAddresses = ({
   const max = book?.maxShipping ?? 10;
   const full = list.length >= max;
   const Title = `h${titleLevel}`;
+  // L'adresse de facturation est la RÉFÉRENCE (demande de l'utilisateur, 20/12/2026) : une adresse de livraison peut
+  // la reprendre d'un clic (« Identique à l'adresse de facturation »), il peut y en avoir plusieurs.
+  // Facturation EFFECTIVE : celle enregistrée, ou, ancien réglage « identique à la livraison favorite », la favorite
+  // (c'est elle qui figure sur les factures et qui est affichée comme adresse de facturation).
+  const billing = (book && !book.billingSameAsShipping ? book.billing : null)
+    ?? book?.effectiveBilling ?? list.find((x) => x.isDefault) ?? list[0] ?? null;
+  const billingForm = billing ? toForm(billing) : null;
+  const withBilling = (form) => ({ ...form, ...Object.fromEntries(BILLING_FIELDS.map((k) => [k, billingForm[k]])) });
 
   const close = () => { setEditing(null); setRemoving(null); setError(null); };
 
@@ -51,7 +63,21 @@ const ShippingAddresses = ({
 
   const openNew = () => {
     setError(null);
-    setEditing({ id: null, form: toForm({ ...EMPTY_ADDRESS, ...defaults }), isDefault: list.length === 0 });
+    const form = toForm({ ...EMPTY_ADDRESS, ...defaults });
+    // Première adresse de livraison : proposée identique à la facturation (case cochée, modifiable).
+    const asBilling = Boolean(billingForm) && list.length === 0;
+    setEditing({ id: null, form: asBilling ? withBilling(form) : form, before: form, isDefault: list.length === 0, asBilling });
+  };
+
+  const openEdit = (a) => {
+    setError(null);
+    const form = toForm(a);
+    setEditing({ id: a.id, form, before: form, isDefault: a.isDefault, asBilling: Boolean(billingForm) && same(form, billingForm) });
+  };
+
+  const toggleBilling = (checked) => {
+    setError(null);
+    setEditing((s) => ({ ...s, asBilling: checked, form: checked ? withBilling(s.form) : { ...s.before, label: s.form.label, phone: s.form.phone } }));
   };
 
   const save = () => {
@@ -86,7 +112,7 @@ const ShippingAddresses = ({
                 )}
                 <span className="addr__actions">
                   <button type="button" className="iconbtn" title={t('Modifier')} aria-label={t('Modifier l’adresse {name}', { name: shortName(a) })}
-                    onClick={() => { setError(null); setEditing({ id: a.id, form: toForm(a), isDefault: a.isDefault }); }}>
+                    onClick={() => openEdit(a)}>
                     <Icon name="pencil" size={17} />
                   </button>
                   <button type="button" className="iconbtn iconbtn--danger" title={t('Supprimer')} aria-label={t('Supprimer l’adresse {name}', { name: shortName(a) })}
@@ -122,7 +148,25 @@ const ShippingAddresses = ({
       >
         {editing && (
           <>
-            <AddressForm value={editing.form} onChange={(form) => { setEditing((s) => ({ ...s, form })); setError(null); }} withLabel />
+            {billingForm && (
+              <label className="check addr__samecheck">
+                <input type="checkbox" checked={editing.asBilling} onChange={(e) => toggleBilling(e.target.checked)} />
+                <span>{t('Identique à l’adresse de facturation')}</span>
+              </label>
+            )}
+            {editing.asBilling ? (
+              // Identique à la facturation : pas de formulaire, un simple rappel de l'adresse reprise.
+              <div className="addr__copy">
+                <AddressLines address={billing} withPhone={false} />
+              </div>
+            ) : (
+              <AddressForm value={editing.form} withLabel
+                onChange={(form) => {
+                  // Une modification d'un champ recopié décoche la case (l'adresse n'est plus identique).
+                  setEditing((s) => ({ ...s, form, asBilling: s.asBilling && same(form, billingForm) }));
+                  setError(null);
+                }} />
+            )}
             <label className="check">
               <input type="checkbox" checked={editing.isDefault} disabled={editing.id != null && list.find((x) => x.id === editing.id)?.isDefault}
                 onChange={(e) => setEditing((s) => ({ ...s, isDefault: e.target.checked }))} />

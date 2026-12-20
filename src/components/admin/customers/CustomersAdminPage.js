@@ -145,7 +145,7 @@ const CustomersAdminPage = () => {
 
       {data && data.items.length > 0 && (
         <div className={`ptable__wrap ${loading ? 'is-loading' : ''}`}>
-          <table className="ptable ctable">
+          <table className="ptable ptable--cards ctable">
             <thead>
               <tr>
                 <th scope="col">Client</th>

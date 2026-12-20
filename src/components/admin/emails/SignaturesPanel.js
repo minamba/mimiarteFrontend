@@ -310,7 +310,7 @@ const SignaturesPanel = () => {
         </p>
         {data.signers.length === 0 && !support ? <p className="muted">Aucun compte de l’équipe trouvé.</p> : (
           <div className="ptable__wrap">
-            <table className="ptable">
+            <table className="ptable ptable--cards">
               <thead><tr><th scope="col">Compte</th><th scope="col">Rôle</th><th scope="col">Signature</th><th scope="col">Affiché</th><th scope="col">Aperçu</th></tr></thead>
               <tbody>
                 {[...(support ? [{ ...support, userId: 'support', isSupportRow: true }] : []), ...data.signers].map((s) => (

@@ -66,7 +66,7 @@ test('les cartes ont un crayon accessible, la facturation et le carnet de livrai
   expect(screen.getByRole('button', { name: 'Modifier l’adresse de facturation' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Modifier l’adresse Maison' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Supprimer l’adresse Bureau' })).toBeInTheDocument();
-  expect(screen.getByText('Identique à l’adresse de livraison favorite')).toBeInTheDocument();
+  expect(screen.getByText('Reprend l’adresse de livraison favorite')).toBeInTheDocument();
 });
 
 test('contact : la fenêtre enregistre prénom, nom et téléphone, puis la fiche est relue avec un message', async () => {
@@ -136,7 +136,7 @@ test('facturation : une erreur du serveur reste affichée dans la fenêtre', asy
 
   fireEvent.click(await screen.findByRole('button', { name: 'Modifier l’adresse de facturation' }));
   const dialog = screen.getByRole('dialog', { name: 'Adresse de facturation' });
-  fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Identique à l’adresse de livraison favorite' }));
+  expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();   // la facturation est la référence : toujours saisie
   // Formulaire prérempli avec la livraison favorite.
   expect(within(dialog).getByLabelText('Adresse')).toHaveValue('12 rue des Arts');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));

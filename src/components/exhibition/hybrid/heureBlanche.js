@@ -1,9 +1,10 @@
 import { bay } from './alluvionsMounts';
 
-// Coordinates refer to the 1672 × 941 plates. Each stop corresponds to a GLB camera.
+// Coordinates refer to the 1672 ï¿½ 941 plates. Each stop corresponds to a GLB camera.
 const stops = [
-  ['oculus', bay(831, 442, 342, 255)],
-  ['niche', bay(918, 455, 345, 245)],
+  // oculus et niche remontÃ©s (20/12/2026) : tableau ET plaque entiers sur le mur, au-dessus du sol et du rebord de la niche.
+  ['oculus', bay(831, 395, 330, 240)],
+  ['niche', bay(918, 400, 345, 240)],
   ['arcades', bay(852, 392, 382, 227)],
   ['roseaux', bay(930, 432, 423, 259)],
   ['banquette', bay(775, 379, 430, 260)],

@@ -63,7 +63,7 @@ const ExhibitionsAdminPage = () => {
         <p className="asection__sub">Aucune exposition : importez un JSON ci-dessous.</p>
       ) : (
         <div className="ptable__wrap">
-          <table className="ptable" aria-label="Expositions">
+          <table className="ptable ptable--cards" aria-label="Expositions">
             <thead>
               <tr><th>Code</th><th>Titre</th><th>État</th><th>Collection</th><th>Par défaut</th><th>Scène</th><th>Mise à jour</th><th aria-label="Actions" /></tr>
             </thead>
@@ -97,7 +97,7 @@ const ExhibitionsAdminPage = () => {
         <p className="asection__sub">Aucune collection.</p>
       ) : (
         <div className="ptable__wrap">
-          <table className="ptable" aria-label="Collections">
+          <table className="ptable ptable--cards" aria-label="Collections">
             <thead>
               <tr><th>Collection</th><th>Œuvres publiées</th><th>Exposition</th><th>Raison</th><th aria-label="Actions" /></tr>
             </thead>

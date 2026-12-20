@@ -135,7 +135,7 @@ const OrdersAdminPage = () => {
 
       {data && data.items.length > 0 && (
         <div className={`ptable__wrap ${loading ? 'is-loading' : ''}`}>
-          <table className="ptable otable">
+          <table className="ptable ptable--cards otable">
             <thead>
               <tr>
                 <th scope="col">Commande</th>

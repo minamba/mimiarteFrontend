@@ -90,7 +90,7 @@ const PriceAdvisor = ({ ratio, price, pixels, onPick }) => {
           <details className="padv__details" open>
             <summary>Formats disponibles pour cette œuvre ({current.rows.length}) · prix et {kept}</summary>
             <div className="ptable__wrap">
-              <table className="ptable">
+              <table className="ptable ptable--cards">
                 <thead>
                   <tr><th>Support</th><th>Format</th><th>{franchise ? 'Prix · il vous reste' : `Prix TTC · ${kept}${ht}`}</th><th>Toile avec cadre</th></tr>
                 </thead>
