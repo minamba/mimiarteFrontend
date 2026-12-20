@@ -359,3 +359,25 @@ test('viewTarget : chaque cible porte sa vue (sinon le contrôleur croirait êtr
   const c = new NavController();
   expect(() => c.jump({ position: [0, 0, 0], lookAt: [0, 0, -1] })).toThrow('cible sans vue');
 });
+
+test('mouse look follows deltas immediately and holds its heading throughout a walk and after release', () => {
+  const controller = new NavController();
+  const start = { view: 0, position: [0, 1.6, 0], lookAt: [0, 1.6, -1] };
+  const end = { view: 1, position: [4, 1.6, 0], lookAt: [5, 1.6, 0] };
+  controller.jump(start);
+  controller.goTo(end);
+  controller.dragStart('mouse');
+  controller.dragBy(0.18, 0.08);
+  expect(controller.update(0)).toMatchObject({ yaw: 0.18, pitch: 0.08 });
+  controller.dragBy(-0.18, -0.08);
+  controller.dragEnd();
+  let arrived;
+  for (let frame = 0; frame < 900; frame += 1) {
+    const sample = controller.update(1 / 60);
+    expect(sample.yaw).toBe(0);
+    expect(sample.pitch).toBe(0);
+    if (sample.arrived !== undefined) arrived = sample.arrived;
+  }
+  expect(arrived).toBe(1);
+  expect(controller.position).toEqual(end.position);
+});

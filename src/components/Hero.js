@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from '../lib/i18n/router';
 import { mediaUrl } from '../lib/images/media';
@@ -5,34 +6,45 @@ import { framingVars, DEFAULT_FRAMINGS } from '../lib/images/framing';
 import Icon from './Icons';
 import { hero, reassurance } from '../lib/content/homeContent';
 import { useT } from '../lib/i18n/I18nProvider';
-import heroJpg from '../assets/hero.jpg';
-import heroWebp from '../assets/hero.webp';
+import heroJpg from '../assets/hero5.jpg';
+import heroWebp from '../assets/hero5.webp';
 
 // Hero plein écran. Image modifiable dans l'admin (Page d'accueil) ; sinon visuel « salon » par défaut.
+// Tant que l'on ne sait pas quelle image afficher (réponse de l'Api attendue), AUCUNE image : le visuel par défaut
+// n'apparaît plus une seconde avant l'image choisie dans l'admin (signalement de l'utilisateur, 20/12/2026).
+// Le visuel par défaut ne sert que si aucune image n'a été choisie, ou si l'Api ne répond pas.
 const Hero = () => {
   const t = useT();
   const custom = useSelector((s) => s.media.homeImages.hero);
+  const known = useSelector((s) => s.media.loaded || Boolean(s.media.error));
   const preview = useSelector((s) => s.media.preview['home:hero']);   // aperçu de l'éditeur
   const customSrc = preview?.src ?? mediaUrl(custom?.imagePath);
   const framing = preview?.framing ?? custom?.framing;
   const alt = preview?.alt || custom?.altText || t(hero.alt);
+  const showImage = Boolean(customSrc) || known;
+  const [shown, setShown] = useState(null);   // image déjà chargée : apparition en fondu, jamais à moitié dessinée
 
   return (
   <section className="hero" aria-labelledby="hero-title">
     <div className="framed hero__frame" style={framingVars(framing, DEFAULT_FRAMINGS.hero)}>
       <div className="framed__inner">
-        <picture key={customSrc ?? 'default'}>
-          {!customSrc && <source srcSet={heroWebp} type="image/webp" />}
-          <img
-            src={customSrc ?? heroJpg}
-            alt={alt}
-            className="hero__bg framed__img"
-            width="1672"
-            height="941"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
+        {showImage && (
+          <picture key={customSrc ?? 'default'}>
+            {!customSrc && <source srcSet={heroWebp} type="image/webp" />}
+            <img
+              src={customSrc ?? heroJpg}
+              alt={alt}
+              className={`hero__bg framed__img ${shown === (customSrc ?? 'default') ? 'is-loaded' : ''}`}
+              width="1672"
+              height="941"
+              fetchPriority="high"
+              decoding="async"
+              onLoad={() => setShown(customSrc ?? 'default')}
+              // Image déjà en cache (chargée avant que l'écouteur soit posé) : affichée tout de suite.
+              ref={(el) => { const key = customSrc ?? 'default'; if (el?.complete && el.naturalWidth && shown !== key) setShown(key); }}
+            />
+          </picture>
+        )}
       </div>
     </div>
     <div className="hero__shade" />

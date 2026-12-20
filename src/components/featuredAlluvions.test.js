@@ -15,7 +15,7 @@ const OLD_SLUGS = ['portraits', 'abstrait', 'nature', 'urbain', 'minimaliste', '
 const OLD_NAMES = ['Portraits', 'Abstrait', 'Nature', 'Urbain', 'Minimaliste', 'Coloré', 'Horizons'];
 
 const state = (items = []) => ({
-  media: { homeImages: {}, preview: {} },
+  media: { homeImages: {}, preview: {}, loaded: true },
   collection: { items, loaded: true },
 });
 const renderWith = (ui, items) => render(

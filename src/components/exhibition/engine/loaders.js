@@ -51,10 +51,12 @@ export const fetchVerifiedGlb = async (variant, {
   const onAbort = () => controller.abort();
   signal?.addEventListener?.('abort', onAbort);
   try {
+    if (signal?.aborted) throw new SceneLoadError('ANNULE', 'chargement annulé');
     let res;
     try {
       res = await fetchImpl(resolveUrl(variant.url), { signal: controller.signal, credentials: 'omit' });
     } catch (e) {
+      if (signal?.aborted) throw new SceneLoadError('ANNULE', 'chargement annulé');
       throw timedOut ? new SceneLoadError('DELAI', `délai de ${timeoutMs} ms dépassé`) : new SceneLoadError('RESEAU', e?.message ?? 'réseau');
     }
     if (!res.ok) throw new SceneLoadError('HTTP', `HTTP ${res.status}`);
@@ -66,6 +68,9 @@ export const fetchVerifiedGlb = async (variant, {
     try {
       if (res.body?.getReader) {
         const reader = res.body.getReader();
+        // A cancelled stream also rejects its closed promise. read() below
+        // remains responsible for reporting the actual download failure.
+        reader.closed?.catch(() => {});
         for (;;) {
           // eslint-disable-next-line no-await-in-loop
           const { done, value } = await reader.read();
@@ -83,6 +88,7 @@ export const fetchVerifiedGlb = async (variant, {
       }
     } catch (e) {
       if (e instanceof SceneLoadError) throw e;
+      if (signal?.aborted) throw new SceneLoadError('ANNULE', 'chargement annulé');
       throw timedOut ? new SceneLoadError('DELAI', `délai de ${timeoutMs} ms dépassé`) : new SceneLoadError('RESEAU', e?.message ?? 'réseau');
     }
     const bytes = new Uint8Array(received);

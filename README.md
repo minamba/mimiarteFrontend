@@ -2,6 +2,16 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Galeries Mimiarte
+
+Pour les prochaines expositions, reprendre la méthode hybride d’Alluvions et de l’Hémicycle.
+
+- Concevoir un parcours autour de repères propres au lieu. Préparer une vue d’entrée, une vue d’ensemble et un cadrage photographique distinct par emplacement, sur des murs libres de tableaux et de plaques.
+- Associer chaque cadrage à sa station de visite. Les flèches, les vignettes, la visite guidée et le retour du 360° doivent ramener à la même œuvre au même endroit.
+- Accrocher les images de la collection dans leurs proportions, bord à bord dans une moulure fine. Placer la plaque sous le cadre et adapter la lumière du tirage à celle de son mur. Le zoom présente l’image originale.
+- Garder le cadrage précédent pendant le chargement du suivant. Utiliser une transition courte et respecter la préférence de réduction des animations.
+- Vérifier le parcours dans le navigateur, en avant et en arrière, sur écran large et sur mobile, avec des œuvres de plusieurs formats.
+
 ## Available Scripts
 
 In the project directory, you can run:

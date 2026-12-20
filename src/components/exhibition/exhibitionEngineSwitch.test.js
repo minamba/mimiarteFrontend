@@ -34,7 +34,7 @@ const state = { collection: { items: COLLECTIONS, loaded: true }, artwork: { ite
 
 const renderPage = () => render(
   <Provider store={createStore((s = state) => s)}>
-    <MemoryRouter initialEntries={['/expositions/abstrait']}>
+    <MemoryRouter initialEntries={['/expositions/abstrait?visite=libre']}>
       <Routes><Route path="/expositions/:slug" element={<ExhibitionPage />} /></Routes>
     </MemoryRouter>
   </Provider>,
@@ -150,4 +150,18 @@ test('choix du moteur : sans WebGL, ancien repli CSS quel que soit le moteur', (
   expect(chooseRoom(true, null)).toBe('gl');
   expect(chooseRoom(true, undefined)).toBe('gl');
   expect(chooseRoom(true, { artworks: [] })).toBe('engine');
+});
+// The default public visit uses the collection itself, including pieces beyond one pavilion.
+test('visite hybride par défaut : une autre collection conserve ses 24 œuvres', async () => {
+  getCollectionExhibition.mockReturnValue(ok(published(24)));
+  render(
+    <Provider store={createStore((s = state) => s)}>
+      <MemoryRouter initialEntries={['/expositions/abstrait']}>
+        <Routes><Route path="/expositions/:slug" element={<ExhibitionPage />} /></Routes>
+      </MemoryRouter>
+    </Provider>,
+  );
+  expect(await screen.findByText(/24 œuvres/)).toBeInTheDocument();
+  expect(document.querySelector('.hybrid')).toBeInTheDocument();
+  expect(screen.queryByTestId('moteur')).toBeNull();
 });

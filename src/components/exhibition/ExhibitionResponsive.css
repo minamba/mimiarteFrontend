@@ -1,0 +1,105 @@
+html:has(.expo), body:has(.expo) {
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+.expo {
+  --expo-safe-bottom: env(safe-area-inset-bottom, 0px);
+  height:100%;
+  height:100dvh;
+  bottom:auto;
+}
+.hybrid__arrival-surround {
+  position:absolute; inset:-24px; background-size:cover; background-position:center;
+  filter:blur(20px) brightness(.66); pointer-events:none;
+}
+
+@media (max-width: 1100px), (pointer: coarse) and (max-width: 1366px) {
+  .expo {
+    --gutter:clamp(12px, 2.5vw, 28px);
+  }
+  .expo__bar {
+    display:grid;
+    grid-template-columns:auto minmax(0, 1fr) auto;
+    gap:clamp(6px, 1.5vw, 18px);
+    padding-top:max(.65rem, env(safe-area-inset-top, 0px));
+  }
+  .expo__bar .expo__logo .logo__img { height:clamp(18px, 3vw, 28px); }
+  .expo__bar .expo__where {
+    display:block; position:static; transform:none;
+    font-size:clamp(.92rem, 2.4vw, 1.2rem); overflow-wrap:anywhere;
+  }
+  .expo__tools { gap:clamp(4px, 1vw, 10px); }
+  .expo .expo__nav {
+    display:grid; grid-template-columns:auto minmax(0, max-content) auto auto;
+    gap:clamp(4px, 1.2vw, 12px); padding:1.2rem var(--gutter) calc(.65rem + var(--expo-safe-bottom));
+  }
+  .expo .expo__nav .expo__thumbs {
+    min-width:0; max-width:100%; overflow-x:auto; scrollbar-width:thin;
+    padding-block:4px;
+  }
+  .expo .expo__side { position:static; }
+  .expo .expo__nav .expo__arrow { width:42px; height:42px; }
+  .expo--room .expo__panel.is-open {
+    bottom:calc(65px + var(--expo-safe-bottom));
+    max-height:33dvh;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}
+@media (max-width: 1100px) and (orientation: portrait), (max-width: 580px) {
+  .expo .expo__nav { grid-template-columns:auto minmax(10px, max-content) auto; }
+  .expo .expo__side { grid-column:1 / -1; justify-self:center; justify-content:center; }
+  .expo .expo__side .expo__overview span { display:inline; }
+  .expo--room .expo__panel.is-open {
+    max-width:min(440px, calc(100% - 2 * var(--gutter)));
+    max-height:26dvh;
+    width:100%;
+    bottom:calc(107px + var(--expo-safe-bottom));
+    left:50%;
+    transform:translateX(-50%);
+  }
+}
+@media (max-width: 700px) {
+  .expo__where span, .expo__modes span, .expo__quit span { display:none; }
+  .expo__tools .expo__modes button, .expo__tools .expo__quit { padding:.48rem .52rem; }
+  .expo__tools .expo__sound { width:34px; height:34px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .expo__intro { overflow:auto; justify-content:safe center; }
+  .expo--room .expo__panel.is-open { max-width:min(32vw, 310px); padding:.55rem .65rem; }
+}
+
+/* Cartel compact en portrait (téléphone, tablette) : « Acheter l'œuvre » toujours visible sans faire défiler le cartel
+   (signalement de l'utilisateur, 20/12/2026). Titre plus petit, sous-titre sur une ligne, boutons sur UNE ligne ;
+   « Voir chez moi » et « Zoomer » réduits à leur icône sur téléphone, « Acheter » prend la place restante. */
+@media (max-width: 1100px) and (orientation: portrait), (max-width: 580px) {
+  .expo.expo--room .expo__panel.is-open { padding:.7rem .85rem .8rem; max-height:none; overflow:visible; max-width:min(480px, calc(100% - 2 * var(--gutter))); }
+  .expo__panel .eyebrow { margin-bottom:.3rem; font-size:.62rem; }
+  .expo .expo__art-title { font-size:clamp(1.15rem, 4.6vw, 1.5rem); line-height:1.15; }
+  .expo .expo__art-meta { margin:.25rem 0 .6rem; font-size:.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .expo .expo__art-note { display:none; }
+  .expo.is-touring .expo__art-note { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0 0 .55rem; font-size:.74rem; }
+  .expo .expo__panel-actions { flex-wrap:nowrap; gap:.4rem; align-items:stretch; }
+  .expo .expo__panel-actions .btn { padding:.5rem .7rem; font-size:.8rem; white-space:nowrap; }
+  .expo .expo__panel-actions .expo__buy { flex:1 1 auto; justify-content:center; min-width:0; }
+  .expo .expo__panel-actions .expo__buy .btn__arrow { display:none; }
+  .expo .expo__panel-actions .expo__soon { margin:0; align-self:center; font-size:.74rem; }
+}
+@media (max-width: 580px) {
+  .expo .expo__panel-actions .expo__btn-label { display:none; }
+  .expo .expo__panel-actions .expo__chez,
+  .expo .expo__panel-actions .expo__zoom { flex:none; width:40px; padding:.5rem 0; justify-content:center; }
+}
+
+/* Barre du bas en portrait : flèches symétriques aux deux bords, vignettes CENTRÉES entre elles (signalement du
+   20/12/2026 : tout était calé à gauche). Trop de vignettes pour la largeur : la bande défile et garde l'œuvre en cours
+   au centre (ExhibitionPage.js). Les marges automatiques centrent sans rogner le début de la bande quand elle déborde. */
+@media (max-width: 1100px) and (orientation: portrait), (max-width: 580px) {
+  .expo .expo__nav { grid-template-columns:auto minmax(0, 1fr) auto; justify-items:stretch; }
+  .expo .expo__nav > .expo__arrow:first-child { justify-self:start; }
+  .expo .expo__nav > .expo__arrow:last-of-type { justify-self:end; }
+  .expo .expo__nav .expo__thumbs { justify-self:stretch; justify-content:flex-start; scroll-behavior:auto; }
+  .expo .expo__nav .expo__thumbs > li:first-child { margin-left:auto; }
+  .expo .expo__nav .expo__thumbs > li:last-child { margin-right:auto; }
+  .expo .expo__side { grid-column:1 / -1; justify-self:center; }
+}

@@ -19,6 +19,9 @@ export const updateExhibition = (id, data) => axios.put(`${admin}/${id}`, data);
 export const importExhibition = (json) => axios.post(`${admin}/import`, json);
 export const publishExhibition = (id) => axios.post(`${admin}/${id}/publish`);
 export const withdrawExhibition = (id) => axios.post(`${admin}/${id}/withdraw`);
+// Suppression : brouillon ou retirée seulement (409 si publiée ou par défaut) ; les collections qui l'avaient choisie
+// repassent en « Automatique ».
+export const deleteExhibition = (id) => axios.delete(`${admin}/${id}`);
 
 // Décor GLB (E4) : octets bruts en model/gltf-binary (le serveur vérifie les octets, pas le nom), 10 Mo au plus.
 // 200 : { url, sha256, bytes, warnings, exhibition } ; 400 SCENE_INVALIDE (message exact). DELETE : retour au procédural.

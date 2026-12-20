@@ -310,6 +310,24 @@ test('repli : délai dépassé → DELAI', async () => {
   await expect(fetchVerifiedGlb(pickVariant(scene(), false), opts(hang, { timeoutMs: 30 }))).rejects.toMatchObject({ code: 'DELAI' });
 });
 
+test('quitter pendant la lecture du décor termine les deux promesses du lecteur', async () => {
+  const controller = new AbortController();
+  const fetchImpl = jest.fn(async (_, { signal }) => {
+    const closed = new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('annulé', 'AbortError')));
+    });
+    const read = () => {
+      controller.abort();
+      return Promise.reject(new DOMException('lecture annulée', 'AbortError'));
+    };
+    return { ok: true, body: { getReader: () => ({ closed, read }) } };
+  });
+  const options = opts(fetchImpl, { signal: controller.signal });
+  await expect(fetchVerifiedGlb(pickVariant(scene(), false), options)).rejects.toMatchObject({ code: 'ANNULE' });
+  await expect(fetchVerifiedGlb(pickVariant(scene(), false), options)).rejects.toMatchObject({ code: 'ANNULE' });
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+});
+
 test('repli : octets reçus au-delà du plafond en cours de flux → PLAFOND', async () => {
   const f = jest.fn(async () => ({ ok: true, status: 200, headers: { get: () => null }, body: stream(MINIMAL, 1000) }));
   await expect(fetchVerifiedGlb(pickVariant(scene({ bytes: null }), false), opts(f, { maxBytes: 2000 }))).rejects.toMatchObject({ code: 'PLAFOND' });

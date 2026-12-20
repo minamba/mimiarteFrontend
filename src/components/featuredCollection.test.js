@@ -6,7 +6,7 @@ import FeaturedCollection from './FeaturedCollection';
 
 const renderWith = (items) => {
   const store = createStore(combineReducers({
-    media: (s = { homeImages: {}, preview: {} }) => s,
+    media: (s = { homeImages: {}, preview: {}, loaded: true }) => s,
     collection: (s = { items, loaded: true }) => s,
   }));
   return render(<Provider store={store}><MemoryRouter><FeaturedCollection /></MemoryRouter></Provider>);

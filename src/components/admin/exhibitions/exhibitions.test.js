@@ -9,14 +9,14 @@ import { buildAccess } from '../AdminAccess';
 import { PERMISSIONS, normalizePermissions, permissionForPath } from '../users/permissions';
 import {
   MAX_IMPORT_BYTES, getCollectionExhibitionSettings, getExhibition, getExhibitions, importExhibition, publishExhibition,
-  saveCollectionExhibitionSettings, setCollectionExhibition, updateExhibition, withdrawExhibition,
+  saveCollectionExhibitionSettings, setCollectionExhibition, updateExhibition, withdrawExhibition, deleteExhibition,
 } from '../../../lib/api/exhibitionApi';
 import { getArtworks } from '../../../lib/api/artworkApi';
 
 jest.mock('../../../lib/api/exhibitionApi', () => ({
   MAX_IMPORT_BYTES: 1024 * 1024,
   getExhibitions: jest.fn(), getExhibition: jest.fn(), updateExhibition: jest.fn(), importExhibition: jest.fn(),
-  publishExhibition: jest.fn(), withdrawExhibition: jest.fn(),
+  publishExhibition: jest.fn(), withdrawExhibition: jest.fn(), deleteExhibition: jest.fn(),
   getCollectionExhibitionSettings: jest.fn(), saveCollectionExhibitionSettings: jest.fn(), getCollectionExhibition: jest.fn(),
   setCollectionExhibition: jest.fn(), getExhibitionPreview: jest.fn(),
 }));
@@ -100,7 +100,7 @@ test('droit : « expositions » existe dans permissions.js (groupe Site) et gard
 test('menu : « Expositions 3D » absent sans le droit, présent avec (et pour le super-admin)', () => {
   const labels = (access) => visibleMenu(menu, buildAccess({ ...access, loaded: true })).map((m) => m.label ?? m.group);
   expect(labels({ permissions: ['accueil', 'mode'] })).not.toContain('Expositions 3D');
-  expect(labels({ permissions: ['accueil', 'expositions'] })).toEqual(['Site', 'Page d’accueil', 'Expositions 3D']);
+  expect(labels({ permissions: ['accueil', 'expositions'] })).toEqual(['Site', 'Page d’accueil', 'Expositions 3D', 'Son d’ambiance']);   // même droit : sons des expositions
   expect(labels({ isSuperAdmin: true, permissions: [] })).toContain('Expositions 3D');
 });
 
@@ -381,4 +381,42 @@ test('réglages par collection : œuvres indisponibles → PUT garde featuredArt
   expect(await screen.findByRole('note')).toHaveTextContent('Liste des œuvres indisponible : l’œuvre signature enregistrée est conservée.');
   fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
   await waitFor(() => expect(saveCollectionExhibitionSettings).toHaveBeenCalledWith('9', { featuredArtwork: 102 }));
+});
+
+// ---------------------------------------------------------------- suppression (demande de l'utilisateur, 20/12/2026)
+
+test('Supprimer : jamais sur l’exposition par défaut', async () => {
+  renderAt('/admin/expositions/1');
+  await screen.findByRole('button', { name: 'Publier' });
+  expect(screen.queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
+});
+
+test('Supprimer : publiée → bouton grisé avec l’explication', async () => {
+  renderAt('/admin/expositions/2');
+  const button = await screen.findByRole('button', { name: 'Supprimer' });
+  expect(button).toBeDisabled();
+  expect(button).toHaveAttribute('title', 'Retirez d’abord l’exposition pour pouvoir la supprimer.');
+});
+
+test('Supprimer : confirmation, DELETE, retour à la liste avec le message', async () => {
+  getExhibition.mockImplementation(() => ok({ ...DEDIEE, status: 'Withdrawn' }));
+  deleteExhibition.mockReturnValue(ok(true));
+  renderAt('/admin/expositions/2');
+  fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
+  const dialog = screen.getByRole('dialog', { hidden: true });
+  expect(dialog).toHaveTextContent('Supprimer Salle Horizons ?');
+  expect(dialog).toHaveTextContent('repasseront en « Automatique »');
+  expect(deleteExhibition).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Supprimer', hidden: true }));
+  await waitFor(() => expect(deleteExhibition).toHaveBeenCalledWith(2));
+  expect(await screen.findByText('Exposition EXPO-HORIZONS supprimée.')).toBeInTheDocument();
+});
+
+test('Supprimer : refus du serveur affiché sur la fiche', async () => {
+  getExhibition.mockImplementation(() => ok({ ...DEDIEE, status: 'Draft' }));
+  deleteExhibition.mockRejectedValue(httpError(409, 'TRANSITION_INTERDITE', 'Exposition publiée : retirez-la d’abord, puis supprimez-la.'));
+  renderAt('/admin/expositions/2');
+  fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
+  fireEvent.click(within(screen.getByRole('dialog', { hidden: true })).getByRole('button', { name: 'Supprimer', hidden: true }));
+  expect(await screen.findByText(/retirez-la d’abord/)).toBeInTheDocument();
 });

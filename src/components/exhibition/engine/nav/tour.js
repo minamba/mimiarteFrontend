@@ -1,5 +1,5 @@
 // Ordre de visite = navigation.guidedTour servi par l'API (décision de Min's, 19/12 02:19) : les flèches, les vignettes,
-// la numérotation « Œuvre k / n » et la visite guidée suivent le parcours des salles, plus l'ordre des slugs.
+// le compteur « Œuvre k / n » et la visite guidée suivent le parcours des salles.
 // Fonctions PURES. Lien œuvre ↔ caméra : artworks[] de la config (slot ART_<x>, catalogSlug / catalogId) et
 // caméra CAM_<x> de la visite (même convention que hangOnGlbSlots).
 

@@ -48,7 +48,7 @@ const ok = () => Promise.resolve({ data: {
 
 const renderPage = () => render(
   <Provider store={createStore((s = state) => s)}>
-    <MemoryRouter initialEntries={[`/expositions/${slug}`]}>
+    <MemoryRouter initialEntries={[`/expositions/${slug}?visite=libre`]}>
       <Routes><Route path="/expositions/:slug" element={<ExhibitionPage />} /></Routes>
     </MemoryRouter>
   </Provider>,

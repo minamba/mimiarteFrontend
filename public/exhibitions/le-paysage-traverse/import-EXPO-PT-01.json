@@ -1,0 +1,325 @@
+{
+  "exhibitionId": "EXPO-PT-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "Le paysage traversé",
+    "en": "Through the Landscape"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": null
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_CRETE",
+      "bay": 0,
+      "catalogSlug": "la-crete",
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": 0.8,
+        "y": 8.53,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_LAGUNE",
+      "bay": 1,
+      "catalogSlug": "la-lagune",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": 9.8,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_CAP",
+      "bay": 2,
+      "catalogSlug": "le-cap",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": 6.1,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_CEDRE",
+      "bay": 3,
+      "catalogSlug": "le-cedre",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": 2.2,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_MONT",
+      "bay": 4,
+      "catalogSlug": "le-mont",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": -1.7,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_SALINS",
+      "bay": 5,
+      "catalogSlug": "les-salins",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": -5.7,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_LUEUR",
+      "bay": 6,
+      "catalogSlug": "la-derniere-lueur",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": -9.6,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.6,
+        "maxArtworkHeight": 1.65
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_SEUIL",
+      "position_m": {
+        "x": 1,
+        "y": -11,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 6,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_BELVEDERE",
+      "position_m": {
+        "x": 4.4,
+        "y": 9.1,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0.6,
+        "y": 8.2,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_CRETE",
+      "position_m": {
+        "x": 0.8,
+        "y": 11.23,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0.8,
+        "y": 8.53,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_LAGUNE",
+      "position_m": {
+        "x": -3.26,
+        "y": 9.8,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": 9.8,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_CAP",
+      "position_m": {
+        "x": -3.26,
+        "y": 6.1,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": 6.1,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_CEDRE",
+      "position_m": {
+        "x": -3.26,
+        "y": 2.2,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": 2.2,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_MONT",
+      "position_m": {
+        "x": -3.26,
+        "y": -1.7,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": -1.7,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_SALINS",
+      "position_m": {
+        "x": -3.26,
+        "y": -5.7,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": -5.7,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_LUEUR",
+      "position_m": {
+        "x": -3.26,
+        "y": -9.6,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": -9.6,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_SEUIL",
+    "guidedTour": [
+      "CAM_SEUIL",
+      "CAM_BELVEDERE",
+      "CAM_CRETE",
+      "CAM_LAGUNE",
+      "CAM_CAP",
+      "CAM_CEDRE",
+      "CAM_MONT",
+      "CAM_SALINS",
+      "CAM_LUEUR"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": false
+  },
+  "capacityModes": {
+    "GALERIE": {
+      "bays": 7,
+      "n": [
+        2,
+        7
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "artisticConcept": {
+    "name": "Le paysage traversé",
+    "idea": "Un belvédère et une galerie en chêne mettent les horizons peints en regard de la lande."
+  }
+}

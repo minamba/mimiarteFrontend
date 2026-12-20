@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getExhibitions, setCollectionExhibition } from '../../../lib/api/exhibitionApi';
 import { getErrorMessage } from '../../../lib/api/errors';
 import ExhibitionImport from './ExhibitionImport';
@@ -11,6 +11,8 @@ import {
 // Chaque collection peut recevoir N'IMPORTE QUELLE exposition (un même espace peut servir plusieurs collections) ;
 // « Automatique » = règle du serveur (dédiée publiée, sinon par défaut).
 const ExhibitionsAdminPage = () => {
+  // Message laissé par la fiche après une suppression (« Exposition … supprimée. »).
+  const deleted = useLocation().state?.success ?? null;
   const [data, setData] = useState({ exhibitions: [], collections: [] });
   const [status, setStatus] = useState({ loading: true, error: null });
   const [saving, setSaving] = useState(null);   // collection dont le choix part au serveur
@@ -53,6 +55,7 @@ const ExhibitionsAdminPage = () => {
         </div>
       </header>
 
+      {deleted && <div className="alert alert--success" role="status">{deleted}</div>}
       {status.error && <div className="alert alert--error" role="alert">{status.error}</div>}
 
       <h2 className="asection">Expositions</h2>

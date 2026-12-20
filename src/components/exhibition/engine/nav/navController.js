@@ -55,6 +55,7 @@ export class NavController {
     this.position = null;
     this.yaw = 0; this.pitch = 0; this.fov = 50;
     this.offset = { yaw: 0, pitch: 0 }; this.offsetGoal = { yaw: 0, pitch: 0 };
+    this.mouseLook = false;
     this.sinceGesture = Infinity; this.dragging = false;
     this.rate = { yaw: 0, pitch: 0 };   // vitesse angulaire du regard de marche (rad/s)
     this.hold = 0;
@@ -71,6 +72,7 @@ export class NavController {
   jump(target) {
     if (target.view === undefined) throw new Error('NavController : cible sans vue');
     this.target = target;
+    this.mouseLook = false;
     this.position = target.position.slice();
     const a = anglesOf(target.position, target.lookAt);
     this.yaw = a.yaw; this.pitch = a.pitch; this.fov = target.fov ?? this.fov;
@@ -98,6 +100,7 @@ export class NavController {
       return { status: 'bloque', proposal: this.graph ? nearestReachable(this.graph, from, target.position) : null };
     }
     const smooth = route.prefix ? this.joinPrefix(route) : this.graph ? refineRoute(route.points, this.graph, route.ids) : { points: densify(route.points), nodes: [0], smoothed: false };
+    this.mouseLook = false;
     this.routes += 1;
     this.target = target;
     this.route = { ...route, smoothed: smooth.smoothed, points: smooth.points };
@@ -143,11 +146,27 @@ export class NavController {
   }
 
   // ------------------------------------------------------------ regard libre (souris, doigt)
-  dragStart() { this.dragging = true; this.sinceGesture = 0; }
+  dragStart(pointerType) {
+    this.mouseLook = pointerType === 'mouse';
+    this.dragging = true;
+    this.sinceGesture = 0;
+    if (this.mouseLook) {
+      this.yaw = wrap(this.yaw + this.offset.yaw);
+      this.pitch += this.offset.pitch;
+      this.offset = { yaw: 0, pitch: 0 };
+      this.offsetGoal = { yaw: 0, pitch: 0 };
+      this.rate = { yaw: 0, pitch: 0 };
+    }
+  }
 
   /** Glissement : variation de lacet et de tangage (radians). Le trajet n'est jamais modifié. */
   dragBy(dyaw, dpitch) {
     this.sinceGesture = 0;
+    if (this.mouseLook) {
+      this.yaw = wrap(this.yaw + dyaw);
+      this.pitch = Math.max(-this.look.pitchMax, Math.min(this.look.pitchMax, this.pitch + dpitch));
+      return;
+    }
     const g = this.offsetGoal;
     g.yaw = wrap(g.yaw + dyaw);
     const pm = this.look.pitchMax;
@@ -240,10 +259,16 @@ export class NavController {
         this.time += h;
         const smp = sampleMotion(this.motion, this.time);
         this.position = smp.position; this.speed = smp.speed;
-        goal = this.walkGoal(smp, final);
+        if (!this.mouseLook) goal = this.walkGoal(smp, final);
         const k = this.motion.length > 0 ? smp.s / this.motion.length : 1;
         this.fov = this.fromFov + ((this.target.fov ?? this.fromFov) - this.fromFov) * k;
         if (smp.done) { this.motion = null; this.speed = 0; this.state = 'arret'; this.pendingArrival = this.target.view; }
+      }
+      if (this.mouseLook) {
+        if (this.pendingArrival !== null && this.state === 'arret') {
+          arrived = this.pendingArrival; this.arrivedView = arrived; this.pendingArrival = null;
+        }
+        continue;
       }
       // Regard de base (borné, progressif) + regard libre (amorti) ; le total reste ≤ maxRate.
       const dB = this.stepGaze(goal, h);
@@ -278,7 +303,7 @@ export class NavController {
       position: this.position.slice(), yaw, pitch, fov: this.fov, direction: directionOf(yaw, pitch),
       arrived, moving: this.state === 'marche',
       progress: this.state === 'marche' && this.motion ? Math.min(1, this.time / Math.max(this.motion.duration, 1e-6)) : 1,
-      busy: this.state === 'marche' || this.pendingArrival !== null || this.dragging
+      busy: this.state === 'marche' || this.pendingArrival !== null || (this.dragging && !this.mouseLook)
         || Math.abs(this.offset.yaw - this.offsetGoal.yaw) > 1e-4 || Math.abs(this.offset.pitch - this.offsetGoal.pitch) > 1e-4
         || (!this.dragging && this.sinceGesture < L.recenterAfter + 0.05 && (this.offset.yaw !== 0 || this.offset.pitch !== 0)),
     };

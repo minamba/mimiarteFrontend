@@ -21,7 +21,7 @@ import { useT } from '../../../lib/i18n/I18nProvider';
 // En échec, Decor se replie sur le décor procédural : accrochage et caméras d'E3, éclairage d'E3.
 //
 // Chargement progressif : décor d'abord, puis les toiles une à une dans l'ordre de visite (la signature, visible dès
-// la caméra de départ, en premier). Mobile : dpr plafonné, pas d'ombres, rendu à la demande, textures ≤ 1024 px.
+// la caméra de départ, en premier). Rendu à la demande, textures ≤ 1024 px sur mobile.
 
 const isMobile = () => typeof window !== 'undefined'
   && ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 768);
@@ -29,6 +29,12 @@ const isMobile = () => typeof window !== 'undefined'
 export const engineQuality = (mobile = isMobile()) => (mobile
   ? { low: true, dpr: [1, 1.5], antialias: false, maxTexture: 1024 }
   : { low: false, dpr: [1, 2], antialias: true, maxTexture: 2048 });
+
+const pavilionDpr = (mobile) => {
+  const { innerWidth, innerHeight, devicePixelRatio } = window;
+  const pixelBudget = mobile ? 800000 : 1450000;
+  return Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(pixelBudget / Math.max(1, innerWidth * innerHeight)));
+};
 
 export const prefersReducedMotion = () => typeof window !== 'undefined'
   && Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -53,10 +59,12 @@ export const applyRendererSettings = (gl, exposureEv = 0) => {
 // les solides), marche à vitesse humaine, regard dans le sens de la marche puis vers l'œuvre ; arrivée signalée par
 // onArrive(vue) quand la caméra est posée (le panneau de l'œuvre ne s'ouvre qu'alors). Premier affichage, mouvement
 // réduit ou décor GLB pas encore prêt (rien n'est visible) → saut direct. Aucun chemin → le visiteur reste sur place.
-const CameraRig = ({ target, reduced, ready, controller, tour, onArrive, onBlocked, viaFor, onFrame }) => {
+const CameraRig = ({ target, reduced, ready, controller, tour, onArrive, onBlocked, viaFor, onFrame, renderDpr, fastPassages }) => {
   const { camera, invalidate } = useThree();
+  const travelPace = useRef(1);
   const first = useRef(true);
   const wasReady = useRef(false);
+  const slowFrames = useRef(0);
 
   useEffect(() => {
     if (!target) return;
@@ -69,14 +77,28 @@ const CameraRig = ({ target, reduced, ready, controller, tour, onArrive, onBlock
     } else {
       const from = c.state === 'arret' ? c.target?.view : null;   // en marche : plus court chemin depuis ici
       const r = c.goTo(target, { via: viaFor(from, target.view), tour });
+      // Keep every waypoint. Longer walks play faster, with a gentler pace for guided visits.
+      const duration = c.motion?.duration ?? 0;
+      travelPace.current = fastPassages ? Math.min(tour ? 3 : 4, Math.max(2, duration / 6)) : 1;
       onBlocked(r.status === 'bloque' ? { target, proposal: r.proposal } : null);
     }
     invalidate();
-  }, [target, reduced, ready]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [target, reduced, ready, fastPassages]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((state, delta) => {
-    const u = controller.update(Math.min(delta, 0.1));
+    const movingToView = controller.state === 'marche' || controller.pendingArrival !== null;
+    const pace = movingToView ? travelPace.current : 1;
+    const u = controller.update(Math.min(delta, renderDpr ? 0.25 : 0.1) * pace);
     if (!u) return;
+    if (renderDpr) {
+      // Ignore the first frame after a pause and keep the lower resolution until the camera stops.
+      if (!u.busy) slowFrames.current = 0;
+      else if (slowFrames.current < 4) {
+        slowFrames.current = delta > 0.045 && delta < 1 ? slowFrames.current + 1 : 0;
+      }
+      const dpr = slowFrames.current >= 4 ? renderDpr * 0.72 : renderDpr;
+      if (state.viewport.dpr !== dpr) state.setDpr(dpr);
+    }
     camera.position.set(u.position[0], u.position[1], u.position[2]);
     camera.rotation.set(u.pitch, u.yaw, 0, 'YXZ');
     if (Math.abs(camera.fov - u.fov) > 1e-3) { camera.fov = u.fov; camera.updateProjectionMatrix(); }
@@ -111,7 +133,30 @@ const ExhibitionEngine = ({ model, view, onSelect, onArrive, tour = false, onFra
 
   // Décor GLB prêt : caméras du GLB (sinon du JSON), accrochage sur ses emplacements.
   const useGlb = status.decor === 'glb' && glb;
-  const config = useMemo(() => (useGlb && glb.cameras.length ? { ...baseConfig, cameras: glb.cameras } : baseConfig), [useGlb, glb, baseConfig]);
+  const pavilion = Boolean(useGlb ? glb.pavilion : status.decor === 'glb-chargement' && baseConfig.pavilionArtworkRefs);
+  const fastPassages = Boolean(useGlb && glb.alluvial);
+  const adaptiveResolution = pavilion || fastPassages;
+  const [limitedDpr, setLimitedDpr] = useState(() => pavilionDpr(quality.low));
+  useEffect(() => {
+    if (!adaptiveResolution) return undefined;
+    const resize = () => setLimitedDpr(pavilionDpr(quality.low));
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [adaptiveResolution, quality.low]);
+  const config = useMemo(() => {
+    if (!useGlb || !glb.cameras.length) return baseConfig;
+    if (!glb.pavilion) return { ...baseConfig, cameras: glb.cameras };
+    return {
+      ...baseConfig,
+      cameras: glb.cameras,
+      navigation: { ...baseConfig.navigation, start: 'CAM_ARRIVEE', tour: ['CAM_ARRIVEE', 'CAM_GALERIE', 'CAM_SIGNATURE'] },
+      artworkRefs: baseConfig.pavilionArtworkRefs ?? baseConfig.artworkRefs,
+      rules: baseConfig.pavilionArtworkRefs
+        ? { ...baseConfig.rules, signatureArea: 2.45, targetArea: 1.75 }
+        : baseConfig.rules,
+    };
+  }, [useGlb, glb, baseConfig]);
   const layout = useMemo(() => (useGlb ? glbLayout(baseLayout, glb.slots, config) : baseLayout), [useGlb, glb, config, baseLayout]);
   useEffect(() => {
     if (useGlb && layout.left.length) {
@@ -142,23 +187,34 @@ const ExhibitionEngine = ({ model, view, onSelect, onArrive, tour = false, onFra
   const gesture = useRef(createGesture());
   const handlers = {
     onPointerDown: (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
+      if (e.isPrimary === false || (e.button !== undefined && e.button !== 0)) return;
       gesture.current = pointerDown(gesture.current, e.clientX, e.clientY, e.timeStamp);
     },
     onPointerMove: (e) => {
-      const r = pointerMove(gesture.current, e.clientX, e.clientY, e.timeStamp);
+      if (!gesture.current.down || e.isPrimary === false) return;
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+        handlers.onPointerUp(e);
+        return;
+      }
+      // One CSS pixel at the centre of the perspective view, independent of render resolution.
+      const radiansPerPixel = e.pointerType === 'mouse'
+        ? 2 * Math.tan(controller.fov * Math.PI / 360) / Math.max(1, e.currentTarget.clientHeight)
+        : undefined;
+      const r = pointerMove(gesture.current, e.clientX, e.clientY, e.timeStamp, radiansPerPixel);
       gesture.current = r.g;
       // capture du pointeur seulement une fois le regard commencé : un simple clic reste un clic sur la toile
-      if (r.started) { controller.dragStart(); e.currentTarget.setPointerCapture?.(e.pointerId); }
+      if (r.started) { controller.dragStart(e.pointerType); e.currentTarget.setPointerCapture?.(e.pointerId); }
       if (r.dyaw || r.dpitch) { controller.dragBy(r.dyaw, r.dpitch); invalidateRef.current?.(); }
     },
     onPointerUp: (e) => {
+      if (!gesture.current.down || e.isPrimary === false) return;
       gesture.current = pointerUp(gesture.current, e.timeStamp);
       if (gesture.current.wasDrag) controller.dragEnd();
       invalidateRef.current?.();
     },
   };
   handlers.onPointerCancel = handlers.onPointerUp;
+  handlers.onLostPointerCapture = handlers.onPointerUp;
   // Un doigt qui glisse sur la salle 3D sert à regarder : le « glisser pour changer d'œuvre » de la page ne doit pas
   // le recevoir (il reste sur les flèches et les vignettes).
   handlers.onTouchStart = (e) => e.stopPropagation();
@@ -174,13 +230,13 @@ const ExhibitionEngine = ({ model, view, onSelect, onArrive, tour = false, onFra
       data-nav={nav ? 'graphe' : (procedural ? 'salle-unique' : 'attente')} style={{ touchAction: 'none' }} {...handlers}>
       <Canvas
         frameloop="demand"
-        dpr={quality.dpr}
-        shadows={false}
+        dpr={adaptiveResolution ? limitedDpr : quality.dpr}
+        shadows={baseConfig.sceneKind === 'Glb' ? 'percentage' : false}
         gl={{ antialias: quality.antialias, powerPreference: 'high-performance' }}
         camera={{ fov, near: 0.1, far: 500, position: target?.position ?? [0, 1.65, 0] }}
         onCreated={({ gl }) => applyRendererSettings(gl, baseConfig.exposureEv)}
       >
-        <color attach="background" args={[palette.sky]} />
+        <color attach="background" args={[useGlb && glb.pavilion ? '#a4bfda' : palette.sky]} />
         {procedural && (
           <>
             <hemisphereLight args={[palette.sky, palette.ground, palette.hemiIntensity]} />
@@ -192,12 +248,13 @@ const ExhibitionEngine = ({ model, view, onSelect, onArrive, tour = false, onFra
           onStatus={setStatus} onGlb={setGlb} onProgress={onProgress} />
         {decorReady && (procedural || useGlb) && layout.placements.map((p) => (
           <Artwork key={`${p.artwork.id}-${p.index}-${p.slot ?? p.bay}`} placement={p} url={artworks[p.index]?.image} rules={config.rules}
-            lightColor={palette.light} maxTexture={quality.maxTexture}
+            lightColor={palette.light} maxTexture={quality.maxTexture} framed={Boolean(useGlb && (glb.pavilion || glb.alluvial))} alluvial={Boolean(useGlb && glb.alluvial)}
             enabled={(p.loadRank ?? p.index) <= loadedCount} onLoaded={onLoaded} onSelect={select} />
         ))}
         <Invalidator ref={invalidateRef} />
         <CameraRig target={target} reduced={reduced} ready={walkReady} controller={controller} tour={tour}
-          onArrive={onArrive} onBlocked={setBlocked} viaFor={viaFor} onFrame={onFrame} />
+          onArrive={onArrive} onBlocked={setBlocked} viaFor={viaFor} onFrame={onFrame}
+          fastPassages={fastPassages} renderDpr={adaptiveResolution ? limitedDpr : null} />
       </Canvas>
       {status.decor === 'glb-chargement' && (
         <div className="room__progress" role="progressbar" aria-label={t('Ouverture de la salle…')}
@@ -218,7 +275,7 @@ const ExhibitionEngine = ({ model, view, onSelect, onArrive, tour = false, onFra
           {blocked.proposal && <button type="button" onClick={goToProposal}>{t('Aller au point le plus proche')}</button>}
         </div>
       )}
-      <div className="room__vignette" aria-hidden="true" />
+      {!(useGlb && glb.pavilion) && <div className="room__vignette" aria-hidden="true" />}
     </div>
   );
 };

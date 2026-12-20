@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { clearExhibitionScene, MAX_SCENE_BYTES, uploadExhibitionScene } from '../../../lib/api/exhibitionApi';
 import { getErrorMessage } from '../../../lib/api/errors';
+import { PAVILION_FILE, PAVILION_URL } from '../../exhibition/engine/pavilion';
 
 // Décor GLB d'une exposition (E4) : envoi du fichier (validé par le serveur, stocké sous son sha256) ou retour au décor
 // procédural. Rien n'est publié : l'état de l'exposition ne change pas.
@@ -21,9 +22,7 @@ const ExhibitionScene = ({ exhibition, onChanged }) => {
     }
   };
 
-  const onFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const upload = (file) => {
     if (file.size > MAX_SCENE_BYTES) {
       setStatus({ busy: false, error: 'Scène trop lourde : 10 Mo au plus.', success: null, warnings: [] });
       return;
@@ -31,6 +30,13 @@ const ExhibitionScene = ({ exhibition, onChanged }) => {
     run(() => uploadExhibitionScene(exhibition.id, file),
       (d) => `Scène GLB enregistrée (${(d.bytes / 1024 / 1024).toFixed(2)} Mo, empreinte ${d.sha256.slice(0, 12)}).`);
   };
+
+  const usePavilion = () => run(async () => {
+    const response = await fetch(PAVILION_URL);
+    if (!response.ok) throw new Error('Le fichier du Pavillon de chêne est indisponible.');
+    const blob = await response.blob();
+    return uploadExhibitionScene(exhibition.id, new File([blob], PAVILION_FILE, { type: 'model/gltf-binary' }));
+  }, () => 'Pavillon de chêne installé.');
 
   return (
     <fieldset className="tform__card">
@@ -44,9 +50,13 @@ const ExhibitionScene = ({ exhibition, onChanged }) => {
       {status.warnings.length > 0 && <ul className="field__hint">{status.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
       <label className="field">
         <span className="field__label">Fichier GLB</span>
-        <input ref={inputRef} type="file" accept=".glb,model/gltf-binary" disabled={status.busy} onChange={onFile}
+        <input ref={inputRef} type="file" accept=".glb,model/gltf-binary" disabled={status.busy}
+          onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); }}
           aria-label="Fichier GLB du décor" />
       </label>
+      <button type="button" className="abtn" disabled={status.busy} onClick={usePavilion}>
+        Utiliser le pavillon de chêne
+      </button>
       {exhibition.sceneKind === 'Glb' && (
         <button type="button" className="abtn" disabled={status.busy}
           onClick={() => run(() => clearExhibitionScene(exhibition.id), () => 'Retour au décor procédural (fichier gardé).')}>

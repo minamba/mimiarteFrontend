@@ -44,3 +44,23 @@ test('retour au décor procédural : bouton visible seulement avec une scène GL
   await waitFor(() => expect(clearExhibitionScene).toHaveBeenCalledWith(4));
   expect(await screen.findByRole('status')).toHaveTextContent('Retour au décor procédural (fichier gardé).');
 });
+
+test('le pavillon utilise la même route d’envoi que les fichiers GLB importés', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true, blob: async () => new Blob(['glTF']),
+  });
+  uploadExhibitionScene.mockResolvedValue({ data: { exhibition: { ...EXPO, sceneKind: 'Glb' } } });
+  try {
+    render(<ExhibitionScene exhibition={EXPO} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Utiliser le pavillon de chêne' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Pavillon de chêne installé.');
+    expect(global.fetch).toHaveBeenCalledWith(expect.stringMatching(/\/exhibitions\/pavillon-chene\.glb$/));
+    const [id, file] = uploadExhibitionScene.mock.lastCall;
+    expect(id).toBe(4);
+    expect(file.name).toBe('pavillon-chene.glb');
+    expect(file.type).toBe('model/gltf-binary');
+  } finally {
+    global.fetch = originalFetch;
+  }
+});

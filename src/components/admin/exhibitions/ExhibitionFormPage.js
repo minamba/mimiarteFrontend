@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import ConfirmDialog from '../ConfirmDialog';
 import ExhibitionImport from './ExhibitionImport';
 import ExhibitionScene from './ExhibitionScene';
 import ExhibitionSettingsFields from './ExhibitionSettingsFields';
 import {
-  getExhibition, getExhibitions, publishExhibition, updateExhibition, withdrawExhibition,
+  deleteExhibition, getExhibition, getExhibitions, publishExhibition, updateExhibition, withdrawExhibition,
 } from '../../../lib/api/exhibitionApi';
 import { getArtworks } from '../../../lib/api/artworkApi';
 import { getErrorMessage } from '../../../lib/api/errors';
@@ -27,6 +27,13 @@ export const confirmText = (action, exhibition, collection) => {
         : 'Elle n’est rattachée à aucune collection : elle ne sera visible nulle part tant qu’elle n’en a pas.',
     };
   }
+  if (action === 'delete') {
+    return {
+      title: `Supprimer ${title} ?`,
+      body: `L’exposition ${exhibition.code}, sa scène 3D et ses réglages seront supprimés définitivement. `
+        + 'Les collections qui l’avaient choisie repasseront en « Automatique ».',
+    };
+  }
   return {
     title: `Retirer ${title} ?`,
     body: exhibition.isDefault
@@ -35,16 +42,17 @@ export const confirmText = (action, exhibition, collection) => {
   };
 };
 
-// Admin · Expositions 3D › fiche : titre, rattachement, réglages, publier / retirer, import.
+// Admin · Expositions 3D › fiche : titre, rattachement, réglages, publier / retirer / supprimer, import.
 const ExhibitionFormPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [exhibition, setExhibition] = useState(null);
   const [collections, setCollections] = useState([]);
   const [artworks, setArtworks] = useState(null);
   const [artworksFailed, setArtworksFailed] = useState(false);
   const [form, setForm] = useState({ titleFr: '', titleEn: '', collectionId: '', settings: {} });
   const [status, setStatus] = useState({ loading: true, saving: false, error: null, success: null });
-  const [confirm, setConfirm] = useState(null);   // 'publish' | 'withdraw'
+  const [confirm, setConfirm] = useState(null);   // 'publish' | 'withdraw' | 'delete'
   const [busy, setBusy] = useState(false);
 
   const fill = (e) => setForm({
@@ -117,6 +125,11 @@ const ExhibitionFormPage = () => {
     setBusy(true);
     setStatus((s) => ({ ...s, error: null, success: null }));
     try {
+      if (action === 'delete') {
+        await deleteExhibition(exhibition.id);
+        navigate('/admin/expositions', { state: { success: `Exposition ${exhibition.code} supprimée.` } });
+        return;
+      }
       const { data } = action === 'publish' ? await publishExhibition(exhibition.id) : await withdrawExhibition(exhibition.id);
       if (data?.exhibition) setExhibition((x) => ({ ...x, ...data.exhibition, config: x.config }));
       setStatus((s) => ({ ...s, success: action === 'publish' ? 'Exposition publiée.' : 'Exposition retirée.' }));
@@ -149,6 +162,12 @@ const ExhibitionFormPage = () => {
             <button type="button" className="abtn abtn--danger" onClick={() => setConfirm('withdraw')}>Retirer</button>
           ) : (
             <button type="button" className="abtn abtn--primary" onClick={() => setConfirm('publish')}>Publier</button>
+          )}
+          {/* Suppression : jamais l'exposition par défaut ; une exposition publiée se retire d'abord. */}
+          {!exhibition.isDefault && (
+            <button type="button" className="abtn abtn--ghost abtn--danger-text" disabled={exhibition.status === 'Published'}
+              title={exhibition.status === 'Published' ? 'Retirez d’abord l’exposition pour pouvoir la supprimer.' : undefined}
+              onClick={() => setConfirm('delete')}>Supprimer</button>
           )}
         </div>
       </header>
@@ -205,9 +224,9 @@ const ExhibitionFormPage = () => {
 
       <ExhibitionImport onImported={load} />
 
-      <ConfirmDialog open={Boolean(confirm)} title={text?.title ?? ''} tone={confirm === 'withdraw' ? 'danger' : 'primary'}
-        confirmLabel={confirm === 'withdraw' ? 'Retirer' : 'Publier'} busy={busy}
-        busyLabel={confirm === 'withdraw' ? 'Retrait…' : 'Publication…'}
+      <ConfirmDialog open={Boolean(confirm)} title={text?.title ?? ''} tone={confirm === 'publish' ? 'primary' : 'danger'}
+        confirmLabel={{ publish: 'Publier', withdraw: 'Retirer', delete: 'Supprimer' }[confirm] ?? ''} busy={busy}
+        busyLabel={{ publish: 'Publication…', withdraw: 'Retrait…', delete: 'Suppression…' }[confirm] ?? ''}
         onConfirm={transition} onCancel={() => setConfirm(null)}>
         <p>{text?.body}</p>
       </ConfirmDialog>

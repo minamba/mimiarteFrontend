@@ -1,0 +1,325 @@
+{
+  "exhibitionId": "EXPO-SER-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "La serre",
+    "en": "The Greenhouse"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": null
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_ALLEE",
+      "bay": 0,
+      "catalogSlug": "l-allee",
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": -6.41,
+        "y": -6,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.3,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_AMBRE",
+      "bay": 1,
+      "catalogSlug": "l-ambre",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -6.41,
+        "y": -1.7,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.3,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_VERRIERE",
+      "bay": 2,
+      "catalogSlug": "la-verriere",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -2,
+        "y": 10.34,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.3,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_VITRE",
+      "bay": 3,
+      "catalogSlug": "la-vitre",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -6.41,
+        "y": 2.6,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.3,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_BASSIN",
+      "bay": 4,
+      "catalogSlug": "le-bassin",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -6.41,
+        "y": 7.2,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.3,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_CITRONNIER",
+      "bay": 5,
+      "catalogSlug": "le-citronnier",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 3.25,
+        "y": 7.2,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.3,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_DALLAGE",
+      "bay": 6,
+      "catalogSlug": "le-dallage",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 1.8,
+        "y": 10.34,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.3,
+        "maxArtworkHeight": 1.65
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_SEUIL",
+      "position_m": {
+        "x": 1,
+        "y": -10,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": -4,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ENSEMBLE",
+      "position_m": {
+        "x": 0.9,
+        "y": -6,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5,
+        "y": 4,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ALLEE",
+      "position_m": {
+        "x": -3.7600000000000002,
+        "y": -6.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6.41,
+        "y": -6,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_AMBRE",
+      "position_m": {
+        "x": -3.7600000000000002,
+        "y": -1.7,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6.41,
+        "y": -1.7,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_VERRIERE",
+      "position_m": {
+        "x": -2.0,
+        "y": 7.6899999999999995,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2,
+        "y": 10.34,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_VITRE",
+      "position_m": {
+        "x": -3.7600000000000002,
+        "y": 2.6,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6.41,
+        "y": 2.6,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_BASSIN",
+      "position_m": {
+        "x": -3.7600000000000002,
+        "y": 7.2,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6.41,
+        "y": 7.2,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_CITRONNIER",
+      "position_m": {
+        "x": 0.6000000000000001,
+        "y": 7.2,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 3.25,
+        "y": 7.2,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DALLAGE",
+      "position_m": {
+        "x": 1.8,
+        "y": 7.6899999999999995,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 1.8,
+        "y": 10.34,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_SEUIL",
+    "guidedTour": [
+      "CAM_SEUIL",
+      "CAM_ENSEMBLE",
+      "CAM_ALLEE",
+      "CAM_AMBRE",
+      "CAM_VERRIERE",
+      "CAM_VITRE",
+      "CAM_BASSIN",
+      "CAM_CITRONNIER",
+      "CAM_DALLAGE"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": false
+  },
+  "capacityModes": {
+    "VERRIERE": {
+      "bays": 7,
+      "n": [
+        2,
+        7
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "artisticConcept": {
+    "name": "La serre",
+    "idea": "Un parcours entre briques chaulées, verre embué et feuillages, de la lumière diffuse du matin aux reflets ambrés."
+  }
+}

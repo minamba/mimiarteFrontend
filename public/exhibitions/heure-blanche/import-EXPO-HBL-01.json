@@ -1,0 +1,325 @@
+{
+  "exhibitionId": "EXPO-HBL-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "L’heure blanche",
+    "en": "The White Hour"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": null
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_OCULUS",
+      "bay": 0,
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": -6,
+        "y": 4.91,
+        "z": 1.59
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 1.9,
+        "maxArtworkHeight": 1.45
+      }
+    },
+    {
+      "id": "ART_NICHE",
+      "bay": 1,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -8.79,
+        "y": 1.9,
+        "z": 1.59
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 1.9,
+        "maxArtworkHeight": 1.45
+      }
+    },
+    {
+      "id": "ART_ARCADES",
+      "bay": 2,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 6,
+        "y": 4.91,
+        "z": 1.59
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 1.9,
+        "maxArtworkHeight": 1.45
+      }
+    },
+    {
+      "id": "ART_ROSEAUX",
+      "bay": 3,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 0,
+        "y": 4.91,
+        "z": 1.59
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 1.9,
+        "maxArtworkHeight": 1.45
+      }
+    },
+    {
+      "id": "ART_BANQUETTE",
+      "bay": 4,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 6,
+        "y": -4.91,
+        "z": 1.59
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 1.9,
+        "maxArtworkHeight": 1.45
+      }
+    },
+    {
+      "id": "ART_SEUIL",
+      "bay": 5,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -6,
+        "y": -4.91,
+        "z": 1.59
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 1.9,
+        "maxArtworkHeight": 1.45
+      }
+    },
+    {
+      "id": "ART_RETOUR",
+      "bay": 6,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -2,
+        "y": -4.91,
+        "z": 1.59
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 1.9,
+        "maxArtworkHeight": 1.45
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_ENTREE",
+      "position_m": {
+        "x": 0,
+        "y": -4.6,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 4.8,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_PATIO",
+      "position_m": {
+        "x": 0,
+        "y": -2.8,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 4.8,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_OCULUS",
+      "position_m": {
+        "x": -6.0,
+        "y": 2.21,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6,
+        "y": 4.91,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_NICHE",
+      "position_m": {
+        "x": -6.089999999999999,
+        "y": 1.9,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -8.79,
+        "y": 1.9,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ARCADES",
+      "position_m": {
+        "x": 6.0,
+        "y": 2.21,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 6,
+        "y": 4.91,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ROSEAUX",
+      "position_m": {
+        "x": 0.0,
+        "y": 2.21,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 4.91,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_BANQUETTE",
+      "position_m": {
+        "x": 6.0,
+        "y": -2.21,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 6,
+        "y": -4.91,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_SEUIL",
+      "position_m": {
+        "x": -6.0,
+        "y": -2.21,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6,
+        "y": -4.91,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_RETOUR",
+      "position_m": {
+        "x": -2.0,
+        "y": -2.21,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2,
+        "y": -4.91,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_ENTREE",
+    "guidedTour": [
+      "CAM_ENTREE",
+      "CAM_PATIO",
+      "CAM_OCULUS",
+      "CAM_NICHE",
+      "CAM_ARCADES",
+      "CAM_ROSEAUX",
+      "CAM_BANQUETTE",
+      "CAM_SEUIL",
+      "CAM_RETOUR"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": true
+  },
+  "capacityModes": {
+    "PATIO": {
+      "bays": 7,
+      "n": [
+        1,
+        7
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "placementRules": {
+    "overflow": "1 à 7 œuvres, une œuvre par emplacement",
+    "minimum": "1 seule œuvre : pas d’exposition 3D"
+  },
+  "artisticConcept": {
+    "name": "L’heure blanche",
+    "idea": "Un patio de canisses relie une chambre voûtée à oculus et une galerie aux trois arcades. La visite suit les passages du soleil à l’ombre de la chaux."
+  },
+  "scene": {
+    "exposureEv": 1.65
+  }
+}

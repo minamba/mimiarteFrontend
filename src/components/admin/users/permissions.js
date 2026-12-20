@@ -48,6 +48,7 @@ const PATHS = [
   ['/admin/pricing', 'tarifs'],
   ['/admin/home', 'accueil'],
   ['/admin/expositions', 'expositions'],
+  ['/admin/sons', 'expositions'],   // Son d'ambiance : sons des expositions
   ['/admin/mode', 'mode'],
   ['/admin/site', 'mode'],
   ['/admin/analytics', 'frequentation'],

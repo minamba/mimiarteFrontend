@@ -2,7 +2,8 @@
 //   - le « silence » d'une grande salle (souffle grave, ventilation lointaine) ;
 //   - une réverbération de grand volume (murs nus, parquet) ;
 //   - des pas lointains d'autres visiteurs, et le murmure étouffé de conversations ;
-//   - les pas du visiteur lui-même quand la caméra se déplace.
+//   (les pas du visiteur au changement d'œuvre ont été retirés le 20/12/2026).
+// Si la collection a un son d'ambiance (Admin › Son d'ambiance), ce fichier est joué en boucle à la place.
 // Le son ne démarre qu'après un clic (règle des navigateurs).
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -16,6 +17,59 @@ export default class GalleryAmbience {
     this.ctx = null;
     this.timers = [];
     this.running = false;
+    // Son d'ambiance de la collection (Admin › Son d'ambiance) : un fichier joué en boucle À LA PLACE de l'ambiance
+    // générée. null : ambiance par défaut (salle, pas et murmures lointains).
+    this.customUrl = null;
+    this.audio = null;
+    this.fadeTimer = null;
+  }
+
+  // Change le son de la collection (null : ambiance par défaut) ; s'il jouait, il reprend avec le nouveau son.
+  setCustomSound(url) {
+    const next = url || null;
+    if (next === this.customUrl) return;
+    const wasRunning = this.running;
+    if (wasRunning) this.halt();
+    this.customUrl = next;
+    if (wasRunning) this.start();
+  }
+
+  // Volume du fichier, monté ou baissé en douceur (même allure que l'ambiance générée).
+  fade(target, ms, then) {
+    clearInterval(this.fadeTimer);
+    const a = this.audio;
+    if (!a) return;
+    const from = a.volume;
+    const t0 = Date.now();
+    this.fadeTimer = setInterval(() => {
+      const p = Math.min(1, (Date.now() - t0) / ms);
+      a.volume = Math.max(0, Math.min(1, from + (target - from) * p));
+      if (p >= 1) { clearInterval(this.fadeTimer); this.fadeTimer = null; then?.(); }
+    }, 50);
+  }
+
+  startCustom() {
+    this.running = true;
+    if (!this.audio || this.audio.dataset.src !== this.customUrl) {
+      this.audio?.pause();
+      const a = new Audio();
+      a.crossOrigin = 'anonymous';
+      a.loop = true;
+      a.preload = 'auto';
+      a.src = this.customUrl;
+      a.dataset.src = this.customUrl;
+      a.volume = 0;
+      this.audio = a;
+    }
+    // Lecture refusée (navigateur sans interaction) : silence, comme l'ambiance générée.
+    this.audio.play()?.catch?.(() => {});
+    this.fade(0.55, 2500);
+  }
+
+  // Arrêt immédiat du mode en cours (avant de changer de son).
+  halt() {
+    if (this.audio) { clearInterval(this.fadeTimer); this.audio.pause(); this.audio = null; this.running = false; return; }
+    this.stop();
   }
 
   // ------------------------------------------------------------ mise en place
@@ -231,6 +285,7 @@ export default class GalleryAmbience {
 
   async start() {
     if (this.running) return;
+    if (this.customUrl) { this.startCustom(); return; }
     if (!this.ctx && !this.setup()) return;
     if (this.ctx.state === 'suspended') await this.ctx.resume();
     this.running = true;
@@ -243,6 +298,13 @@ export default class GalleryAmbience {
   }
 
   stop() {
+    if (this.audio) {
+      if (!this.running) return;
+      this.running = false;
+      const a = this.audio;
+      this.fade(0, 800, () => { if (!this.running) a.pause(); });
+      return;
+    }
     if (!this.ctx || !this.running) return;
     this.running = false;
     this.timers.forEach(clearTimeout);
@@ -257,6 +319,11 @@ export default class GalleryAmbience {
 
   close() {
     this.stop();
+    if (this.audio) {
+      const a = this.audio;
+      this.audio = null;
+      setTimeout(() => a.pause(), 900);
+    }
     const { ctx } = this;
     this.ctx = null;
     if (ctx) setTimeout(() => ctx.close(), 1000);

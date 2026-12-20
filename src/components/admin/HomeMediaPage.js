@@ -5,8 +5,8 @@ import { fetchHomeImages } from '../../lib/actions/mediaActions';
 import { fetchCollections } from '../../lib/actions/collectionActions';
 import { HOME_COLLECTION_COUNT, placeholderFor } from '../../lib/content/homeData';
 import { mediaUrl } from '../../lib/images/media';
-import heroJpg from '../../assets/hero.jpg';
-import heroWebp from '../../assets/hero.webp';
+import heroJpg from '../../assets/hero5.jpg';
+import heroWebp from '../../assets/hero5.webp';
 import loginFond from '../../assets/login-fond.webp';
 import { authority } from '../../lib/auth/oidc';
 

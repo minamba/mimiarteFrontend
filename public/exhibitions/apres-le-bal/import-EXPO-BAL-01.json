@@ -1,0 +1,325 @@
+{
+  "exhibitionId": "EXPO-BAL-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "Après le bal",
+    "en": "After the Ball"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": null
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_NAPPE",
+      "bay": 0,
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": -6.0,
+        "y": 6.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      },
+      "catalogSlug": "la-nappe"
+    },
+    {
+      "id": "ART_VELOURS",
+      "bay": 1,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 6.3,
+        "y": 6.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      },
+      "catalogSlug": "le-velours"
+    },
+    {
+      "id": "ART_PARQUET",
+      "bay": 2,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 0,
+        "y": 6.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      },
+      "catalogSlug": "la-salle-de-bal"
+    },
+    {
+      "id": "ART_PALIER",
+      "bay": 3,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 0,
+        "y": -6.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      },
+      "catalogSlug": "l-escalier"
+    },
+    {
+      "id": "ART_VITRAIL",
+      "bay": 4,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -6.2,
+        "y": -6.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      },
+      "catalogSlug": "les-carafes"
+    },
+    {
+      "id": "ART_MUSIQUE",
+      "bay": 5,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 9.42,
+        "y": 3.4,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      },
+      "catalogSlug": "les-bougies"
+    },
+    {
+      "id": "ART_DERNIER",
+      "bay": 6,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 6.1,
+        "y": -6.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      },
+      "catalogSlug": "les-fruits"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_VESTIBULE",
+      "position_m": {
+        "x": 0,
+        "y": -5,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 6,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_BANQUET",
+      "position_m": {
+        "x": -6,
+        "y": -5.7,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.8,
+        "y": 6.9,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_NAPPE",
+      "position_m": {
+        "x": -6.0,
+        "y": 4.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6.0,
+        "y": 6.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_VELOURS",
+      "position_m": {
+        "x": 6.3,
+        "y": 4.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 6.3,
+        "y": 6.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_PARQUET",
+      "position_m": {
+        "x": 0.0,
+        "y": 4.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 6.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_PALIER",
+      "position_m": {
+        "x": 0.0,
+        "y": -4.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": -6.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_VITRAIL",
+      "position_m": {
+        "x": -6.2,
+        "y": -4.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -6.2,
+        "y": -6.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_MUSIQUE",
+      "position_m": {
+        "x": 6.72,
+        "y": 3.4,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 9.42,
+        "y": 3.4,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DERNIER",
+      "position_m": {
+        "x": 6.1,
+        "y": -4.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 6.1,
+        "y": -6.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_VESTIBULE",
+    "guidedTour": [
+      "CAM_VESTIBULE",
+      "CAM_BANQUET",
+      "CAM_NAPPE",
+      "CAM_VELOURS",
+      "CAM_PARQUET",
+      "CAM_PALIER",
+      "CAM_VITRAIL",
+      "CAM_MUSIQUE",
+      "CAM_DERNIER"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": false
+  },
+  "capacityModes": {
+    "SALONS": {
+      "bays": 7,
+      "n": [
+        2,
+        7
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "artisticConcept": {
+    "name": "Après le bal",
+    "idea": "Au lendemain du bal, la lumière des vitraux traverse la nappe et mène du salon rose au velours grenat."
+  }
+}

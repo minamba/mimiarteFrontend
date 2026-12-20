@@ -21,6 +21,6 @@ test('affiche le hero et les collections sur la page d’accueil', async () => {
   expect(screen.getByRole('heading', { name: /nos collections/i })).toBeInTheDocument();
   // Anciennes collections de démonstration retirées (18/12/2026) : sans Api, aucun lien vers elles.
   expect(screen.queryByRole('link', { name: /^abstrait$/i })).not.toBeInTheDocument();
-  // Bannière « Nouvelle collection » : Alluvions.
-  expect(screen.getByRole('heading', { name: 'Alluvions' })).toBeInTheDocument();
+  // Bannière « Nouvelle collection » : Alluvions — affichée une fois l'image et la vitrine connues (ici : Api absente).
+  expect(await screen.findByRole('heading', { name: 'Alluvions' }, { timeout: 4000 })).toBeInTheDocument();
 });

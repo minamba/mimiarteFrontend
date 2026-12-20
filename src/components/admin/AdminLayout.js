@@ -22,6 +22,7 @@ export const menu = [
   { group: 'Site' },
   { to: '/admin/home', label: 'Page d’accueil', ready: true },
   { to: '/admin/expositions', label: 'Expositions 3D', ready: true },
+  { to: '/admin/sons', label: 'Son d’ambiance', ready: true },   // sons d'ambiance des expositions (droit « expositions »)
   { to: '/admin/mode', label: 'Mode', ready: true },
   { to: '/admin/frequentation', label: 'Fréquentation', ready: true },
   // Admin · E-mails (comme School IA : « Mails » avec ses signatures, puis « Historique des mails » à côté).

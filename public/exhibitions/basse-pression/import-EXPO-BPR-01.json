@@ -1,0 +1,318 @@
+{
+  "exhibitionId": "EXPO-BPR-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "Basse pression",
+    "en": "Low Pressure"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": null
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_FRONT",
+      "bay": 0,
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": 0,
+        "y": 5.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_BETON",
+      "bay": 1,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -3.85,
+        "y": 3.5,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_DECHARGE",
+      "bay": 2,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -8,
+        "y": 5.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_PASSAGE",
+      "bay": 3,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -8,
+        "y": -5.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_ACCALMIE",
+      "bay": 4,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 8,
+        "y": 5.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_FENTE",
+      "bay": 5,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 12.26,
+        "y": 1,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      }
+    },
+    {
+      "id": "ART_RETRAIT",
+      "bay": 6,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 8,
+        "y": -5.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.4,
+        "maxArtworkHeight": 1.65
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_ENTREE",
+      "position_m": {
+        "x": 0,
+        "y": -8,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 4,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_APPROCHE",
+      "position_m": {
+        "x": 0,
+        "y": -3.6,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 5.9,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_FRONT",
+      "position_m": {
+        "x": 0.0,
+        "y": 3.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 5.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_BETON",
+      "position_m": {
+        "x": -1.15,
+        "y": 3.5,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -3.85,
+        "y": 3.5,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DECHARGE",
+      "position_m": {
+        "x": -8.0,
+        "y": 3.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -8,
+        "y": 5.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_PASSAGE",
+      "position_m": {
+        "x": -8.0,
+        "y": -3.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -8,
+        "y": -5.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ACCALMIE",
+      "position_m": {
+        "x": 8.0,
+        "y": 3.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 8,
+        "y": 5.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_FENTE",
+      "position_m": {
+        "x": 9.559999999999999,
+        "y": 1.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 12.26,
+        "y": 1,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_RETRAIT",
+      "position_m": {
+        "x": 8.0,
+        "y": -3.26,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 8,
+        "y": -5.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_ENTREE",
+    "guidedTour": [
+      "CAM_ENTREE",
+      "CAM_APPROCHE",
+      "CAM_FRONT",
+      "CAM_BETON",
+      "CAM_DECHARGE",
+      "CAM_PASSAGE",
+      "CAM_ACCALMIE",
+      "CAM_FENTE",
+      "CAM_RETRAIT"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": false
+  },
+  "capacityModes": {
+    "GALERIE": {
+      "bays": 7,
+      "n": [
+        1,
+        7
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "artisticConcept": {
+    "name": "Basse pression",
+    "idea": "Un pavillon de béton sur le rivage, de la lumière froide du front d’orage à l’éclaircie."
+  }
+}

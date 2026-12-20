@@ -37,6 +37,59 @@ export const reportHiddenFrames = (o, statusElement) => {
 
 export const LIGHTMAP_KEY = 'mimiarte_lightmap';
 export const LIGHTMAP_INTENSITY_KEY = 'mimiarte_lightmap_intensity';
+export const PAVILION_MARKER = 'RENDER_PAVILLON';
+
+// This decor supplies its own PBR materials and lights.
+export const preparePavilion = (root, mobile) => {
+  const glass = new Set();
+  root.traverse((object) => {
+    if (object.isDirectionalLight) {
+      // Blender exports photometric units, while this gallery uses scene-relative light levels.
+      object.intensity /= 683;
+      object.castShadow = true;
+      const size = mobile ? 1024 : 2048;
+      object.shadow.mapSize.set(size, size);
+      object.shadow.autoUpdate = false;
+      object.shadow.needsUpdate = true;
+      Object.assign(object.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, far: 45 });
+      object.shadow.camera.updateProjectionMatrix();
+      object.shadow.normalBias = 0.025;
+      object.shadow.bias = -0.00015;
+    }
+    if (object.isSpotLight) {
+      object.intensity /= 1000;
+      object.penumbra = 0.9;
+    }
+    if (!object.isMesh) return;
+    if (object.name === 'NAV_FLOOR' || /^COL_/.test(object.name)) {
+      object.visible = false;
+      object.material.side = DoubleSide;
+      return;
+    }
+    const materials = [object.material].flat();
+    materials.forEach((material) => {
+      if (material.transparent) glass.add(material);
+    });
+    const opaque = materials.every((material) => !material.transparent);
+    object.castShadow = opaque && !/^(?:FLOOR_|PATIO_Gravier)/.test(object.name);
+    object.receiveShadow = opaque;
+  });
+  glass.forEach((material) => {
+    material.forceSinglePass = true;
+    material.depthWrite = false;
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        float grazing = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 4.0);
+          #ifdef USE_ENVMAP
+            vec3 reflection = getIBLRadiance(normalize(vViewPosition), normal, roughnessFactor);
+            outgoingLight = mix(outgoingLight, reflection, 0.72 + 0.28 * grazing);
+          #endif
+          diffuseColor.a = mix(diffuseColor.a, 0.65, grazing);
+        #include <opaque_fragment>
+      `);
+    };
+  });
+};
 
 export const lightmapNames = (root) => {
   const names = new Set();

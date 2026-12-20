@@ -1,0 +1,75 @@
+.alluvions { background: #b7a08a; }
+.alluvions__scene { position:absolute; inset:50% auto auto 50%; width:max(100%,177.7dvh); height:auto; aspect-ratio:1672/941; transform:translate(-50%,-50%); }
+.alluvions__plate {
+  position:absolute; width:1672px; height:941px; inset:0 auto auto 0;
+  transform-origin:0 0; transform:scale(var(--plate-scale, 1));
+}
+.alluvions__backdrop { position:absolute; inset:0; width:100%; height:100%; max-width:none; }
+.alluvions__surround { display:none; }
+.alluvions__print { position:relative; isolation:isolate; display:block; padding:0; border:0; border-radius:0; background:#32251b; box-shadow:0 0 0 var(--rim) #34271d, 0 calc(var(--rim) * 1.6) calc(var(--rim) * 1.15) var(--rim) #301d1399, 0 calc(var(--rim) * 3) calc(var(--rim) * 3) #41291d54; cursor:zoom-in; overflow:hidden; }
+.alluvions__print:disabled { opacity:1; cursor:default; }
+.alluvions__print img { width:100%; height:100%; display:block;  }
+.alluvions__print:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+.alluvions__plaque.hybrid__plaque { position:absolute; left:50%; transform:translateX(-50%); pointer-events:none; }
+@media (max-aspect-ratio:1/1) {
+  .alluvions:has(.hybrid__focus) { background:linear-gradient(#aa9070,#c6ac8b 45%,#ad957d); }
+  /* Vue rapprochée en portrait : la photo (245 % de large, donc 245 × 941 / 1672 ≈ 137,9 % de la largeur en hauteur)
+     est placée pour que le TABLEAU ET SA PLAQUE (--focus-y, calculé par AlluvionsRoom.js) soient centrés dans la zone
+     libre, entre la barre du haut et le cartel du bas (≈ 35 % de la hauteur). Avant : 34 % pour toutes les œuvres, si bien
+     qu'un tableau placé bas sur son mur passait sous le cartel (signalement de l'utilisateur, 20/12/2026). */
+  .alluvions__scene.hybrid__focus { width:245%; top:calc(35% - (var(--focus-y, .5) - .5) * 137.9vw); }
+}
+/* Ordinateur en PAYSAGE seulement : sur une grande tablette en portrait (iPad Pro, 1024 px de large), ce calcul donnait
+   ≈ 7 px de large et le cartel s'écrasait en une colonne de lettres (signalement du 20/12/2026). Jamais moins de 260 px. */
+@media (min-width:1001px) and (min-aspect-ratio:1/1) {
+  .expo:has(.alluvions__scene.hybrid__focus) .expo__panel {
+    max-width:max(260px, min(26vw,calc(50vw - max(19vw,34vh) - var(--gutter) - 1rem)));
+  }
+}
+
+@media (max-aspect-ratio:1/1) {
+  .alluvions[data-view="overview"]:has(.alluvions__scene--patio) {
+    background:linear-gradient(#534439, #c0a789 38%, #bda88b 62%, #716152);
+  }
+
+}
+
+.alluvions__scene--patio, .alluvions__scene--littoral, .alluvions__scene--banquet, .alluvions__scene--serre, .alluvions__scene--belvedere { width:clamp(100%, 177.7dvh, 110%); }
+
+@media (max-aspect-ratio:1/1) {
+  .alluvions[data-view="overview"]:has(.alluvions__scene--littoral) { background:#272a2c; }
+}
+
+@media (max-aspect-ratio:1/1) {
+  .alluvions[data-view="overview"]:has(.alluvions__scene--banquet) { background:#463435; }
+}
+
+.alluvions__sunlight {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-repeat:no-repeat;
+  mix-blend-mode:screen;
+}
+.alluvions__plaque { isolation:isolate; }
+.alluvions__sunlight--plaque { opacity:.72; }
+
+@media (max-aspect-ratio:1/1) {
+  .alluvions[data-view="overview"]:has(.alluvions__scene--serre) { background:#35382c; }
+}
+
+@media (max-aspect-ratio:1/1) {
+  .alluvions[data-view="overview"]:has(.alluvions__scene--belvedere) { background:#484037; }
+}
+
+/* Fit the whole overview to the screen on touch devices without separating it from its artwork. */
+@media (max-width: 1100px), (pointer: coarse) and (max-width: 1366px) {
+  .alluvions__surround {
+    display:block; position:absolute; inset:-24px; background-size:cover; background-position:center;
+    filter:blur(20px) brightness(.66); pointer-events:none;
+  }
+  .alluvions[data-view="overview"] .alluvions__scene { width:100%; top:45%; }
+}
+@media (orientation: portrait) and (max-width: 1100px) {
+  .alluvions__scene.hybrid__focus { width:190%; top:35%; }
+}

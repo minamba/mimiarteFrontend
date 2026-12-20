@@ -52,8 +52,9 @@ const ExhibitionImport = ({ onImported }) => {
     <fieldset className="tform__card">
       <legend>Importer un JSON</legend>
       <p className="field__hint">
-        Fichier .json de l’exposition, 1 Mo au plus. Même code (exhibitionId) qu’une exposition existante = mise à jour de
-        la configuration, état inchangé ; nouveau code = nouvelle exposition en brouillon.
+        Choisis un fichier JSON d’exposition de 1 Mo maximum. Une nouvelle exposition est importée en brouillon,
+        même si sa collection d’origine est absente. Tu peux ensuite la choisir dans le tableau Collections.
+        Réimporter le même code conserve l’état et le rattachement actuels.
       </p>
       {status.error && <div className="alert alert--error" role="alert">{status.error}</div>}
       {status.success && <div className="alert alert--success" role="status">{status.success}</div>}

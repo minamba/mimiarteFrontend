@@ -7,6 +7,13 @@ import Logo from '../Logo';
 import Icon from '../Icons';
 import ArtImage from '../ArtImage';
 import Room3D, { chooseRoom } from './Room3D';
+import HybridRoom from './hybrid/HybridRoom';
+import paysageTraverse from './hybrid/paysageTraverse';
+import laSerre from './hybrid/laSerre';
+import apresLeBal from './hybrid/apresLeBal';
+import bassePression from './hybrid/bassePression';
+import heureBlanche from './hybrid/heureBlanche';
+import AlluvionsRoom from './hybrid/AlluvionsRoom';
 import { supportsWebGL } from './webgl';
 import SituationView, { DEFAULT_PHOTO_ROOM } from './SituationView';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
@@ -14,9 +21,24 @@ import ZoomViewer from '../ZoomViewer';
 import GalleryAmbience from '../../lib/audio/galleryAmbience';
 import { fetchCollections } from '../../lib/actions/collectionActions';
 import { fetchArtworks } from '../../lib/actions/artworkActions';
-import { exhibitionBySlug } from '../../lib/content/exhibitions';
+import { exhibitionBySlug, toArtwork } from '../../lib/content/exhibitions';
+import { toEngineConfig } from '../../lib/content/exhibitionConfig';
+import { orderByTour } from './engine/nav/tour';
 import { getCollectionExhibition, getExhibitionPreview } from '../../lib/api/exhibitionApi';
+import { getCollectionAmbientSound } from '../../lib/api/ambienceApi';
+import { mediaUrl } from '../../lib/images/media';
 import { getErrorMessage } from '../../lib/api/errors';
+import './ExhibitionResponsive.css';
+
+const framedDecors = new Map([
+  ['EXPO-HBL-01', heureBlanche],
+  ['EXPO-PT-01', paysageTraverse],
+  ['EXPO-SER-01', laSerre],
+  ['EXPO-BAL-01', apresLeBal],
+  ['EXPO-BPR-01', bassePression],
+  ['EXPO-BPR-L6-01', bassePression],
+  ['EXPO-ALV-01', undefined], // AlluvionsRoom's default decor
+]);
 
 const MOVE_MS = 1500;   // durée d'un déplacement de la caméra (identique au CSS)
 const DWELL_MS = 7000;  // temps passé devant chaque œuvre pendant la visite guidée
@@ -36,6 +58,7 @@ const ExhibitionPage = ({ preview = false }) => {
   const t = useT();
   const params = useParams();
   const [search] = useSearchParams();
+  const wantsHybrid = search.get('visite') !== 'libre';
   const previewCollection = preview ? search.get('collection') : null;   // « Explorer » : œuvres de cette collection
   const slug = preview ? `apercu-${params.id}-${previewCollection ?? ''}` : params.slug;
   const navigate = useNavigate();
@@ -46,6 +69,8 @@ const ExhibitionPage = ({ preview = false }) => {
   // Exposition publiée de la collection : 200 → moteur unique (œuvres publiées du catalogue, ordre de visite) ;
   // 404 ou erreur réseau → null : l'ancienne salle, strictement inchangée.
   const [engine, setEngine] = useState('pending');
+  const framedGallery = framedDecors.has(engine?.hybridDecor);
+  const hybrid = wantsHybrid && (!preview || framedGallery || engine?.hybridDecor === 'pavilion');
   const [previewInfo, setPreviewInfo] = useState({ title: null, error: null });
   useEffect(() => {
     let alive = true;
@@ -60,7 +85,21 @@ const ExhibitionPage = ({ preview = false }) => {
             && data.artworks.every((a) => String(a.collectionId) === String(previewCollection));
           setPreviewInfo({ title: title?.fr || data?.exhibition?.code || null, error: null, own });
         }
-        return import('./engine/model').then(({ buildEngineModel }) => buildEngineModel(data));
+        const decor = data?.exhibition?.code;
+        if (wantsHybrid && framedDecors.has(decor)) {
+          return import('./engine/model').then(({ buildEngineModel }) => {
+            const model = buildEngineModel(data);
+            return model && { ...model, hybridDecor: decor };
+          });
+        }
+        const pavilion = data?.exhibition?.code === 'EXPO-DEFAUT-01';
+        if (wantsHybrid && (!preview || pavilion) && Array.isArray(data?.artworks)) {
+          const published = data.artworks.filter(a => a && a.isPublished !== false && a.imagePath);
+          const ordered = orderByTour(published, toEngineConfig(data));
+          return ordered.length ? { hybridDecor: 'pavilion', artworks: ordered.map((a, i) => ({ ...toArtwork(a, 'abstract', i), collectionName: a.collectionName })) } : null;
+        }
+        const bundledPavilion = !preview && slug === 'horizons' && Boolean(data?.exhibition?.isDefault);
+        return import('./engine/model').then(({ buildEngineModel }) => buildEngineModel(data, { bundledPavilion }));
       })
       .then((model) => {
         if (!alive) return;
@@ -75,7 +114,7 @@ const ExhibitionPage = ({ preview = false }) => {
         if (preview) setPreviewInfo({ title: null, error: getErrorMessage(e) });
       });
     return () => { alive = false; };
-  }, [slug, preview, params.id, previewCollection]);
+  }, [slug, preview, params.id, previewCollection, wantsHybrid]);
   const exhibition = useMemo(() => {
     if (preview) {
       return engine && engine !== 'pending'
@@ -95,8 +134,9 @@ const ExhibitionPage = ({ preview = false }) => {
     return legacy && engine && engine !== 'pending' ? { ...legacy, artworks: engine.artworks } : legacy;
   }, [preview, slug, previewInfo.title, previewInfo.own, legacy, engine]);
 
-  const saved = visits.get(slug);
-  const [view, setView] = useState(saved?.view ?? 'intro');        // 'intro' | 'overview' | index de l'œuvre
+  const visitKey = wantsHybrid ? 'hybrid:' + slug : slug;
+  const saved = visits.get(visitKey);
+  const [view, setView] = useState(saved?.view === 'corridor' ? 'overview' : saved?.view ?? 'intro');        // 'intro' | 'overview' | index de l'œuvre
   const [mode, setMode] = useState(saved?.mode ?? 'room');         // 'room' | 'situation'
   const [selected, setSelected] = useState(saved?.selected ?? 0);  // œuvre affichée en mise en situation
   const [tour, setTour] = useState(false);          // visite guidée en cours
@@ -112,14 +152,14 @@ const ExhibitionPage = ({ preview = false }) => {
   if (arrivalFor !== view) { setArrivalFor(view); setArrived(null); }
   // Moteur unique : la marche a sa propre durée (arrivée réelle). Ancienne salle : arrivée signalée tout de suite,
   // ses délais d'avant (déplacement CSS de MOVE_MS compris) sont gardés.
-  const walking = chooseRoom(supportsWebGL, engine) === 'engine';
+  const walking = hybrid || chooseRoom(supportsWebGL, engine) === 'engine';
   const enterPending = useRef(false);   // « Entrer » : œuvre 0 après l'arrivée sur la vue d'ensemble
   const timer = useRef(0);
   const touch = useRef(null);
   const ambience = useRef(null);
-  const lastView = useRef(view);
   const rootRef = useRef(null);
   const panelRef = useRef(null);
+  const thumbsRef = useRef(null);
 
   useEffect(() => { if (!loaded) dispatch(fetchCollections()); }, [loaded, dispatch]);
   useEffect(() => { dispatch(fetchArtworks()); }, [dispatch]);
@@ -131,11 +171,29 @@ const ExhibitionPage = ({ preview = false }) => {
   // elle n'est libérée que lorsqu'il la remplace ou la retire.
   const snapshot = useRef(null);
   snapshot.current = { view, mode, selected, photoRoom };
-  useEffect(() => () => { if (slug) visits.set(slug, snapshot.current); }, [slug]);
+  useEffect(() => () => { if (slug) visits.set(visitKey, snapshot.current); }, [slug, visitKey]);
 
   // ---- Ambiance sonore
+  // Son d'ambiance de la collection (Admin › Son d'ambiance) ; null : ambiance par défaut des expositions.
+  const soundUrl = useRef(null);
+  useEffect(() => {
+    if (preview || !slug) return undefined;
+    let alive = true;
+    const apply = (url) => {
+      if (!alive) return;
+      soundUrl.current = url;
+      ambience.current?.setCustomSound?.(url);
+    };
+    getCollectionAmbientSound(slug)
+      .then(({ data }) => apply(data?.sound?.url ? mediaUrl(data.sound.url) : null))
+      .catch(() => apply(null));   // indisponible : ambiance par défaut
+    return () => { alive = false; };
+  }, [slug, preview]);
   const sound = () => {
-    if (!ambience.current) ambience.current = new GalleryAmbience();
+    if (!ambience.current) {
+      ambience.current = new GalleryAmbience();
+      ambience.current.setCustomSound?.(soundUrl.current);
+    }
     return ambience.current;
   };
   const toggleSound = () => {
@@ -144,11 +202,8 @@ const ExhibitionPage = ({ preview = false }) => {
     localStorage.setItem(SOUND_KEY, next ? 'on' : 'off');
     if (next) sound().start(); else ambience.current?.stop();
   };
-  // Pas du visiteur à chaque déplacement de la caméra.
-  useEffect(() => {
-    if (lastView.current !== view && view !== 'intro' && mode === 'room') ambience.current?.walk(MOVE_MS);
-    lastView.current = view;
-  }, [view, mode]);
+  // Plus de bruit de pas du visiteur au changement de vue (retiré à la demande de l'utilisateur, 20/12/2026) :
+  // l'ambiance garde son fond sonore et les pas lointains d'autres visiteurs.
   // Silence quand l'onglet est masqué.
   useEffect(() => {
     const onVis = () => {
@@ -178,6 +233,7 @@ const ExhibitionPage = ({ preview = false }) => {
     if (soundOn) sound().start();
     goTo('overview');
     if (guided) { setTour(true); setPaused(false); return; }
+    if (hybrid) return;
     if (walking) { enterPending.current = true; return; }
     timer.current = setTimeout(() => goTo(0), MOVE_MS + 300);
   };
@@ -237,7 +293,7 @@ const ExhibitionPage = ({ preview = false }) => {
   // Clavier : flèches pour passer d'une œuvre à l'autre, Échap pour reculer.
   useEffect(() => {
     const onKey = (e) => {
-      if (view === 'intro') return;
+      if (view === 'intro' || zoomed) return;
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'Escape') {
@@ -263,6 +319,19 @@ const ExhibitionPage = ({ preview = false }) => {
     measure();
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
   }, [mode, exhibition]);
+
+  // Bande de vignettes plus large que l'écran (téléphone) : la vignette de l'œuvre en cours est ramenée au centre.
+  // Défilement horizontal de la bande seule (jamais de la page) ; instantané si l'on préfère moins d'animations.
+  useEffect(() => {
+    const strip = thumbsRef.current;
+    const active = strip?.querySelector('.expo__thumb.is-active');
+    if (!strip || !active || strip.scrollWidth <= strip.clientWidth) return;
+    const box = (active.closest('li') ?? active).getBoundingClientRect();
+    const frame = strip.getBoundingClientRect();
+    const left = strip.scrollLeft + (box.left - frame.left) - (strip.clientWidth - box.width) / 2;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo?.({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' });
+  }, [view, selected, mode]);
 
   // Offre de l'œuvre présentée : « Acheter » n'apparaît que si elle se vend vraiment.
   const shownIndex = mode === 'situation' ? selected : (typeof view === 'number' ? view : null);
@@ -308,7 +377,7 @@ const ExhibitionPage = ({ preview = false }) => {
     <div ref={rootRef} className={`expo expo--${mode} ${view === 'intro' ? 'is-intro' : ''} ${tour ? 'is-touring' : ''}`}
       onTouchStart={(e) => {
         // Dans la scène « Chez moi » (zoom, déplacement, œuvre déplaçable), le doigt sert à la scène, pas à changer d'œuvre.
-        touch.current = e.target.closest?.('.situ__scene, .myroom, .zoomv') ? null : e.touches[0].clientX;
+        touch.current = e.target.closest?.('.situ__scene, .myroom, .zoomv, .hybrid') ? null : e.touches[0].clientX;
       }}
       onTouchEnd={(e) => {
         if (touch.current == null || view === 'intro') return;
@@ -323,10 +392,10 @@ const ExhibitionPage = ({ preview = false }) => {
         <div className="expo__tools">
           {view !== 'intro' && (
             <div className="expo__modes" role="group" aria-label={t('Mode de visite')}>
-              <button type="button" className={mode === 'room' ? 'is-active' : ''} aria-pressed={mode === 'room'} onClick={() => setMode('room')}>
-                <Icon name="cube" size={16} /> <span>{t('Salle 3D')}</span>
+              <button type="button" className={mode === 'room' ? 'is-active' : ''} aria-pressed={mode === 'room'} aria-label={hybrid ? t('La galerie') : t('Salle 3D')} onClick={() => setMode('room')}>
+                <Icon name="cube" size={16} /> <span>{hybrid ? t('La galerie') : t('Salle 3D')}</span>
               </button>
-              <button type="button" className={mode === 'situation' ? 'is-active' : ''} aria-pressed={mode === 'situation'}
+              <button type="button" className={mode === 'situation' ? 'is-active' : ''} aria-pressed={mode === 'situation'} aria-label={t('Chez moi')}
                 onClick={() => { setTour(false); setMode('situation'); if (current != null) setSelected(current); }}>
                 <Icon name="sofa" size={16} /> <span>{t('Chez moi')}</span>
               </button>
@@ -343,9 +412,16 @@ const ExhibitionPage = ({ preview = false }) => {
       </header>
 
       <div className="expo__stage">
-        {mode === 'room'
-          ? <Room3D exhibition={exhibition} view={view} onSelect={goManual} engine={engine} onArrive={setArrived} tour={tour} />
-          : <SituationView artwork={exhibition.artworks[selected]} room={photoRoom} onRoomChange={setPhotoRoom} />}
+        {mode === 'situation'
+          ? <SituationView artwork={exhibition.artworks[selected]} room={photoRoom} onRoomChange={setPhotoRoom} />
+          : framedGallery && hybrid
+            ? <AlluvionsRoom gallery={framedDecors.get(engine.hybridDecor)} exhibition={exhibition} engine={engine} view={view} onSelect={goManual}
+              onArrive={setArrived} />
+          : hybrid && engine === 'pending'
+            ? <div className="room room--loading">{t('Ouverture de la salle…')}</div>
+          : hybrid
+            ? <HybridRoom exhibition={exhibition} view={view} onSelect={goManual} onArrive={setArrived} />
+            : <Room3D exhibition={exhibition} view={view} onSelect={goManual} engine={engine} onArrive={setArrived} tour={tour} />}
       </div>
 
       {/* Écran d'accueil de l'exposition */}
@@ -384,13 +460,15 @@ const ExhibitionPage = ({ preview = false }) => {
               )}
               <div className="expo__panel-actions">
                 {mode === 'room' ? (
-                  <button type="button" className="btn btn--outline" onClick={() => { setTour(false); setSelected(panelShown); setMode('situation'); }}>
-                    <Icon name="sofa" size={18} /> {t('Voir chez moi')}
+                  <button type="button" className="btn btn--outline expo__chez" onClick={() => { setTour(false); setSelected(panelShown); setMode('situation'); }}
+                    aria-label={t('Voir chez moi')} title={t('Voir chez moi')}>
+                    <Icon name="sofa" size={18} /> <span className="expo__btn-label">{t('Voir chez moi')}</span>
                   </button>
                 ) : null}
                 {mode === 'room' && art.image ? (
-                  <button type="button" className="btn btn--outline expo__zoom" onClick={() => { setTour(false); setZoomed(art); }}>
-                    <Icon name="search" size={18} /> {t('Zoomer')}
+                  <button type="button" className="btn btn--outline expo__zoom" onClick={() => { setTour(false); setZoomed(art); }}
+                    aria-label={t('Zoomer')} title={t('Zoomer')}>
+                    <Icon name="search" size={18} /> <span className="expo__btn-label">{t('Zoomer')}</span>
                   </button>
                 ) : null}
                 {/* Bouton d'achat seulement si l'œuvre se vend vraiment (offre du fournisseur) */}
@@ -398,6 +476,8 @@ const ExhibitionPage = ({ preview = false }) => {
                   <Link to={`/artworks/${art.slug}`} className="btn btn--gold expo__buy">
                     {t('Acheter l’œuvre')} <Icon name="arrowRight" size={18} className="btn__arrow" />
                   </Link>
+                ) : hybrid && art.real ? (
+                  <Link to={`/artworks/${art.slug}`} className="btn btn--outline">{t('Voir l’œuvre')}</Link>
                 ) : (
                   <p className="expo__soon">{t('Bientôt disponible à la vente')}</p>
                 )}
@@ -414,7 +494,7 @@ const ExhibitionPage = ({ preview = false }) => {
           <button type="button" className="expo__arrow" onClick={() => step(-1)} aria-label={t('Œuvre précédente')}>
             <Icon name="arrowLeft" size={20} />
           </button>
-          <ol className="expo__thumbs">
+          <ol className="expo__thumbs" ref={thumbsRef}>
             {exhibition.artworks.map((a, i) => (
               <li key={a.slug}>
                 <button type="button" className={`expo__thumb ${i === shown ? 'is-active' : ''}`}

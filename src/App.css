@@ -355,6 +355,10 @@ ul { list-style: none; margin: 0; padding: 0; }
   object-fit: cover;
   animation: heroZoom 14s ease-out both;
 }
+/* Image du hero : invisible tant qu'elle n'est pas chargée, puis en fondu (jamais l'image par défaut avant celle de l'admin). */
+.hero__bg { opacity: 0; transition: opacity 0.6s var(--ease); }
+.hero__bg.is-loaded { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hero__bg { transition: none; } }
 .hero__shade {
   position: absolute;
   inset: 0;
@@ -6505,3 +6509,18 @@ a.sel__category:hover, .sel__legend h3 a:hover, .sel__line:hover { text-decorati
 @media (prefers-reduced-motion: reduce) {
   .nw__wash img, .nw__enlarge img, .nw__plate img { animation: none; transition: none; }
 }
+
+/* =====================================================================
+   ADMIN — Son d'ambiance (sons des expositions)
+   ===================================================================== */
+.amb__upload { margin-bottom: 1.5rem; }
+.amb__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.amb__list { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.amb__sound { display: grid; gap: 0.6rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.amb__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.amb__name { font-family: var(--font-title); font-size: 1.15rem; }
+.amb__meta, .amb__used { margin: 0; font-size: 0.82rem; color: var(--muted); }
+.amb__player { width: 100%; }
+.amb__actions, .amb__rename { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.amb__rename input { flex: 1; min-width: 10rem; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+@media (max-width: 700px) { .amb__fields { grid-template-columns: 1fr; } }
