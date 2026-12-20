@@ -1,0 +1,8 @@
+/* Fiche de l'œuvre (signalement d'Adam du 20/12/2026) : les petites vues chargent une vignette, pas le JPEG pleine taille.
+   Une image de fond remplacée par une règle !important n'est pas téléchargée (seule la valeur calculée l'est).
+   La grande scène « Détail de la matière » et la loupe gardent l'image pleine taille. */
+.pdp__thumb .pdp__detail { background-image: var(--detail-thumb) !important; }
+
+@media (max-width: 720px) {
+  .pdp__macro { background-image: var(--macro-small) !important; }
+}

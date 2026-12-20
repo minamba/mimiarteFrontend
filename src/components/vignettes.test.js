@@ -105,12 +105,41 @@ test('page collection : les images des œuvres ont leur srcset', () => {
   expect(cards.filter((i) => i.hasAttribute('srcset')).length).toBe(1);
 });
 
-test('page de l’œuvre : grande image pleine taille, sans srcset (visuellement inchangée)', () => {
+// Signalement d'Adam du 20/12/2026 : la fiche chargeait le JPEG signé pleine taille (1,7 Mo pour 197 px sur mobile).
+test('page de l’œuvre : grande image avec srcset + sizes (vignettes, original en dernier choix), src pleine taille', () => {
   const { container } = renderAt('/artworks/confluence', '/artworks/:slug', <ArtworkPage />);
   const main = container.querySelector('.pdp__art img.framed__img');
   expect(main).toHaveAttribute('src', mediaUrl(confluence.imagePath));
-  expect(main).not.toHaveAttribute('srcset');
+  expect(main).toHaveAttribute('srcset', thumbnailSrcSet(THUMBS, confluence.imagePath, 2000));
+  expect(main.getAttribute('srcset')).toContain(`${mediaUrl(THUMBS[1].url)} 400w`);
+  expect(main.getAttribute('srcset')).toContain(`${mediaUrl(confluence.imagePath)} 2000w`);
+  expect(main).toHaveAttribute('sizes', '(max-width: 720px) 68vw, (max-width: 1120px) 34vw, (max-width: 1560px) 37vw, 580px');
   expect(main).toHaveAttribute('loading', 'eager');
+  // toutes les images de la galerie (scène + vues miniatures) : mêmes srcset et sizes → un seul fichier téléchargé
+  const imgs = [...container.querySelectorAll('.pdp__gallery img.framed__img')];
+  expect(imgs.length).toBeGreaterThan(1);
+  imgs.forEach((i) => { expect(i.getAttribute('srcset')).toBe(main.getAttribute('srcset')); expect(i.getAttribute('sizes')).toBe(main.getAttribute('sizes')); });
+});
+
+test('page de l’œuvre : vue miniature « détail » et macro mobile sur vignette ; grande vue détail pleine taille', () => {
+  const { container } = renderAt('/artworks/confluence', '/artworks/:slug', <ArtworkPage />);
+  const detail = container.querySelector('.pdp__thumb .pdp__detail');
+  expect(detail.style.backgroundImage).toContain(mediaUrl(confluence.imagePath));        // pleine taille (grande vue)
+  expect(detail.style.getPropertyValue('--detail-thumb')).toBe(`url("${mediaUrl(THUMBS[2].url)}")`);   // 800w
+  const macro = container.querySelector('.pdp__macro');
+  expect(macro.style.backgroundImage).toContain(mediaUrl(confluence.imagePath));
+  expect(macro.style.getPropertyValue('--macro-small')).toBe(`url("${mediaUrl(THUMBS[0].url)}")`);    // 1200w
+});
+
+test('page de l’œuvre sans vignette : src seul, et les variables CSS retombent sur l’image pleine taille', () => {
+  const { container } = renderAt('/artworks/ancienne', '/artworks/:slug', <ArtworkPage />);
+  const main = container.querySelector('.pdp__art img.framed__img');
+  expect(main).toHaveAttribute('src', mediaUrl(ancienne.imagePath));
+  expect(main).not.toHaveAttribute('srcset');
+  expect(main).not.toHaveAttribute('sizes');
+  const full = `url("${mediaUrl(ancienne.imagePath)}")`;
+  expect(container.querySelector('.pdp__thumb .pdp__detail').style.getPropertyValue('--detail-thumb')).toBe(full);
+  expect(container.querySelector('.pdp__macro').style.getPropertyValue('--macro-small')).toBe(full);
 });
 
 test('ArtImage sans srcSet : rendu identique à avant (aucun attribut ajouté)', () => {

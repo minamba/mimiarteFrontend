@@ -26,3 +26,21 @@ export const cardSizes = (ratio) => {
   const vw = (k) => `${Math.min(100, Math.round(k * r))}vw`;
   return `(max-width: 700px) ${vw(50)}, (max-width: 1200px) ${vw(34)}, ${Math.round(400 * r)}px`;
 };
+
+// Fiche de l'œuvre (signalement d'Adam du 20/12/2026) : largeur affichée du tableau. La scène (.pdp__stage) prend 89vw
+// jusqu'à 720 px, puis 50 % puis 55 % de min(89vw, 1390px) ; le cadre y occupe au plus 76 % (.pdp__frame).
+// Même valeur pour toutes les images de la fiche (scène, vues miniatures, salons) : le navigateur choisit le même
+// fichier et ne le télécharge qu'une fois. L'original reste le dernier choix du srcset (grands écrans très denses).
+export const PDP_SIZES = '(max-width: 720px) 68vw, (max-width: 1120px) 34vw, (max-width: 1560px) 37vw, 580px';
+
+// URL du plus petit candidat d'un srcset (« url 400w, url 800w, … ») large d'au moins minWidth px, sinon du plus large ;
+// null sans srcset (œuvre sans vignette : l'appelant garde l'image pleine taille).
+export const srcSetUrl = (srcSet, minWidth) => {
+  const list = String(srcSet ?? '').split(',')
+    .map((part) => part.trim().split(/\s+/))
+    .filter(([url, w]) => url && /^\d+w$/.test(w ?? ''))
+    .map(([url, w]) => ({ url, width: parseInt(w, 10) }))
+    .sort((a, b) => a.width - b.width);
+  if (!list.length) return null;
+  return (list.find((c) => c.width >= minWidth) ?? list[list.length - 1]).url;
+};

@@ -7,6 +7,7 @@ import { tk } from '../../lib/i18n/keys';
 import { renderMontage, saveMontage } from '../../lib/images/exportMontage';
 import useZoomPan from '../../lib/hooks/useZoomPan';
 import ArtImage from '../ArtImage';
+import { PDP_SIZES } from '../../lib/images/media';
 import Icon from '../Icons';
 import { matCm, matAllowedFor, FRAME_TONES, defaultSelection, nextSelection, describeSelection, findPrice, sizeLabel } from '../../lib/content/printOptions';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
@@ -188,7 +189,9 @@ export const ModelRoom = ({ artwork, room, wall, format, light = 1, sceneRef, fr
         ))}
         <div key={artwork.slug} className={`situ__art situ__art--photo situ__art--frame-${frameTone} ${mat ? '' : 'situ__art--nomat'}`}
           style={{ '--w': w, '--h': h, '--r': artwork.ratio, '--mat': matCm(Math.max(w, h)), left: `${center}%`, bottom: `${bottom}%`, filter: `brightness(${wall.light * light})` }}>
+          {/* Vignettes (srcset) hors de la page « Voir chez vous » zoomable et exportable : là, toujours l'image pleine taille. */}
           <ArtImage image={artwork.image} placeholder={artwork.placeholder} framing={artwork.framing}
+            srcSet={zoom ? undefined : artwork.srcSet} sizes={PDP_SIZES}
             alt={t('{title}, mis en situation : {room}', { title: artwork.title, room: t(room.label).toLowerCase() })} className={`situ__canvas art-var-${artwork.variant}`} />
         </div>
       </div>

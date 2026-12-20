@@ -17,6 +17,8 @@ import { fetchArtworks } from '../../lib/actions/artworkActions';
 import { fetchCollections } from '../../lib/actions/collectionActions';
 import { addToCart } from '../../lib/actions/cartActions';
 import { toArtwork } from '../../lib/content/exhibitions';
+import { PDP_SIZES, srcSetUrl } from '../../lib/images/media';
+import './pdpVignettes.css';
 import { placeholderFor } from '../../lib/content/homeData';
 import useFavorites from '../../lib/hooks/useFavorites';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
@@ -60,7 +62,8 @@ const FramedArt = ({ art, tone, mat, longCm = 60 }) => {
     <div className="pdp__wall">
       <div className={`pdp__frame pdp__frame--${tone} ${mat ? 'has-mat' : ''}`}
         style={{ '--r': art.ratio, '--mx': `${(m / w) * 100}%`, '--my': `${(m / h) * 100}%` }}>
-        <ArtImage image={art.image} placeholder={art.placeholder} framing={art.framing} alt={art.alt} eager className={`pdp__art art-var-${art.variant}`} />
+        <ArtImage image={art.image} placeholder={art.placeholder} framing={art.framing} alt={art.alt} eager
+          srcSet={art.srcSet} sizes={PDP_SIZES} className={`pdp__art art-var-${art.variant}`} />
       </div>
     </div>
   );
@@ -78,7 +81,7 @@ const Viewer = ({ view, art, tone, mat, longCm, wall, format }) => {
   }
   if (view.id === 'detail') {
     return art.image
-      ? <div className="pdp__detail" style={{ backgroundImage: `url("${art.image}")` }} role="img" aria-label={t('Détail de la matière de {title}', { title: art.title })} />
+      ? <div className="pdp__detail" style={{ backgroundImage: `url("${art.image}")`, '--detail-thumb': `url("${srcSetUrl(art.srcSet, 800) || art.image}")` }} role="img" aria-label={t('Détail de la matière de {title}', { title: art.title })} />
       : <div className={`pdp__detail art art--${art.placeholder} art-var-${art.variant}`} aria-hidden="true" />;
   }
   return <FramedArt art={art} tone={tone} mat={mat} longCm={longCm} />;
@@ -387,7 +390,7 @@ const ArtworkPage = () => {
 
       {/* ---------------- L'histoire de l'œuvre */}
       <section className="pdp__story" aria-labelledby="story-title">
-        <div className="pdp__macro" style={art.image ? { backgroundImage: `url("${art.image}")` } : undefined} role="img"
+        <div className="pdp__macro" style={art.image ? { backgroundImage: `url("${art.image}")`, '--macro-small': `url("${srcSetUrl(art.srcSet, 1200) || art.image}")` } : undefined} role="img"
           aria-label={t('Détail de la matière de {title}', { title: art.title })} />
         <div className="pdp__words" data-reveal>
           <p className="eyebrow">{t('L’histoire de l’œuvre')}</p>
