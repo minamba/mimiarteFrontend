@@ -29,7 +29,7 @@ const report = {
   retentionMonths: 25,
 };
 
-const renderPage = (path = '/admin/frequentation') => render(<MemoryRouter initialEntries={[path]}><AnalyticsAdminPage /></MemoryRouter>);
+const renderPage = (path = '/admin/frequentation?periode=30') => render(<MemoryRouter initialEntries={[path]}><AnalyticsAdminPage /></MemoryRouter>);
 
 // Élément de liste (KPI, étape de l'entonnoir) contenant ce libellé.
 const item = (label) => screen.getAllByRole('listitem').find((li) => li.textContent.includes(label));
@@ -101,4 +101,14 @@ test('mise en forme : pays, drapeaux, parts, évolution, échelle', () => {
   expect(niceMax(3)).toBe(4);
   expect(niceMax(1000)).toBe(1000);
   expect(niceMax(37)).toBe(40);
+});
+
+test('sans choix dans l’adresse, la page s’ouvre sur la journée d’aujourd’hui', async () => {
+  getAnalyticsReport.mockResolvedValue({ data: report });
+  renderPage('/admin/frequentation');
+  await waitFor(() => expect(getAnalyticsReport).toHaveBeenCalledTimes(1));
+  const [arg] = getAnalyticsReport.mock.calls[0];
+  expect(arg.from).toBe(arg.to);   // une seule journée
+  expect(arg.period).toBeUndefined();
+  expect(screen.getByRole('button', { name: 'Jour' })).toHaveAttribute('aria-pressed', 'true');
 });

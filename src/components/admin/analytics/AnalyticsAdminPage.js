@@ -63,7 +63,9 @@ const AnalyticsAdminPage = () => {
   const [params, setParams] = useSearchParams();
   const period = PERIODS.some((p) => p.key === params.get('periode')) ? params.get('periode') : '30';
   // Vue calendrier (Jour, Semaine, Mois, Année) avec navigation ; sinon période glissante (7, 30, 90 jours, 12 mois).
-  const view = isCalendarView(params.get('vue')) ? params.get('vue') : null;
+  // Par défaut (aucun choix dans l'adresse) : la journée d'aujourd'hui (demande de l'utilisateur, 20/12/2026).
+  const rolling = PERIODS.some((p) => p.key === params.get('periode'));
+  const view = isCalendarView(params.get('vue')) ? params.get('vue') : rolling ? null : 'jour';
   const today = todayIso();
   const anchor = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : today;
   const range = view ? rangeOf(view, anchor) : null;
@@ -85,7 +87,7 @@ const AnalyticsAdminPage = () => {
   const choose = (key) => {
     const next = new URLSearchParams(params);
     next.delete('vue'); next.delete('date');
-    if (key === '30') next.delete('periode'); else next.set('periode', key);
+    next.set('periode', key);   // toujours écrit : sans paramètre, la page s'ouvre sur « Jour »
     setParams(next, { replace: true });
   };
   const showCalendar = (v, date = anchor) => {
