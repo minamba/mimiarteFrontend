@@ -73,3 +73,32 @@
 @media (orientation: portrait) and (max-width: 1100px) {
   .alluvions__scene.hybrid__focus { width:190%; top:35%; }
 }
+
+/* Indicateur « cliquable » (demande de l'utilisateur, 21/12/2026) : flèche dorée courbe à l'extérieur du tableau,
+   en haut à droite, pointée vers le coin du cadre. Elle se dessine à l'arrivée, puis oscille doucement vers l'œuvre.
+   Tailles en em, proportionnelles à la peinture (font-size posé par MountedPrint). */
+.print-hint {
+  position: absolute; z-index: 3; width: 3.4em; height: 3.4em;
+  transform: translateY(-100%);
+  pointer-events: none;
+  filter: drop-shadow(0 0.1em 0.25em rgba(0, 0, 0, 0.45));
+}
+.print-hint__arrow { width: 100%; height: 100%; overflow: visible; animation: printHintNudge 2.2s 1.9s ease-in-out infinite; }
+.print-hint__line, .print-hint__head {
+  fill: none; stroke: #f0cf86; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;
+}
+/* Contour sombre sous l'or : la flèche se détache sur un mur clair comme sur un mur sombre */
+.print-hint__line--under, .print-hint__head--under { stroke: rgba(28, 20, 12, 0.88); stroke-width: 7; }
+.print-hint__line { stroke-dasharray: 80; stroke-dashoffset: 80; animation: printHintDraw 0.9s 0.8s cubic-bezier(.4,0,.2,1) forwards; }
+.print-hint__head { opacity: 0; animation: printHintHead 0.3s 1.6s ease forwards; }
+@keyframes printHintDraw { to { stroke-dashoffset: 0; } }
+@keyframes printHintHead { to { opacity: 1; } }
+@keyframes printHintNudge {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-0.22em, 0.22em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-hint__arrow { animation: none; }
+  .print-hint__line { animation: none; stroke-dashoffset: 0; }
+  .print-hint__head { animation: none; opacity: 1; }
+}
