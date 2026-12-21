@@ -210,3 +210,31 @@
   --frame-highlight: #a08564;
   --frame-fibre: #e5cbaa;
 }
+
+/* « Avancer » bien visible (demande de l'utilisateur, 21/12/2026) : ellipse dorée lumineuse au sol, deux ondes qui
+   s'élargissent comme une marque au sol, chevron qui bondit vers l'avant, étiquette au liseré doré. */
+.hybrid__step span {
+  position: relative; border-color: #f0cf86; color: #fff6df;
+  background: radial-gradient(ellipse at center, rgba(240, 207, 134, 0.45), rgba(64, 57, 44, 0.35) 70%);
+  box-shadow: 0 0 14px rgba(240, 207, 134, 0.75), 0 0 2px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(240, 207, 134, 0.5);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  animation: stepGlow 2.4s ease-in-out infinite, stepHop 1.6s ease-in-out infinite;
+}
+.hybrid__step span::before,
+.hybrid__step span::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid rgba(240, 207, 134, 0.9);
+  animation: stepRipple 2.4s cubic-bezier(.2,.6,.3,1) infinite;
+  pointer-events: none;
+}
+.hybrid__step span::after { animation-delay: 1.2s; }
+.hybrid__step strong { border: 1px solid rgba(240, 207, 134, 0.7); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+.hybrid__step:hover span { background: radial-gradient(ellipse at center, rgba(240, 207, 134, 0.7), rgba(64, 57, 44, 0.4) 70%); }
+@keyframes stepRipple { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2.2, 2.6); opacity: 0; } }
+@keyframes stepGlow { 0%, 100% { box-shadow: 0 0 10px rgba(240, 207, 134, 0.55), 0 0 2px rgba(0, 0, 0, 0.6), inset 0 0 8px rgba(240, 207, 134, 0.4); }
+  50% { box-shadow: 0 0 22px rgba(240, 207, 134, 0.95), 0 0 2px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(240, 207, 134, 0.7); } }
+@keyframes stepHop { 0%, 100% { padding-bottom: 0; } 50% { padding-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hybrid__step span, .hybrid__step span::before, .hybrid__step span::after { animation: none; }
+  .hybrid__step span::before, .hybrid__step span::after { opacity: 0; }
+}
