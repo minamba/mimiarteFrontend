@@ -191,7 +191,7 @@ export default function AlluvionsRoom({ gallery = alluvionsGallery, exhibition, 
   const intro = view === 'intro';
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  return <div className="hybrid alluvions" data-frame-finish={gallery.frameFinish ?? "noyer"} data-view={String(view)} data-panorama={exploring}>
+  return <div className="hybrid alluvions" data-gallery={(gallery.base || '').split('/exhibitions/')[1]?.split('/')[0]} data-frame-finish={gallery.frameFinish ?? "noyer"} data-view={String(view)} data-panorama={exploring}>
     {exploring ? <Room3D exhibition={exhibition} engine={engine} view={view} onSelect={onSelect} onArrive={onArrive} />
       : <Walkthrough gallery={gallery} view={view} exhibition={exhibition} engine={engine} onSelect={onSelect}
           onArrive={onArrive} attempt={attempt} onFailure={setFailed} />}

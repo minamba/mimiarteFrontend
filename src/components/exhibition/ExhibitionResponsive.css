@@ -176,3 +176,34 @@ html:has(.expo), body:has(.expo) {
   .expo.expo--room .expo__nav > .expo__arrow:last-of-type { right: 10px; }
   .expo.expo--room .expo__panel.is-open { bottom: calc(0.7rem + env(safe-area-inset-bottom)); }
 }
+
+/* Flèches précédent / suivant discrètes et assorties à chaque salle (demande de l'utilisateur, 21/12/2026) :
+   chevron fin, verre dépoli léger, liseré fin. Encre et fond selon la salle (data-gallery posé par AlluvionsRoom) :
+   encre sombre sur les murs clairs, claire sur les murs sombres. */
+.expo { --arrow-ink: #f7f4ed; --arrow-bg: rgba(16, 13, 10, 0.38); --arrow-line: rgba(211, 180, 122, 0.45); }
+.expo:has(.alluvions[data-gallery="heure-blanche"]) { --arrow-ink: #3b2f24; --arrow-bg: rgba(255, 251, 243, 0.55); --arrow-line: rgba(59, 47, 36, 0.28); }
+.expo:has(.alluvions[data-gallery="hybrid-alluvions"]) { --arrow-ink: #4a3424; --arrow-bg: rgba(252, 245, 234, 0.55); --arrow-line: rgba(74, 52, 36, 0.28); }
+.expo:has(.alluvions[data-gallery="la-serre"]) { --arrow-ink: #f1ead8; --arrow-bg: rgba(24, 36, 27, 0.42); --arrow-line: rgba(196, 214, 184, 0.5); }
+.expo:has(.alluvions[data-gallery="apres-le-bal"]) { --arrow-ink: #f3dfc6; --arrow-bg: rgba(38, 18, 22, 0.42); --arrow-line: rgba(214, 170, 150, 0.45); }
+.expo:has(.alluvions[data-gallery="basse-pression"]) { --arrow-ink: #eef0f1; --arrow-bg: rgba(28, 32, 36, 0.42); --arrow-line: rgba(200, 208, 214, 0.45); }
+.expo:has(.alluvions[data-gallery="le-paysage-traverse"]) { --arrow-ink: #f5ead6; --arrow-bg: rgba(40, 33, 25, 0.4); --arrow-line: rgba(220, 196, 150, 0.45); }
+
+.expo .expo__nav > .expo__arrow {
+  width: 40px; height: 40px; padding: 0;
+  color: var(--arrow-ink); background: var(--arrow-bg);
+  border: 1px solid var(--arrow-line);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important;
+  opacity: 0.85;
+  transition: opacity 0.25s, transform 0.25s, background 0.25s, border-color 0.25s;
+}
+.expo .expo__nav > .expo__arrow:hover,
+.expo .expo__nav > .expo__arrow:focus-visible { opacity: 1; border-color: var(--arrow-ink); }
+.expo .expo__nav > .expo__arrow:active { transform: scale(0.94); }
+@media (orientation: portrait) and (max-width: 600px) {
+  .expo.expo--room .expo__nav > .expo__arrow {
+    width: 36px; height: 36px; opacity: 0.7;
+    color: var(--arrow-ink); background: var(--arrow-bg); border-color: var(--arrow-line);
+  }
+  .expo.expo--room .expo__nav > .expo__arrow:active { transform: translateY(-50%) scale(0.94); }
+}

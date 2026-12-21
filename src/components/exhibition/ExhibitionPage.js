@@ -378,13 +378,18 @@ const ExhibitionPage = ({ preview = false }) => {
   return (
     <div ref={rootRef} className={`expo expo--${mode} ${view === 'intro' ? 'is-intro' : ''} ${tour ? 'is-touring' : ''}`}
       onTouchStart={(e) => {
-        // Dans la scène « Chez moi » (zoom, déplacement, œuvre déplaçable), le doigt sert à la scène, pas à changer d'œuvre.
-        touch.current = e.target.closest?.('.situ__scene, .myroom, .zoomv, .hybrid') ? null : e.touches[0].clientX;
+        // Dans la scène « Chez moi » (zoom, déplacement, œuvre déplaçable), la vue à 360° (le doigt tourne la caméra) et
+        // la grille « Toutes les œuvres », le doigt sert à la scène. Partout ailleurs, y compris sur le tableau de la salle
+        // photographiée, glisser change d'œuvre (demande de l'utilisateur, 21/12/2026).
+        touch.current = e.target.closest?.('.situ__scene, .myroom, .zoomv, .hybrid__panorama, .expo__sheet')
+          ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }}
       onTouchEnd={(e) => {
         if (touch.current == null || view === 'intro') return;
-        const dx = e.changedTouches[0].clientX - touch.current;
-        if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+        const dx = e.changedTouches[0].clientX - touch.current.x;
+        const dy = e.changedTouches[0].clientY - touch.current.y;
+        // Geste nettement horizontal seulement (un défilement vertical ne change pas d'œuvre).
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
         touch.current = null;
       }}
     >
@@ -519,7 +524,7 @@ const ExhibitionPage = ({ preview = false }) => {
       {view !== 'intro' && (
         <nav className="expo__nav" aria-label={t('Œuvres de l’exposition')}>
           <button type="button" className="expo__arrow" onClick={() => step(-1)} aria-label={t('Œuvre précédente')}>
-            <Icon name="arrowLeft" size={20} />
+            <Icon name="chevronLeft" size={18} />
           </button>
           <ol className="expo__thumbs" ref={thumbsRef}>
             {exhibition.artworks.map((a, i) => (
@@ -533,7 +538,7 @@ const ExhibitionPage = ({ preview = false }) => {
             ))}
           </ol>
           <button type="button" className="expo__arrow" onClick={() => step(1)} aria-label={t('Œuvre suivante')}>
-            <Icon name="arrowRight" size={20} />
+            <Icon name="chevronRight" size={18} />
           </button>
           {mode === 'room' && (
             <div className="expo__side">
