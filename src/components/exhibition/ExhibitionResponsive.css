@@ -103,3 +103,76 @@ html:has(.expo), body:has(.expo) {
   .expo .expo__nav .expo__thumbs > li:last-child { margin-right:auto; }
   .expo .expo__side { grid-column:1 / -1; justify-self:center; }
 }
+
+/* =====================================================================
+   TÉLÉPHONE EN PORTRAIT — maquette du 21/12/2026 : œuvre zoomée, flèches sur les côtés à mi-hauteur, cartel compact
+   (titre · n / total · ⓘ · loupe ; Acheter + Chez moi ; Toutes les œuvres | Visite guidée), sans bandeau de vignettes.
+   ===================================================================== */
+.expo__mhead, .expo__mrow, .expo__btn-short { display: none; }
+
+.expo__sheet { position: fixed; inset: 0; z-index: 900; display: flex; align-items: flex-end; background: rgba(8, 6, 4, 0.6); }
+.expo__sheet-box {
+  width: 100%; max-height: 78dvh; overflow-y: auto; padding: 1rem var(--gutter) calc(1.1rem + env(safe-area-inset-bottom));
+  background: #16120e; border-top: 1px solid rgba(211, 180, 122, 0.35); border-radius: 18px 18px 0 0;
+  animation: fadeUp 0.3s ease both;
+}
+.expo__sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+.expo__sheet-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+.expo__sheet-grid button { width: 100%; display: grid; gap: 0.35rem; padding: 0; border: 0; background: none; color: #f7f4ed; text-align: left; cursor: pointer; font: 0.75rem/1.25 var(--font-body); }
+.expo__sheet-grid button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.expo__sheet-img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 2px solid transparent; }
+.expo__sheet-grid button.is-active .expo__sheet-img { border-color: var(--gold-light); }
+.expo__sheet-all {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; margin-top: 1rem; padding: 0.75rem;
+  border: 1px solid rgba(211, 180, 122, 0.4); border-radius: 999px; background: none; color: #f7f4ed; font: inherit; cursor: pointer;
+}
+.expo__sheet-all:disabled { opacity: 0.45; }
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .expo.expo--room .expo__modes { display: none; }
+
+  /* Cartel compact */
+  .expo.expo--room .expo__panel.is-open { padding: 0.85rem 0.95rem 0.6rem; border-radius: 18px; }
+  .expo.expo--room .expo__panel .eyebrow,
+  .expo.expo--room .expo__panel .expo__art-title { display: none; }
+  .expo.expo--room .expo__panel:not(.is-info) .expo__art-meta,
+  .expo.expo--room .expo__panel:not(.is-info) .expo__art-note { display: none; }
+  .expo.expo--room .expo__panel.is-info .expo__art-note { display: block; -webkit-line-clamp: unset; font-size: 0.82rem; }
+  .expo.expo--room .expo__panel.is-info .expo__art-meta { white-space: normal; }
+  .expo__mhead { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.75rem; }
+  .expo__mtitle { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: var(--font-title); font-style: italic; font-weight: 600; font-size: 1.45rem; color: #f7f4ed; }
+  .expo__mcount { flex: none; padding-left: 0.7rem; border-left: 1px solid rgba(247, 244, 237, 0.25); color: rgba(247, 244, 237, 0.75); font-size: 0.9rem; }
+  .expo__mbtn {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(211, 180, 122, 0.55); background: none; color: #f0cf86; cursor: pointer;
+  }
+  .expo__mhead .expo__mbtn:first-of-type { margin-left: auto; }
+  .expo__mbtn[aria-expanded='true'] { background: rgba(211, 180, 122, 0.18); }
+
+  .expo.expo--room .expo__panel-actions { display: flex; gap: 0.6rem; }
+  .expo.expo--room .expo__panel-actions .expo__zoom { display: none; }
+  .expo.expo--room .expo__panel-actions .expo__buy { order: 1; flex: 1.6 1 0; padding: 0.8rem 0.6rem; font-size: 0.95rem; }
+  .expo.expo--room .expo__panel-actions .expo__chez { order: 2; flex: 1 1 0; width: auto; padding: 0.8rem 0.6rem; gap: 0.45rem; justify-content: center; }
+  .expo.expo--room .expo__panel-actions .expo__chez .expo__btn-label { display: none; }
+  .expo.expo--room .expo__panel-actions .expo__chez .expo__btn-short { display: inline; }
+
+  .expo__mrow { display: flex; margin-top: 0.6rem; border-top: 1px solid rgba(247, 244, 237, 0.12); }
+  .expo__mrow button {
+    flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 0.3rem;
+    border: 0; background: none; color: #f7f4ed; font: 0.88rem var(--font-body); cursor: pointer;
+  }
+  .expo__mrow button + button { border-left: 1px solid rgba(247, 244, 237, 0.18); }
+
+  /* Plus de bandeau : flèches sur les côtés, à mi-hauteur de la zone de l'œuvre */
+  .expo.expo--room .expo__nav .expo__thumbs,
+  .expo.expo--room .expo__nav .expo__side { display: none; }
+  .expo.expo--room .expo__nav { position: static; padding: 0; }
+  .expo.expo--room .expo__nav > .expo__arrow {
+    position: fixed; z-index: 6; top: 40%; transform: translateY(-50%);
+    width: 46px; height: 46px; background: rgba(20, 16, 12, 0.55); border-color: rgba(247, 244, 237, 0.35);
+  }
+  .expo.expo--room .expo__nav > .expo__arrow:first-child { left: 10px; }
+  .expo.expo--room .expo__nav > .expo__arrow:last-of-type { right: 10px; }
+  .expo.expo--room .expo__panel.is-open { bottom: calc(0.7rem + env(safe-area-inset-bottom)); }
+}

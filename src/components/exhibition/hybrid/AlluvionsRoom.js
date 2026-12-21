@@ -46,8 +46,15 @@ function MountedPrint({ base, plate, mount, art, collection, focused, light, dir
   const frameTop = y - rim;
   const blockBottom = y + plaqueTop + (plaqueWidth / 10.8) * PLAQUE_LINES_EM;
   useLayoutEffect(() => {
-    if (focused && naturalRatio && onFrame) onFrame((frameTop + blockBottom) / 2 / 941);
-  }, [focused, naturalRatio, onFrame, frameTop, blockBottom]);
+    // Cadrage de la vue rapprochée (fractions de la photo) : centre vertical du bloc tableau + plaque, centre horizontal
+    // du tableau, largeur du tableau et hauteur du bloc (téléphone : zoom calculé pour chaque œuvre).
+    if (focused && naturalRatio && onFrame) onFrame({
+      y: (frameTop + blockBottom) / 2 / 941,
+      x: (x + projectedWidth / 2) / 1672,
+      w: (projectedWidth + 2 * rim) / 1672,
+      h: (blockBottom - frameTop) / 941,
+    });
+  }, [focused, naturalRatio, onFrame, frameTop, blockBottom, x, projectedWidth, rim]);
   // Project the same plate onto each surface, using its own position on the wall.
   const scaleX = width / projectedWidth;
   const scaleY = height / projectedHeight;
@@ -118,7 +125,10 @@ function GalleryPlate({ gallery, plate, view, artworks, collection, intro, activ
   return <>
     <div className="alluvions__surround" aria-hidden="true" style={{ backgroundImage: 'url(' + source + ')' }} />
     <div ref={scene} className={'alluvions__scene' + className}
-      style={focused && focusY != null ? { '--focus-y': focusY.toFixed(4) } : undefined}>
+      style={focused && focusY != null ? {
+        '--focus-y': focusY.y.toFixed(4), '--focus-x': focusY.x.toFixed(4),
+        '--focus-w': focusY.w.toFixed(4), '--focus-h': focusY.h.toFixed(4),
+      } : undefined}>
       <div className="alluvions__plate">
         <img className="alluvions__backdrop" key={view + ':' + attempt} src={source} alt="" draggable="false"
           onLoad={() => { onFailure(false); setReady(true); }} onError={() => onFailure(true)} />

@@ -143,6 +143,8 @@ const ExhibitionPage = ({ preview = false }) => {
   const [paused, setPaused] = useState(false);
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off');
   const [photoRoom, setPhotoRoom] = useState(saved?.photoRoom ?? DEFAULT_PHOTO_ROOM);
+  const [info, setInfo] = useState(false);       // téléphone : description de l'œuvre dépliée (bouton ⓘ)
+  const [allOpen, setAllOpen] = useState(false); // téléphone : grille « Toutes les œuvres »
   const [zoomed, setZoomed] = useState(null);   // œuvre ouverte dans la loupe   // « Ma pièce » : photo + placement de l'œuvre
   // Vue sur laquelle la caméra est posée (signal onArrive de la salle) : le panneau de l'œuvre et la visite guidée
   // l'attendent. Nouvelle destination = plus d'arrivée tant que la caméra n'y est pas posée (ajusté pendant le rendu,
@@ -447,9 +449,22 @@ const ExhibitionPage = ({ preview = false }) => {
 
       {/* Cartel de l'œuvre regardée */}
       {view !== 'intro' && (
-        <aside ref={panelRef} className={`expo__panel ${art ? 'is-open' : ''}`} aria-live="polite">
+        <aside ref={panelRef} className={`expo__panel ${art ? 'is-open' : ''} ${info ? 'is-info' : ''}`} aria-live="polite">
           {art ? (
             <div key={art.slug} className="expo__panel-inner">
+              {/* Téléphone (maquette du 21/12/2026) : titre, numéro, ⓘ et loupe sur une ligne ; masqué ailleurs en CSS */}
+              {mode === 'room' && (
+                <div className="expo__mhead">
+                  <p className="expo__mtitle">{art.title}</p>
+                  <span className="expo__mcount">{panelShown + 1} / {count}</span>
+                  <button type="button" className="expo__mbtn" aria-expanded={info} onClick={() => setInfo((v) => !v)}
+                    aria-label={t('Informations sur l’œuvre')}><Icon name="info" size={20} /></button>
+                  {art.image && (
+                    <button type="button" className="expo__mbtn" onClick={() => { setTour(false); setZoomed(art); }}
+                      aria-label={t('Zoomer')}><Icon name="search" size={19} /></button>
+                  )}
+                </div>
+              )}
               <p className="eyebrow">{t('Œuvre {n} / {count}', { n: panelShown + 1, count })}</p>
               <h2 className="expo__art-title">{art.title}</h2>
               <p className="expo__art-meta">{exhibition.name} · {t(art.technique)}</p>
@@ -463,6 +478,7 @@ const ExhibitionPage = ({ preview = false }) => {
                   <button type="button" className="btn btn--outline expo__chez" onClick={() => { setTour(false); setSelected(panelShown); setMode('situation'); }}
                     aria-label={t('Voir chez moi')} title={t('Voir chez moi')}>
                     <Icon name="sofa" size={18} /> <span className="expo__btn-label">{t('Voir chez moi')}</span>
+                    <span className="expo__btn-short">{t('Chez moi')}</span>
                   </button>
                 ) : null}
                 {mode === 'room' && art.image ? (
@@ -482,6 +498,17 @@ const ExhibitionPage = ({ preview = false }) => {
                   <p className="expo__soon">{t('Bientôt disponible à la vente')}</p>
                 )}
               </div>
+              {mode === 'room' && (
+                <div className="expo__mrow">
+                  <button type="button" onClick={() => { setTour(false); setAllOpen(true); }}>
+                    <Icon name="grid" size={18} /> {t('Toutes les œuvres')}
+                  </button>
+                  <button type="button" onClick={toggleTour}>
+                    <Icon name={tour && !paused ? 'pause' : 'play'} size={16} />
+                    {!tour ? t('Visite guidée') : paused ? t('Reprendre') : t('Pause')}
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <p className="expo__hint">{t('Choisissez une œuvre ou avancez avec les flèches.')}</p>
@@ -522,6 +549,30 @@ const ExhibitionPage = ({ preview = false }) => {
             </div>
           )}
         </nav>
+      )}
+      {allOpen && (
+        <div className="expo__sheet" role="dialog" aria-modal="true" aria-label={t('Toutes les œuvres')} onClick={() => setAllOpen(false)}>
+          <div className="expo__sheet-box" onClick={(e) => e.stopPropagation()}>
+            <div className="expo__sheet-head">
+              <p className="expo__mtitle">{t('Toutes les œuvres')}</p>
+              <button type="button" className="expo__mbtn" onClick={() => setAllOpen(false)} aria-label={t('Fermer')}><Icon name="close" size={18} /></button>
+            </div>
+            <ol className="expo__sheet-grid">
+              {exhibition.artworks.map((a, i) => (
+                <li key={a.slug}>
+                  <button type="button" className={i === shown ? 'is-active' : ''} aria-current={i === shown ? 'true' : undefined}
+                    onClick={() => { setAllOpen(false); goManual(i); }}>
+                    <ArtImage image={a.image} placeholder={a.placeholder} framing={a.framing} className={`expo__sheet-img art-var-${a.variant}`} />
+                    <span>{a.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="expo__sheet-all" onClick={() => { setAllOpen(false); goManual('overview'); }} disabled={view === 'overview'}>
+              <Icon name="overview" size={18} /> {t('Vue d’ensemble')}
+            </button>
+          </div>
+        </div>
       )}
       {zoomed && <ZoomViewer src={zoomed.image} alt={zoomed.alt || zoomed.title} title={zoomed.title} onClose={() => setZoomed(null)} />}
     </div>

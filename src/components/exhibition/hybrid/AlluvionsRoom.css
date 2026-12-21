@@ -102,3 +102,16 @@
   .print-hint__line { animation: none; stroke-dashoffset: 0; }
   .print-hint__head { animation: none; opacity: 1; }
 }
+
+/* Téléphone en portrait : vue rapprochée ZOOMÉE sur l'œuvre (demande de l'utilisateur, 21/12/2026). La largeur de la photo
+   est calculée pour chaque œuvre (--focus-w / --focus-h, posés par AlluvionsRoom.js) : le tableau occupe ≈ 74 % de la
+   largeur de l'écran, sans que le bloc tableau + plaque dépasse 56 % de la hauteur ; il est centré dans la zone libre
+   entre la barre du haut et le cartel du bas. 0,5628 = 941 / 1672 (proportions de la photo). */
+@media (orientation: portrait) and (max-width: 600px) {
+  .alluvions__scene.hybrid__focus {
+    --zw: min(calc(74vw / var(--focus-w, .18)), calc(56dvh / (var(--focus-h, .36) * .5628)));
+    width: var(--zw);
+    left: calc(50% - (var(--focus-x, .5) - .5) * var(--zw));
+    top: calc(40% - (var(--focus-y, .5) - .5) * var(--zw) * .5628);
+  }
+}
