@@ -9,7 +9,7 @@ import { getArtworks } from '../../../lib/api/artworkApi';
 import {
   NETWORKS, networkInfo, KINDS, kindsFor, kindLabel, STATUSES, STATUS_BUTTONS, statusLabel, statusColor, checkCaption,
   formatCount, formatWatch, formatRate, formatParis, formatParisLong, monthTitle, dayKey, addDays, monthGrid, weekDays,
-  filterPosts, postsByDay, movedTo, emptyForm, formFromPost, bodyFromForm, sortMedia, mediaKind, ageSeconds, chartPoints,
+  filterPosts, postsByDay, movedTo, emptyForm, formFromPost, bodyFromForm, unsavedContent, sortMedia, mediaKind, ageSeconds, chartPoints,
   CSV_HEADER, apiError, MAX_CAPTION, MAX_HASHTAGS,
 } from './socialFormat';
 
@@ -284,7 +284,16 @@ export function PostForm({ post, day, labels = [], networks = [], canValidate = 
   const kinds = kindsFor(f.network);
   const fail = (e) => setError(apiError(e));
   const save = () => (post ? updateSocialPost(post.id, bodyFromForm(f)) : createSocialPost(bodyFromForm(f))).then(onSaved).catch(fail);
-  const status = (code) => setSocialPostStatus(post.id, { status: code, permalink: f.permalink || null, mediaId: f.igMediaId || null }).then(onSaved).catch(fail);
+  // « Prêt » envoie l'empreinte du contenu affiché : le serveur refuse (ETAT_CHANGE) si le contenu a changé depuis.
+  const status = (code) => {
+    const approve = code === 'ValideParMins';
+    if (approve && unsavedContent(f, post)) {
+      setError('Enregistre d’abord tes modifications : « Prêt » valide la version enregistrée.');
+      return undefined;
+    }
+    return setSocialPostStatus(post.id, { status: code, permalink: f.permalink || null, mediaId: f.igMediaId || null,
+      ...(approve ? { contentHash: post.contentHash || null } : {}) }).then(onSaved).catch(fail);
+  };
   const act = (a, body) => socialPostAction(post.id, a, body).then(onSaved).catch(fail);
   const buttons = STATUS_BUTTONS.concat(post && ['Programme', 'Echec', 'PublicationEnCours'].includes(post.status) ? [post.status] : []);
   return (

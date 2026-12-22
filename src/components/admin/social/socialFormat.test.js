@@ -1,7 +1,7 @@
 import {
   kindsFor, statusLabel, STATUS_BUTTONS, monthGrid, weekDays, mondayOf, filterPosts, postsByDay, movedTo, bodyFromForm,
   formFromPost, emptyForm, sortMedia, mediaKind, formatParisLong, formatWatch, ageSeconds, chartPoints, checkCaption,
-  CSV_HEADER,
+  CSV_HEADER, unsavedContent,
 } from './socialFormat';
 
 test('formats proposés selon le réseau (Instagram : Post, Reel, Carrousel, Story)', () => {
@@ -68,4 +68,17 @@ test('légende : limites Instagram et modèle CSV', () => {
   expect(checkCaption('a'.repeat(2201), '').ok).toBe(false);
   expect(checkCaption('ok', '#a #b').hashtags).toBe(2);
   expect(CSV_HEADER.split(';')).toHaveLength(11);
+});
+
+test('« Prêt » : seules les modifications non enregistrées du contenu validé bloquent', () => {
+  const post = { id: 1, network: 'instagram', kind: 'Reel', title: 'T', status: 'AValider', scheduledAtParis: '2026-12-24T12:30',
+    mediaUrls: ['https://mimiarte.com/media/r.mp4'], caption: 'Alluvions', hashtags: '#art', artworkId: 12 };
+  const f = formFromPost(post);
+  expect(unsavedContent(f, post)).toBe(false);
+  expect(unsavedContent({ ...f, time: '18:00', title: 'Autre titre' }, post)).toBe(false); // hors empreinte
+  expect(unsavedContent({ ...f, caption: 'Alluvions !' }, post)).toBe(true);
+  expect(unsavedContent({ ...f, mediaUrls: 'https://mimiarte.com/media/autre.mp4' }, post)).toBe(true);
+  expect(unsavedContent({ ...f, hashtags: '#art #ia' }, post)).toBe(true);
+  expect(unsavedContent({ ...f, artworkId: '13' }, post)).toBe(true);
+  expect(unsavedContent(f, null)).toBe(false);
 });

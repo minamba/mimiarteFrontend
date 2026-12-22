@@ -18,7 +18,8 @@ export const getSocialPost = (id) => axios.get(`${admin}/posts/${id}`);
 export const createSocialPost = (body) => axios.post(`${admin}/posts`, body);
 export const updateSocialPost = (id, body) => axios.put(`${admin}/posts/${id}`, body);
 export const deleteSocialPost = (id) => axios.delete(`${admin}/posts/${id}`);
-// Boutons d'état : { status: 'Brouillon'|'AValider'|'ValideParMins'|'Publie'|'Annule', permalink?, mediaId? }
+// Boutons d'état : { status: 'Brouillon'|'AValider'|'ValideParMins'|'Publie'|'Annule', permalink?, mediaId?, contentHash? }
+// « Prêt » (ValideParMins) : contentHash = empreinte de la fiche affichée ; 409 ETAT_CHANGE si le contenu a changé.
 export const setSocialPostStatus = (id, body) => axios.post(`${admin}/posts/${id}/status`, body);
 export const moveSocialPost = (id, scheduledAtParis) => axios.post(`${admin}/posts/${id}/move`, { scheduledAtParis });
 // Transitions : reject, schedule ({ scheduledAtParis }), unschedule, retry, link.

@@ -148,6 +148,16 @@ export const bodyFromForm = (f) => ({
   status: f.status === 'AValider' ? 'AValider' : 'Brouillon',
 });
 
+// Champs de l'empreinte validée par Min's (ContentHash du back) : l'heure et le titre n'en font pas partie.
+const HASHED = ['network', 'kind', 'artworkId', 'mediaUrls', 'caption', 'hashtags'];
+// Vrai si la fiche porte des modifications NON enregistrées du contenu : « Prêt » validerait alors autre chose
+// que ce qui est affiché (le serveur valide la version enregistrée, celle de post.contentHash).
+export const unsavedContent = (f, post) => {
+  if (!post) return false;
+  const a = bodyFromForm(f); const b = bodyFromForm(formFromPost(post));
+  return HASHED.some((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+};
+
 // Tableau des publications du réseau, triable.
 export const sortMedia = (rows, key, dir = 'desc') => {
   const v = (r) => (key === 'timestamp' ? (r.timestamp || '') : (r[key] === null || r[key] === undefined ? -1 : r[key]));

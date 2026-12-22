@@ -90,3 +90,44 @@ test('fiche : « Prêt » réservé au droit reseaux-validation', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Prêt' }));
   await waitFor(() => expect(api.setSocialPostStatus).toHaveBeenCalledWith(9, expect.objectContaining({ status: 'ValideParMins' })));
 });
+
+const shown = { id: 9, network: 'instagram', kind: 'Reel', title: 'Reel', status: 'AValider', scheduledAtParis: '2026-12-12T12:30',
+  mediaUrls: ['https://mimiarte.com/media/r.mp4'], caption: 'Alluvions', hashtags: '#art', contentHash: 'abc123' };
+
+test('fiche : « Prêt » envoie l’empreinte du contenu affiché', async () => {
+  api.setSocialPostStatus.mockReset();
+  api.setSocialPostStatus.mockResolvedValue({ data: {} });
+  render(<PostForm post={shown} canValidate onClose={() => {}} onSaved={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Prêt' }));
+  await waitFor(() => expect(api.setSocialPostStatus).toHaveBeenCalledWith(9,
+    expect.objectContaining({ status: 'ValideParMins', contentHash: 'abc123' })));
+});
+
+test('fiche : légende modifiée sans enregistrer, « Prêt » ne part pas', async () => {
+  api.setSocialPostStatus.mockReset();
+  render(<PostForm post={shown} canValidate onClose={() => {}} onSaved={() => {}} />);
+  fireEvent.change(screen.getByLabelText('Légende'), { target: { value: 'Alluvions, autre texte' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Prêt' }));
+  expect(await screen.findByText('Enregistre d’abord tes modifications : « Prêt » valide la version enregistrée.')).toBeInTheDocument();
+  expect(api.setSocialPostStatus).not.toHaveBeenCalled();
+});
+
+test('fiche : contenu changé entre l’affichage et le clic, refus du serveur affiché', async () => {
+  api.setSocialPostStatus.mockReset();
+  const message = 'Le contenu a changé depuis son affichage : recharge la fiche et relis-le avant de valider.';
+  api.setSocialPostStatus.mockRejectedValue({ response: { status: 409, data: { code: 'ETAT_CHANGE', message } } });
+  const onSaved = jest.fn();
+  render(<PostForm post={shown} canValidate onClose={() => {}} onSaved={onSaved} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Prêt' }));
+  expect(await screen.findByText(message)).toBeInTheDocument();
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+test('fiche : les autres états n’envoient pas d’empreinte', async () => {
+  api.setSocialPostStatus.mockReset();
+  api.setSocialPostStatus.mockResolvedValue({ data: {} });
+  render(<PostForm post={shown} canValidate onClose={() => {}} onSaved={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Annulé' }));
+  await waitFor(() => expect(api.setSocialPostStatus).toHaveBeenCalled());
+  expect(api.setSocialPostStatus.mock.calls[0][1]).not.toHaveProperty('contentHash');
+});
