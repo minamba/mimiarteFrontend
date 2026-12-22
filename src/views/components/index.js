@@ -30,6 +30,7 @@ import PricingAdminPage from '../../components/admin/PricingAdminPage';
 import CustomersAdminPage from '../../components/admin/customers/CustomersAdminPage';
 import SiteModePage from '../../components/admin/SiteModePage';
 import ExhibitionsAdminPage from '../../components/admin/exhibitions/ExhibitionsAdminPage';
+import ReseauxPage from '../../components/admin/social/ReseauxPage';
 import AmbientSoundsPage from '../../components/admin/ambience/AmbientSoundsPage';
 import ExhibitionFormPage from '../../components/admin/exhibitions/ExhibitionFormPage';
 import CollectionExhibitionSettingsPage from '../../components/admin/exhibitions/CollectionExhibitionSettingsPage';
@@ -200,6 +201,7 @@ export const BaseApp = () => (
       <Route path="customers" element={<CustomersAdminPage />} />
       <Route path="mode" element={<SiteModePage />} />
       <Route path="expositions" element={<ExhibitionsAdminPage />} />
+      <Route path="reseaux" element={<ReseauxPage />} />
       <Route path="expositions/collections/:id" element={<CollectionExhibitionSettingsPage />} />
       <Route path="expositions/:id" element={<ExhibitionFormPage />} />
       <Route path="sons" element={<AmbientSoundsPage />} />

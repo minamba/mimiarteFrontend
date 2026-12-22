@@ -32,6 +32,7 @@ export const menu = [
   { to: '/admin/emails', label: 'E-mails', ready: true, end: true },
   { to: '/admin/emails/historique', label: 'Historique des e-mails', ready: true },
   { to: '/admin/emails/signatures', label: 'Signature', ready: true },   // super-admin seul (users/permissions.js)
+  { to: '/admin/reseaux', label: 'Réseaux', ready: true },   // stats et planning des réseaux sociaux (droit « reseaux »)
   { group: 'Équipe' },
   { to: '/admin/roles', label: 'Rôles', ready: true },
 ];

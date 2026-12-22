@@ -17,6 +17,8 @@ export const PERMISSIONS = [
   { key: 'historique_emails', label: 'Historique des e-mails', group: 'Communication' },
   { key: 'messagerie', label: 'Messagerie', group: 'Communication' },
   { key: 'messagerie.support', label: 'Boîte Support', group: 'Communication', parent: 'messagerie' },
+  { key: 'reseaux', label: 'Réseaux', group: 'Communication' },
+  { key: 'reseaux-validation', label: 'Valider les publications', group: 'Communication', parent: 'reseaux' },
   { key: 'utilisateurs', label: 'Comptes clients', group: 'Équipe' },
   { key: 'utilisateurs.motdepasse', label: 'Modifier un mot de passe', group: 'Équipe', parent: 'utilisateurs' },
   { key: 'utilisateurs.bannir', label: 'Bannir', group: 'Équipe', parent: 'utilisateurs' },
@@ -58,6 +60,7 @@ const PATHS = [
   ['/admin/emails/historique', 'historique_emails'],
   ['/admin/emails/signatures', null],   // Signatures : super-admin seul (comme School IA)
   ['/admin/emails/messagerie', 'messagerie'],
+  ['/admin/reseaux', 'reseaux'],
   ['/admin/emails', 'emails'],
   ['/admin/roles', null],
 ];
