@@ -23,6 +23,8 @@ import { placeholderFor } from '../../lib/content/homeData';
 import useFavorites from '../../lib/hooks/useFavorites';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
 import useArtworkBySlug from '../../lib/hooks/useArtworkBySlug';
+import { useArtworkPromotion, findPromo } from '../../lib/hooks/usePromotions';
+import { PromoPrice, PromoCountdown } from '../promotions/PromoPrice';
 import useReveal from '../../lib/hooks/useReveal';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, canAddToCart, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 import { ApproxPrice } from '../common/ApproxPrice';
@@ -166,6 +168,7 @@ const ArtworkPage = () => {
   const collections = useSelector((s) => s.collection);
   const { isFavorite, toggle } = useFavorites();
   const { offer, loading: offerLoading, error: offerError } = useArtworkOffer(slug);
+  const promotion = useArtworkPromotion(slug);   // Admin · Promotions : remise calculée par le serveur
   const site = useSiteMode();
   const [sel, setSel] = useState(null);
   const [params] = useSearchParams();
@@ -261,7 +264,9 @@ const ArtworkPage = () => {
 
   const ready = Boolean(offer && sel && offer.supports.length);
   const choice = ready ? describeSelection(offer, sel) : null;
-  const price = ready ? findPrice(offer, sel) : null;
+  const basePrice = ready ? findPrice(offer, sel) : null;
+  const promoLine = ready && basePrice != null ? findPromo(promotion, sel) : null;
+  const price = promoLine ? promoLine.price : basePrice;   // prix réellement payé (le panier le recalcule côté serveur)
   const priceNoMat = ready ? findPrice(offer, { ...sel, mat: null }) : null;
   const matPrice = ready && choice.size?.matAllowed && choice.support.mats.length
     ? findPrice(offer, { ...sel, mat: choice.support.mats[0].code }) : null;
@@ -360,9 +365,11 @@ const ArtworkPage = () => {
           <h1 id="artwork-title" className="pdp__title">{art.title}</h1>
           <RatingSummaryLink data={reviews} />
           <p className="pdp__price" aria-live="polite">
-            {price != null ? formatPrice(price) : (offerLoading ? '…' : t('Prix sur demande'))}
+            {promoLine ? <PromoPrice promo={promoLine} format={formatPrice} />
+              : (price != null ? formatPrice(price) : (offerLoading ? '…' : t('Prix sur demande')))}
             {price != null && <ApproxPrice value={price} className="pdp__approx" />}
           </p>
+          {promoLine && promotion?.endsAt && <PromoCountdown endsAt={promotion.endsAt} />}
           {lead && <p className="pdp__lead">{lead}</p>}
 
           {offerError && <p className="alert alert--error" role="alert">{offerError}</p>}

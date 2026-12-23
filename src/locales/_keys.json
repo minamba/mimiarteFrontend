@@ -1074,5 +1074,8 @@
   "de {min} à {max}",
   "Détail par format",
   "Papier roulé",
-  "Tous formats"
+  "Tous formats",
+  "Prix le plus bas des 30 jours précédant l’offre",
+  "Fin de l’offre dans {days} j {hours} h",
+  "Fin de l’offre dans {hours} h {minutes} min"
 ]

@@ -1107,5 +1107,8 @@
   "de {min} à {max}": "من {min} إلى {max}",
   "Détail par format": "التفاصيل حسب المقاس",
   "Papier roulé": "ورق ملفوف",
-  "Tous formats": "جميع المقاسات"
+  "Tous formats": "جميع المقاسات",
+  "Prix le plus bas des 30 jours précédant l’offre": "أدنى سعر خلال الثلاثين يومًا السابقة للعرض",
+  "Fin de l’offre dans {days} j {hours} h": "ينتهي العرض خلال {days} يوم و{hours} ساعة",
+  "Fin de l’offre dans {hours} h {minutes} min": "ينتهي العرض خلال {hours} ساعة و{minutes} دقيقة"
 }

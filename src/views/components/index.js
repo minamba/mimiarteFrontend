@@ -55,6 +55,7 @@ const CustomersAdminPage = lazy(() => import('../../components/admin/customers/C
 const SiteModePage = lazy(() => import('../../components/admin/SiteModePage'));
 const ExhibitionsAdminPage = lazy(() => import('../../components/admin/exhibitions/ExhibitionsAdminPage'));
 const ReseauxPage = lazy(() => import('../../components/admin/social/ReseauxPage'));
+const PromotionsPage = lazy(() => import('../../components/admin/promotions/PromotionsPage'));
 const AmbientSoundsPage = lazy(() => import('../../components/admin/ambience/AmbientSoundsPage'));
 const ExhibitionFormPage = lazy(() => import('../../components/admin/exhibitions/ExhibitionFormPage'));
 const CollectionExhibitionSettingsPage = lazy(() => import('../../components/admin/exhibitions/CollectionExhibitionSettingsPage'));
@@ -212,6 +213,7 @@ export const BaseApp = () => (
       <Route path="mode" element={<SiteModePage />} />
       <Route path="expositions" element={<ExhibitionsAdminPage />} />
       <Route path="reseaux" element={<ReseauxPage />} />
+      <Route path="promotions" element={<PromotionsPage />} />
       <Route path="expositions/collections/:id" element={<CollectionExhibitionSettingsPage />} />
       <Route path="expositions/:id" element={<ExhibitionFormPage />} />
       <Route path="sons" element={<AmbientSoundsPage />} />

@@ -1107,5 +1107,8 @@
   "de {min} à {max}": "de {min} a {max}",
   "Détail par format": "Detalle por formato",
   "Papier roulé": "Papel enrollado",
-  "Tous formats": "Todos los formatos"
+  "Tous formats": "Todos los formatos",
+  "Prix le plus bas des 30 jours précédant l’offre": "Precio más bajo de los 30 días anteriores a la oferta",
+  "Fin de l’offre dans {days} j {hours} h": "La oferta termina en {days} d {hours} h",
+  "Fin de l’offre dans {hours} h {minutes} min": "La oferta termina en {hours} h {minutes} min"
 }

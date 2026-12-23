@@ -1107,5 +1107,8 @@
   "de {min} à {max}": "{min} to {max}",
   "Détail par format": "Details by size",
   "Papier roulé": "Rolled paper",
-  "Tous formats": "All sizes"
+  "Tous formats": "All sizes",
+  "Prix le plus bas des 30 jours précédant l’offre": "Lowest price in the 30 days before the offer",
+  "Fin de l’offre dans {days} j {hours} h": "Offer ends in {days} d {hours} h",
+  "Fin de l’offre dans {hours} h {minutes} min": "Offer ends in {hours} h {minutes} min"
 }

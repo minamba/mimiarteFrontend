@@ -9,6 +9,7 @@ export const PERMISSIONS = [
   { key: 'clients', label: 'Clients', group: 'Ventes' },
   { key: 'avis', label: 'Avis', group: 'Ventes' },
   { key: 'tarifs', label: 'Tarifs', group: 'Ventes' },
+  { key: 'promotions', label: 'Promotions', group: 'Ventes' },
   { key: 'accueil', label: 'Page d’accueil', group: 'Site' },
   { key: 'expositions', label: 'Expositions', group: 'Site' },
   { key: 'mode', label: 'Mode', group: 'Site' },
@@ -51,6 +52,7 @@ const PATHS = [
   ['/admin/avis', 'avis'],
   ['/admin/pricing', 'tarifs'],
   ['/admin/livraison', 'tarifs'],
+  ['/admin/promotions', 'promotions'],
   ['/admin/home', 'accueil'],
   ['/admin/expositions', 'expositions'],
   ['/admin/sons', 'expositions'],   // Son d'ambiance : sons des expositions

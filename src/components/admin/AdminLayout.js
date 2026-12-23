@@ -21,6 +21,7 @@ export const menu = [
   { to: '/admin/avis', label: 'Avis', ready: true, badge: 'avis' },   // compteur « à modérer »
   { to: '/admin/pricing', label: 'Tarifs', ready: true },
   { to: '/admin/livraison', label: 'Livraison', ready: true },   // tarifs de livraison par pays (droit « tarifs »)
+  { to: '/admin/promotions', label: 'Promotions', ready: true },   // visuel promo de l'accueil et offres (droit « promotions »)
   { group: 'Site' },
   { to: '/admin/home', label: 'Page d’accueil', ready: true },
   { to: '/admin/expositions', label: 'Expositions 3D', ready: true },

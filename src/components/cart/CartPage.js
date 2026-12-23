@@ -9,6 +9,7 @@ import { useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
 import { tk } from '../../lib/i18n/keys';
 import useArtworkNames from '../../lib/hooks/useArtworkNames';
+import '../promotions/promotions.css';
 import { ApproxPrice, CurrencyNote } from '../common/ApproxPrice';
 import DeliveryTimes from '../common/DeliveryTimes';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
@@ -120,11 +121,16 @@ const CartPage = () => {
                   {finish && <span className="cartitem__finish">{finish}</span>}
                   {line?.sizeLabel && <span className="cartitem__muted">{line.sizeLabel}</span>}
                   {line && !line.available && <span className="cartitem__warn" role="alert">{t(line.error)}</span>}
+                  {line?.promoMention && <span className="promo-badge cartitem__promo">{line.promoMention}</span>}
                 </div>
                 <div className="cartitem__side">
                   <QtyInput value={item.quantity} max={max} label={t('Quantité de {title}', { title })}
                     onChange={(q) => dispatch(setCartQuantity(item.key, q))} />
                   <span className="cartitem__price">
+                    {/* Prix barré (offre) : prix de référence légal du serveur seulement (le plus bas des 30 jours) */}
+                    {price != null && line?.referenceUnitPrice != null && (
+                      <del className="promo-price__ref">{money(line.referenceUnitPrice * item.quantity)}</del>
+                    )}
                     {price != null ? money(price) : (loading ? '…' : '—')}
                     {line?.unitPrice != null && item.quantity > 1 && <small>{t('{price} l’unité', { price: money(line.unitPrice) })}</small>}
                   </span>

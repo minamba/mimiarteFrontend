@@ -5,6 +5,9 @@ import { createStore } from 'redux';
 import Hero from './Hero';
 import FeaturedCollection from './FeaturedCollection';
 
+// Promotions : aucune en vigueur (réponse reçue) — le visuel promo a ses propres tests (promotions/promoHero.test.js).
+jest.mock('../lib/hooks/usePromotions', () => ({ usePromotionsHome: () => ({ known: true, visual: null, countdown: null }) }));
+
 // Signalement de l'utilisateur (20/12/2026) : au rechargement, l'image par défaut apparaissait ~1 s avant celle de
 // l'admin. Désormais : aucune image tant que l'on ne sait pas laquelle afficher ; le visuel par défaut ne sert que
 // sans image choisie ou si l'Api ne répond pas.

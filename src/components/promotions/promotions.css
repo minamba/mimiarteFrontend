@@ -1,0 +1,35 @@
+/* Promotions : sobre, galerie haut de gamme (pas d'esthétique « soldes »). */
+.promo-price { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .5em; }
+.promo-price__ref { color: var(--muted, #8a8580); font-size: .82em; text-decoration-thickness: 1px; }
+.promo-price__now { font-weight: 600; }
+.promo-badge {
+  display: inline-block; padding: .15em .6em; border: 1px solid var(--gold, #b08d57); border-radius: 2px;
+  color: var(--gold-dark, #8a6a3a); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.6;
+  white-space: nowrap; vertical-align: middle;
+}
+.promo-countdown { margin: .5rem 0 0; font-size: .85rem; color: var(--muted, #6f6a64); }
+
+.promo-hero { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; background: #111; }
+.promo-hero__link { display: block; }
+.promo-hero__media { display: block; width: 100%; height: auto; aspect-ratio: auto; max-height: 88vh; object-fit: cover; }
+.promo-hero__countdown {
+  position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); margin: 0;
+  padding: .45rem .9rem; background: rgba(250, 248, 244, .92); color: #2b2724; border-radius: 2px; white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .promo-hero__media { max-height: 80vh; }
+  .promo-hero__countdown { bottom: .75rem; font-size: .78rem; }
+}
+
+/* Admin · Promotions */
+.promo-admin__bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
+.promo-admin__thumb { width: 96px; height: 54px; object-fit: cover; display: block; }
+.promo-admin__actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.promo-admin__form { display: grid; gap: .75rem; max-width: 760px; margin: 1rem 0 2rem; }
+.promo-admin__form label { display: grid; gap: .25rem; }
+.promo-admin__form fieldset { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.promo-admin__form fieldset label { display: flex; align-items: center; gap: .35rem; }
+.promo-admin__choices { max-height: 240px; overflow: auto; display: grid; gap: .25rem; padding: .5rem; border: 1px solid #e3ded6; }
+.promo-admin__choices label, .promo-admin__switch { display: flex !important; align-items: center; gap: .4rem; }
+.promo-admin__preview { overflow-x: auto; }
+.cartitem__promo { margin-top: .25rem; align-self: flex-start; }

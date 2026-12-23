@@ -1107,5 +1107,8 @@
   "de {min} à {max}": "{min} 至 {max}",
   "Détail par format": "按尺寸查看明细",
   "Papier roulé": "卷装纸本",
-  "Tous formats": "所有尺寸"
+  "Tous formats": "所有尺寸",
+  "Prix le plus bas des 30 jours précédant l’offre": "优惠前 30 天内的最低价",
+  "Fin de l’offre dans {days} j {hours} h": "优惠将在 {days} 天 {hours} 小时后结束",
+  "Fin de l’offre dans {hours} h {minutes} min": "优惠将在 {hours} 小时 {minutes} 分钟后结束"
 }
