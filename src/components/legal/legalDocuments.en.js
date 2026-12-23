@@ -186,6 +186,9 @@ const cgv = {
             terminate the contract and obtain a refund of the sums paid under the conditions of Articles L216-6 and L216-7.
           </p>
           <p>
+            The delivery time of {I.deliveryDelay} applies to the European Union and Monaco. Outside the European Union, the delivery time is the one shown for the country on the <Link to="/livraison">International shipping</Link> page and repeated before payment. Any customs duties, import taxes and clearance fees of the destination country are payable by the recipient: they are included neither in the price nor in the shipping costs.
+          </p>
+          <p>
             The customer is informed by email when the order is shipped and receives a tracking number; progress can
             also be viewed on the order tracking page. The telephone number provided is used solely by the carrier.
           </p>
@@ -194,6 +197,9 @@ const cgv = {
             (Article L216-4). We recommend checking the condition of the parcel in the presence of the courier and, in the
             event of damage, recording specific reservations with the carrier, then writing to us within 48 hours with
             photos: the work will be reprinted or refunded.
+          </p>
+          <p>
+            Returns from abroad: the same procedure applies whatever the delivery country (photos within 48 hours, then reprint or refund). A return is only made with our prior agreement; the costs of a return that we request are borne by us.
           </p>
         </>
       ),

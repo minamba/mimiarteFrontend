@@ -192,6 +192,9 @@ const cgv = {
             artículos L216-6 y L216-7.
           </p>
           <p>
+            El plazo de entrega de {I.deliveryDelay} se aplica a la Unión Europea y a Mónaco. Fuera de la Unión Europea, el plazo es el indicado para el país en la página <Link to="/livraison">Envío internacional</Link> y se recuerda antes del pago. Los posibles derechos de aduana, impuestos de importación y gastos de despacho del país de destino corren a cargo del destinatario: no están incluidos ni en el precio ni en los gastos de envío.
+          </p>
+          <p>
             El cliente es informado por correo electrónico del envío y recibe un número de seguimiento; el estado del
             pedido también puede consultarse en la página de seguimiento del pedido. El número de teléfono facilitado
             sirve únicamente al transportista.
@@ -201,6 +204,9 @@ const cgv = {
             (artículo L216-4). Recomendamos comprobar el estado del paquete en presencia del repartidor y, en caso de
             daños, formular reservas precisas ante el transportista y escribirnos a continuación en un plazo de 48 horas
             adjuntando fotografías: la obra será reimpresa o reembolsada.
+          </p>
+          <p>
+            Devoluciones desde el extranjero: se aplica el mismo procedimiento sea cual sea el país de entrega (fotos en un plazo de 48 horas y, después, reimpresión o reembolso). Una devolución solo se efectúa con nuestro acuerdo previo; los gastos de una devolución que solicitemos corren de nuestra cuenta.
           </p>
         </>
       ),

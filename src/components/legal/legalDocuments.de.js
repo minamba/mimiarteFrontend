@@ -193,6 +193,9 @@ const cgv = {
             L216-7 verlangen.
           </p>
           <p>
+            Die Lieferfrist von {I.deliveryDelay} gilt für die Europäische Union und Monaco. Außerhalb der Europäischen Union gilt die auf der Seite <Link to="/livraison">Internationaler Versand</Link> für das jeweilige Land angegebene Frist, die vor der Zahlung erneut angezeigt wird. Etwaige Zölle, Einfuhrsteuern und Verzollungsgebühren des Bestimmungslandes trägt der Empfänger; sie sind weder im Preis noch in den Versandkosten enthalten.
+          </p>
+          <p>
             Der Kunde wird per E-Mail über den Versand informiert und erhält eine Sendungsnummer; der Bearbeitungsstand kann
             außerdem auf der Seite zur Sendungsverfolgung der Bestellung eingesehen werden. Die angegebene Telefonnummer
             dient ausschließlich dem Transportunternehmen.
@@ -202,6 +205,9 @@ const cgv = {
             nimmt (Art. L216-4). Wir empfehlen, den Zustand des Pakets in Anwesenheit des Zustellers zu prüfen und im Falle
             einer Beschädigung gegenüber dem Transportunternehmen genaue Vorbehalte anzumelden und uns anschließend innerhalb
             von 48 Stunden mit Fotos zu schreiben: Das Werk wird dann neu gedruckt oder erstattet.
+          </p>
+          <p>
+            Rücksendungen aus dem Ausland: Unabhängig vom Lieferland gilt dasselbe Verfahren (Fotos innerhalb von 48 Stunden, danach Neudruck oder Erstattung). Eine Rücksendung erfolgt nur nach unserer vorherigen Zustimmung; die Kosten einer von uns verlangten Rücksendung tragen wir.
           </p>
         </>
       ),

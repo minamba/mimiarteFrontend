@@ -188,6 +188,9 @@ const cgv = {
             obtenir le remboursement des sommes versées dans les conditions des articles L216-6 et L216-7.
           </p>
           <p>
+            Le délai de livraison de {I.deliveryDelay} vaut pour l’Union européenne et Monaco. Hors Union européenne, le délai est celui indiqué pour le pays sur la page <Link to="/livraison">Livraison internationale</Link> et rappelé avant le paiement. Les droits de douane, taxes d’importation et frais de dédouanement éventuels du pays de destination sont à la charge du destinataire : ils ne sont compris ni dans le prix ni dans les frais de livraison.
+          </p>
+          <p>
             Le client est informé par e-mail de l’expédition et reçoit un numéro de suivi ; l’avancement est également
             consultable sur la page de suivi de la commande. Le numéro de téléphone fourni sert uniquement au transporteur.
           </p>
@@ -196,6 +199,9 @@ const cgv = {
             (article L216-4). Nous recommandons de vérifier l’état du colis en présence du livreur et, en cas de dommage,
             d’émettre des réserves précises auprès du transporteur, puis de nous écrire sous 48 heures avec des photos :
             l’œuvre sera réimprimée ou remboursée.
+          </p>
+          <p>
+            Retours depuis l’étranger : la même procédure s’applique quel que soit le pays de livraison (photos sous 48 heures, puis réimpression ou remboursement). Un retour n’est effectué qu’avec notre accord préalable ; les frais d’un retour que nous demandons sont à notre charge.
           </p>
         </>
       ),

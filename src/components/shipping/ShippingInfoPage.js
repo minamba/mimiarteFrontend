@@ -36,10 +36,29 @@ const ShippingInfoPage = () => {
       const x = tiers[0];
       return x.additional > 0 ? `${money(x.price)} ${t('+ {amount} par exemplaire supplémentaire', { amount: money(x.additional) })}` : money(x.price);
     }
+    // Un tarif par taille vendue (serveur) : une ligne par famille « de … à … », le détail par taille replié.
+    const range = (x) => {
+      if (!(x.priceMax > x.price)) return x.price > 0 ? money(x.price) : t('Offerte');
+      return t('de {min} à {max}', { min: x.price > 0 ? money(x.price) : t('Offerte'), max: money(x.priceMax) });
+    };
     return (
       <ul className="shipping-info__tiers">
         {(c.tiers ?? []).map((x) => (
-          <li key={x.tier}>{t(x.label)} : {x.price > 0 ? money(x.price) : t('Offerte')}</li>
+          <li key={x.tier}>
+            {t(x.label)} : {range(x)}
+            {x.sizes?.length > 1 && (
+              <details>
+                <summary>{t('Détail par format')}</summary>
+                <ul>
+                  {x.sizes.map((s) => (
+                    <li key={s.tier} data-tier={s.tier}>
+                      {(s.tier.split('-').pop() ?? '').replace('x', ' × ')} cm : {s.price > 0 ? money(s.price) : t('Offerte')}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
         ))}
       </ul>
     );

@@ -189,6 +189,9 @@ const cgv = {
             ottenere il rimborso delle somme versate alle condizioni degli articoli L216-6 e L216-7.
           </p>
           <p>
+            Il termine di consegna di {I.deliveryDelay} vale per l’Unione europea e il Principato di Monaco. Fuori dall’Unione europea, il termine è quello indicato per il paese nella pagina <Link to="/livraison">Spedizione internazionale</Link> e ricordato prima del pagamento. Eventuali dazi doganali, imposte di importazione e spese di sdoganamento del paese di destinazione sono a carico del destinatario: non sono compresi né nel prezzo né nelle spese di spedizione.
+          </p>
+          <p>
             Il cliente è informato via e-mail della spedizione e riceve un numero di tracciamento; lo stato di avanzamento è
             consultabile anche nella pagina di tracciamento dell’ordine. Il numero di telefono fornito serve unicamente al
             corriere.
@@ -198,6 +201,9 @@ const cgv = {
             del pacco (articolo L216-4). Raccomandiamo di verificare lo stato del pacco in presenza del corriere e, in caso di
             danno, di formulare riserve precise presso il vettore, quindi di scriverci entro 48 ore allegando delle foto:
             l’opera sarà ristampata o rimborsata.
+          </p>
+          <p>
+            Resi dall’estero: si applica la stessa procedura qualunque sia il paese di consegna (foto entro 48 ore, poi ristampa o rimborso). Un reso avviene solo con il nostro accordo preventivo; le spese di un reso da noi richiesto sono a nostro carico.
           </p>
         </>
       ),

@@ -8,11 +8,11 @@ export const DUTIES_TEXT = tk('Droits de douane et taxes locales éventuels à l
 // Refus du serveur (ShippingRateQuote.MonacoCanvasRefusal) : Printumo ne livre pas la toile à Monaco.
 export const MONACO_CANVAS_TEXT = tk('Nous ne livrons pas les toiles à Monaco : choisissez un tirage sur papier ou une autre adresse de livraison.');
 
-// Paliers de livraison (libellés du serveur, ShippingTiers.Label), traduits à l'affichage.
+// Familles de tarifs (libellés du serveur, ShippingTiers.FamilyLabel), traduites à l'affichage. Depuis la correction
+// d'Omar (23/12/2026), le serveur a un tarif PAR TAILLE vendue ; la grille publique montre « de … à … » par famille.
 export const TIER_LABELS = [
-  tk('Toile S (≤ 50 cm)'), tk('Toile M (≤ 80 cm)'), tk('Toile L (> 80 cm)'), tk('Papier roulé'),
-  tk('Papier encadré T1 (≤ 40 cm)'), tk('Papier encadré T2 (≤ 60 cm)'), tk('Papier encadré T3 (≤ 90 cm)'), tk('Papier encadré T4 (> 90 cm)'),
-  tk('Tous formats'),
+  tk('Toile'), tk('Toile encadrée'), tk('Papier roulé'), tk('Papier encadré'), tk('Tous formats'),
+  tk('de {min} à {max}'), tk('Détail par format'),
 ];
 
 export const zoneFor = (zones, country) => {
@@ -28,6 +28,6 @@ export const shippingFee = (zones, country, items) => {
   return Math.round((zone.firstItem + zone.additionalItem * (n - 1)) * 100) / 100;
 };
 
-// Délai « 3 à 7 jours ouvrés » (t : traduction).
+// Délai « 3 à 8 jours ouvrés » (t : traduction).
 export const delayText = (zone, t = (x, v) => x.replace('{min}', v.min).replace('{max}', v.max)) =>
   (zone ? t('{min} à {max} jours ouvrés', { min: zone.minDays, max: zone.maxDays }) : '');

@@ -37,7 +37,7 @@ export const LEGAL_INFO = {
 
   // --- Délais affichés dans les CGV
   get productionDelay() { return translate(tk('2 à 5 jours ouvrés')); },   // à confirmer avec le fabricant
-  get deliveryDelay() { return translate(tk('3 à 7 jours ouvrés')); },     // à confirmer avec le fabricant
+  get deliveryDelay() { return translate(tk('3 à 8 jours ouvrés')); },     // UE et Monaco (décision de Min's du 23/12/2026 12:38)
   get shippingCountries() { return translate(tk('France métropolitaine, Belgique, Luxembourg et Monaco')); },
 };
 
