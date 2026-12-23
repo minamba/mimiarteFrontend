@@ -26,6 +26,8 @@ const SORTS = [
   { key: 'oldest', label: 'Inscription ancienne' },
   { key: 'seen', label: 'Dernière visite' },
   { key: 'name', label: 'Nom (A → Z)' },
+  { key: 'locked_first', label: 'Verrouillés en premier' },
+  { key: 'locked', label: 'Comptes verrouillés seulement' },
 ];
 
 // Clients (admin) : chiffres d'ensemble, recherche, filtre newsletter, tri, pagination.
