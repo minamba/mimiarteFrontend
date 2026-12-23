@@ -25,6 +25,7 @@ import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
 import useReveal from '../../lib/hooks/useReveal';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, canAddToCart, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 import { ApproxPrice } from '../common/ApproxPrice';
+import DeliveryTimes, { DELIVERY_LINES } from '../common/DeliveryTimes';
 import ArtworkReviewsSection, { RatingSummaryLink, useArtworkReviews } from '../reviews/ArtworkReviews';
 import {
   FRAME_TONES, DELIVERY_TEXT, defaultSelection, nextSelection, describeSelection, findPrice, sizeLabel,
@@ -404,6 +405,7 @@ const ArtworkPage = () => {
                   <Link to="/cart">{t('Voir le panier')}</Link>
                 </p>
               )}
+              <DeliveryTimes className="pdp__delivery" />
             </>
           )}
 
@@ -479,6 +481,7 @@ const ArtworkPage = () => {
           <details>
             <summary>{t('Livraison et retours')}</summary>
             {DELIVERY_TEXT.map((text) => <p key={text}>{t(text)}</p>)}
+            <p>{DELIVERY_LINES.map((line) => t(line)).join(' · ')}.</p>
             <p><Link to="/legal/cgv">{t('Conditions de vente')}</Link></p>
           </details>
           <details>

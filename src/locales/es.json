@@ -1,6 +1,8 @@
 {
   ", puis revenez à votre commande.": ", y vuelva a su pedido.",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.": ", en un plazo de {days} días hábiles. Las reseñas negativas se publican igual que las demás. Una reseña solo se rechaza si contiene insultos, datos personales, contenido ajeno a la compra o fuera de tema, publicidad o contenido ilícito; se informa a su autor del motivo.",
+  "Délais de fabrication et de livraison": "Plazos de fabricación y entrega",
+  "Imprimé à la commande, expédié sous 1 à 3 jours ouvrés": "Impreso bajo pedido, enviado en 1 a 3 días hábiles",
   "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "el público ve la página «Volvemos pronto». Usted lo ve porque ha iniciado sesión en la administración.",
   "« {name} » est maintenant l’adresse favorite.": "«{name}» es ahora la dirección favorita.",
   "(facultatif, {max} au plus)": "(opcional, {max} como máximo)",
@@ -395,6 +397,8 @@
   "Il nous permet de vous joindre au sujet de vos commandes.": "Nos permite contactarle sobre sus pedidos.",
   "Impression": "Impresión",
   "Impression et encadrement": "Impresión y enmarcado",
+  "Livraison en 3 à 8 jours ouvrés dans l’UE": "Entrega en 3 a 8 días hábiles en la UE",
+  "Période des fêtes : fabrication jusqu’à 5 jours ouvrés": "Temporada navideña: fabricación de hasta 5 días hábiles",
   "Tirages d’art": "Impresiones artísticas",
   "Imprimé et encadré à la commande": "Impreso y enmarcado por encargo",
   "Inclinaison horizontale": "Inclinación horizontal",

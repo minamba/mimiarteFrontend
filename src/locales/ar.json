@@ -1,6 +1,8 @@
 {
   ", puis revenez à votre commande.": "، ثم عودوا إلى طلبكم.",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.": "، في غضون {days} أيام عمل. تُنشر التقييمات السلبية مثل غيرها. ولا يُرفض التقييم إلا إذا تضمّن عبارات مسيئة، أو بيانات شخصية، أو محتوى خارج الموضوع أو لا علاقة له بالشراء، أو إعلانًا، أو محتوى غير قانوني؛ ويُبلَّغ صاحبه بسبب الرفض.",
+  "Délais de fabrication et de livraison": "مدة التصنيع والتوصيل",
+  "Imprimé à la commande, expédié sous 1 à 3 jours ouvrés": "يُطبع عند الطلب ويُشحن خلال 1 إلى 3 أيام عمل",
   "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "يرى الزوار صفحة «نعود قريبًا». أنتم ترونها لأنكم متصلون بلوحة الإدارة.",
   "« {name} » est maintenant l’adresse favorite.": "أصبح «{name}» العنوان المفضّل الآن.",
   "(facultatif, {max} au plus)": "(اختياري، {max} كحدّ أقصى)",
@@ -395,6 +397,8 @@
   "Il nous permet de vous joindre au sujet de vos commandes.": "يتيح لنا التواصل معكم بشأن طلباتكم.",
   "Impression": "الطباعة",
   "Impression et encadrement": "الطباعة والتأطير",
+  "Livraison en 3 à 8 jours ouvrés dans l’UE": "التوصيل خلال 3 إلى 8 أيام عمل داخل الاتحاد الأوروبي",
+  "Période des fêtes : fabrication jusqu’à 5 jours ouvrés": "موسم الأعياد: قد يستغرق التصنيع حتى 5 أيام عمل",
   "Tirages d’art": "مطبوعات فنية",
   "Imprimé et encadré à la commande": "مطبوع ومؤطَّر عند الطلب",
   "Inclinaison horizontale": "الميل الأفقي",

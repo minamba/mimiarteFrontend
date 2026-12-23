@@ -10,6 +10,7 @@ import { useFormat } from '../../lib/i18n/format';
 import { tk } from '../../lib/i18n/keys';
 import useArtworkNames from '../../lib/hooks/useArtworkNames';
 import { ApproxPrice, CurrencyNote } from '../common/ApproxPrice';
+import DeliveryTimes from '../common/DeliveryTimes';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 
 // Panier recalculé par le serveur à chaque changement : les prix affichés sont ceux de l'offre réelle,
@@ -163,6 +164,7 @@ const CartPage = () => {
         <button type="button" className="cartcard__cta" disabled={!canCheckout} onClick={() => navigate('/commande')}>
           {t('Passer commande')} <span aria-hidden="true">→</span>
         </button>
+        <DeliveryTimes className="cartcard__delivery" />
 
         <p className="cartcard__secure">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><circle cx="12" cy="15.2" r="1.3" /></svg>
