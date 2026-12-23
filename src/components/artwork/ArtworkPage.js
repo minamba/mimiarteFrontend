@@ -28,6 +28,7 @@ import { ApproxPrice } from '../common/ApproxPrice';
 import ArtworkReviewsSection, { RatingSummaryLink, useArtworkReviews } from '../reviews/ArtworkReviews';
 import {
   FRAME_TONES, DELIVERY_TEXT, defaultSelection, nextSelection, describeSelection, findPrice, sizeLabel,
+  isFloatingFrame, floatingGeometry,
 } from '../../lib/content/printOptions';
 
 // Fiche d'une œuvre (maquette « Fiche produit », 19/12/2026) : galerie (œuvre, détail, 3 pièces), options en boutons,
@@ -55,13 +56,17 @@ const RELATED_COUNT = 4;
 
 // L'œuvre accrochée au mur, avec le cadre choisi (noir, chêne, blanc, chêne foncé, aucun) et le passe-partout.
 // Passe-partout : même largeur en cm sur les 4 côtés, convertie en % de la largeur et de la hauteur du cadre.
-const FramedArt = ({ art, tone, mat, longCm = 60 }) => {
+// Toile encadrée (floating) : cadre flottant à l'échelle, baguette puis joint creux sombre autour de la toile.
+export const FramedArt = ({ art, tone, mat, longCm = 60, floating = false }) => {
   const { w, h } = dimensionsFor(art.ratio, longCm);
   const m = matCm(longCm);
+  const f = floating ? floatingGeometry(w, h) : null;
+  const style = f
+    ? { '--r': f.ratio, '--jx': f.jointX, '--jy': f.jointY, '--cx': f.canvasX, '--cy': f.canvasY }
+    : { '--r': art.ratio, '--mx': `${(m / w) * 100}%`, '--my': `${(m / h) * 100}%` };
   return (
     <div className="pdp__wall">
-      <div className={`pdp__frame pdp__frame--${tone} ${mat ? 'has-mat' : ''}`}
-        style={{ '--r': art.ratio, '--mx': `${(m / w) * 100}%`, '--my': `${(m / h) * 100}%` }}>
+      <div className={`pdp__frame pdp__frame--${tone} ${mat ? 'has-mat' : ''} ${f ? 'is-floating' : ''}`} style={style}>
         <ArtImage image={art.image} placeholder={art.placeholder} framing={art.framing} alt={art.alt} eager
           srcSet={art.srcSet} sizes={PDP_SIZES} className={`pdp__art art-var-${art.variant}`} />
       </div>
@@ -69,13 +74,13 @@ const FramedArt = ({ art, tone, mat, longCm = 60 }) => {
   );
 };
 
-const Viewer = ({ view, art, tone, mat, longCm, wall, format }) => {
+const Viewer = ({ view, art, tone, mat, longCm, wall, format, floating }) => {
   const t = useT();
   const dummy = useRef(null);
   if (view.room) {
     return (
       <div className="pdp__room">
-        <ModelRoom artwork={art} room={room(view.room)} wall={wall} format={format} light={1} sceneRef={dummy} frameTone={tone} mat={mat} />
+        <ModelRoom artwork={art} room={room(view.room)} wall={wall} format={format} light={1} sceneRef={dummy} frameTone={tone} mat={mat} floating={floating} />
       </div>
     );
   }
@@ -84,7 +89,7 @@ const Viewer = ({ view, art, tone, mat, longCm, wall, format }) => {
       ? <div className="pdp__detail" style={{ backgroundImage: `url("${art.image}")`, '--detail-thumb': `url("${srcSetUrl(art.srcSet, 800) || art.image}")` }} role="img" aria-label={t('Détail de la matière de {title}', { title: art.title })} />
       : <div className={`pdp__detail art art--${art.placeholder} art-var-${art.variant}`} aria-hidden="true" />;
   }
-  return <FramedArt art={art} tone={tone} mat={mat} longCm={longCm} />;
+  return <FramedArt art={art} tone={tone} mat={mat} longCm={longCm} floating={floating} />;
 };
 
 // Fenêtre « Guide des tailles » : chaque format dessiné à l'échelle, pour comparer d'un coup d'œil.
@@ -236,7 +241,8 @@ const ArtworkPage = () => {
   const wall = WALLS.find((w) => w.id === wallId) ?? WALLS[0];
   const collectionName = raw.collectionName ?? collection?.name;
   const set = (patch) => { setSel((s) => nextSelection(offer, s, patch)); setAdded(false); };
-  const viewerProps = { art, tone, mat: Boolean(sel?.mat), longCm, wall, format };
+  const floating = isFloatingFrame(sel?.support, tone, Boolean(sel?.mat));
+  const viewerProps = { art, tone, mat: Boolean(sel?.mat), longCm, wall, format, floating };
   // Histoire : la description sans sa première phrase (déjà affichée sous le titre), en paragraphes.
   const lead = art.note || art.description;
   const rest = art.description && art.note && art.description.startsWith(art.note) ? art.description.slice(art.note.length) : art.description;
@@ -433,7 +439,7 @@ const ArtworkPage = () => {
         </div>
         <div className="pdp__sim-grid">
           <div className="pdp__mock">
-            <ModelRoom artwork={art} room={room(simRoom)} wall={wall} format={format} light={1} sceneRef={simRef} frameTone={tone} mat={Boolean(sel?.mat)} />
+            <ModelRoom artwork={art} room={room(simRoom)} wall={wall} format={format} light={1} sceneRef={simRef} frameTone={tone} mat={Boolean(sel?.mat)} floating={floating} />
           </div>
           <div className="pdp__settings">
             <h3>{t('Couleur du mur')}</h3>

@@ -9,7 +9,7 @@ import useZoomPan from '../../lib/hooks/useZoomPan';
 import ArtImage from '../ArtImage';
 import { PDP_SIZES } from '../../lib/images/media';
 import Icon from '../Icons';
-import { matCm, matAllowedFor, FRAME_TONES, defaultSelection, nextSelection, describeSelection, findPrice, sizeLabel } from '../../lib/content/printOptions';
+import { matCm, matAllowedFor, FRAME_TONES, FLOAT_FRAME, isFloatingFrame, defaultSelection, nextSelection, describeSelection, findPrice, sizeLabel } from '../../lib/content/printOptions';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
 import salonIvoire from '../../assets/rooms/salon-ivoire.webp';
 import salonGrege from '../../assets/rooms/salon-grege.webp';
@@ -157,8 +157,9 @@ const MIN_GAP = 8;                     // écart minimal entre le meuble et le b
 // frameTone : 'black' | 'wood' | 'darkwood' | 'white' | 'none' ; mat : passe-partout autour de l'image.
 // format : { long } en cm, + label (taille vendue affichée) ou hidden (œuvre pas encore en vente : pas de taille annoncée).
 // Par défaut (exposition) : cadre noir avec passe-partout.
+// floating : toile en cadre flottant (baguette + joint creux sombre, à l'échelle, voir FLOAT_FRAME).
 // zoom (facultatif) : { style, handlers, badge } fournis par useZoomPan — zoom direct à la molette dans « Chez moi ».
-export const ModelRoom = ({ artwork, room, wall, format, light = 1, sceneRef, frameTone = 'black', mat = true, zoom }) => {
+export const ModelRoom = ({ artwork, room, wall, format, light = 1, sceneRef, frameTone = 'black', mat = true, floating = false, zoom }) => {
   const t = useT();
   const { w, h } = dimensionsFor(artwork.ratio, format.long);
   const { cm, cmH, bottom: hung, center } = roomScale(room);
@@ -187,8 +188,8 @@ export const ModelRoom = ({ artwork, room, wall, format, light = 1, sceneRef, fr
           <img key={`${room.id}-${wl.id}`} src={room.photos[wl.id]} alt="" aria-hidden="true" draggable={false}
             className={`situ__room ${wl.id === wall.id ? 'is-active' : 'no-export'}`} loading={wl.id === wall.id ? 'eager' : 'lazy'} />
         ))}
-        <div key={artwork.slug} className={`situ__art situ__art--photo situ__art--frame-${frameTone} ${mat ? '' : 'situ__art--nomat'}`}
-          style={{ '--w': w, '--h': h, '--r': artwork.ratio, '--mat': matCm(Math.max(w, h)), left: `${center}%`, bottom: `${bottom}%`, filter: `brightness(${wall.light * light})` }}>
+        <div key={artwork.slug} className={`situ__art situ__art--photo situ__art--frame-${frameTone} ${mat ? '' : 'situ__art--nomat'} ${floating ? 'situ__art--float' : ''}`}
+          style={{ '--w': w, '--h': h, '--r': artwork.ratio, '--mat': matCm(Math.max(w, h)), '--fj': FLOAT_FRAME.jointCm, '--fb': FLOAT_FRAME.baguetteCm, left: `${center}%`, bottom: `${bottom}%`, filter: `brightness(${wall.light * light})` }}>
           {/* Vignettes (srcset) hors de la page « Voir chez vous » zoomable et exportable : là, toujours l'image pleine taille. */}
           <ArtImage image={artwork.image} placeholder={artwork.placeholder} framing={artwork.framing}
             srcSet={zoom ? undefined : artwork.srcSet} sizes={PDP_SIZES}
@@ -320,6 +321,7 @@ const SituationView = ({ artwork, room, onRoomChange }) => {
   const d = sellable && sel ? describeSelection(offer, sel) : null;
   const frameTone = d ? FRAME_TONES[sel.frame] ?? 'black' : 'black';
   const withMat = Boolean(d && sel.mat);
+  const floating = Boolean(d) && isFloatingFrame(sel.support, frameTone, withMat);
   const longCm = d?.size ? Math.max(d.size.widthCm, d.size.heightCm) : 90;
   const format = d?.size ? { long: longCm, label: d.dimensions } : { long: longCm, hidden: true };
   const price = d ? findPrice(offer, sel) : null;
@@ -460,7 +462,7 @@ const SituationView = ({ artwork, room, onRoomChange }) => {
     <div className={`situ ${dark && scene === 'model' ? 'situ--dark' : ''}`} style={{ '--wall': wall.color }}>
       {scene === 'model'
         ? <ModelRoom artwork={artwork} room={roomType} wall={wall} format={format} light={modelLight} sceneRef={sceneRef}
-            frameTone={frameTone} mat={withMat} zoom={zoom} />
+            frameTone={frameTone} mat={withMat} floating={floating} zoom={zoom} />
         : <PhotoRoom artwork={artwork} room={room} onChange={update} onPick={pickPhoto} sceneRef={sceneRef} frameTone={frameTone} withMat={withMat} zoom={zoom} />}
 
       <div className="situ__controls">

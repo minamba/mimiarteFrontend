@@ -9,6 +9,24 @@ import { TECHNIQUE_LABEL } from '../i18n/renamed';
 // Teinte du cadre dessiné sur la fiche œuvre, selon nos codes de cadre.
 export const FRAME_TONES = { noir: 'black', chene: 'wood', blanc: 'white', 'chene-fonce': 'darkwood', aucun: 'none' };
 
+// Cadre flottant (toile) : la toile ne touche pas la baguette, un joint creux sombre les sépare.
+// Dessin à l'échelle, en cm réels : face visible de la baguette et largeur du joint (≈ 5-10 mm chez Printumo).
+export const FLOAT_FRAME = { baguetteCm: 1.2, jointCm: 0.7 };
+// Seule la toile encadrée (sans passe-partout) a un cadre flottant ; le papier garde le cadre classique.
+export const isFloatingFrame = (support, tone, mat = false) => support === 'toile' && tone !== 'none' && !mat;
+// Géométrie du cadre flottant pour une toile de w × h cm : proportions du tout, retraits (en % du tout)
+// de la baguette (bord intérieur de la baguette) et de la toile. La toile garde exactement ses proportions.
+export const floatingGeometry = (w, h, { baguetteCm, jointCm } = FLOAT_FRAME) => {
+  const W = w + 2 * (baguetteCm + jointCm);
+  const H = h + 2 * (baguetteCm + jointCm);
+  const pct = (cm, total) => `${((cm / total) * 100).toFixed(3)}%`;
+  return {
+    ratio: W / H,
+    jointX: pct(baguetteCm, W), jointY: pct(baguetteCm, H),
+    canvasX: pct(baguetteCm + jointCm, W), canvasY: pct(baguetteCm + jointCm, H),
+  };
+};
+
 // Passe-partout : même largeur sur les 4 côtés (l'image est très légèrement recadrée, comme en atelier),
 // environ 6 % du grand côté, entre 3 et 7 cm. Il n'est vendu que sur les formats A (√2) et carrés :
 // on ne l'affiche jamais ailleurs (exposition, pièces), pour rester fidèle à ce qui peut être commandé.

@@ -42,7 +42,7 @@ jest.mock('../../lib/hooks/useArtworkOffer', () => {
   return () => value;
 });
 jest.mock('../exhibition/SituationView', () => ({
-  ModelRoom: ({ room, wall, format }) => <div data-testid="piece">{`${room.id}|${wall.id}|${format.label}`}</div>,
+  ModelRoom: ({ room, wall, format, floating }) => <div data-testid="piece" data-floating={String(Boolean(floating))}>{`${room.id}|${wall.id}|${format.label}`}</div>,
   ROOMS: [{ id: 'salon' }, { id: 'chambre' }, { id: 'salle' }, { id: 'bureau' }],
   WALLS: [{ id: 'ivoire', label: 'Ivoire', color: '#eee' }, { id: 'nuit', label: 'Bleu nuit', color: '#223' }],
   dimensionsFor: () => ({ w: 30, h: 40 }),
@@ -112,6 +112,22 @@ test('options en boutons : support, dimensions, encadrement ; la toile a un « E
   expect(offer().getByRole('button', { name: /Sans cadre/ })).toHaveAttribute('aria-pressed', 'true');   // le chêne n'existe pas en toile
   expect(price()).toMatch(/109/);
   expect(offer().queryByRole('button', { name: '45 × 60 cm' })).not.toBeInTheDocument();
+});
+
+test('toile en cadre flottant : joint creux dans l’aperçu et dans « L’œuvre chez vous », pas sur papier ni sans cadre', () => {
+  renderPage();
+  const frame = () => document.querySelector('.pdp__frame');
+  const sim = () => document.querySelector('.pdp__mock [data-testid="piece"]');
+  expect(frame()).not.toHaveClass('is-floating');   // papier, cadre noir : cadre classique
+  expect(sim()).toHaveAttribute('data-floating', 'false');
+  fireEvent.click(offer().getByRole('button', { name: /Toile/ }));   // le cadre noir existe en toile : gardé, il devient flottant
+  expect(frame()).toHaveClass('is-floating', 'pdp__frame--black');
+  expect(frame().style.getPropertyValue('--cx')).toMatch(/%$/);
+  expect(sim()).toHaveAttribute('data-floating', 'true');
+  expect(price()).toMatch(/189/);   // le prix ne change pas avec le dessin
+  fireEvent.click(offer().getByRole('button', { name: /Sans cadre/ }));
+  expect(frame()).not.toHaveClass('is-floating');
+  expect(sim()).toHaveAttribute('data-floating', 'false');
 });
 
 test('passe-partout : proposé sur le format qui le permet, avec son supplément', () => {
