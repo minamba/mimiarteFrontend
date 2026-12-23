@@ -182,7 +182,7 @@ const cgv = {
         <>
           <p>
             Cada obra es impresa y enmarcada bajo pedido por nuestro taller asociado, situado en la Unión Europea, y
-            enviada directamente al cliente. Países atendidos: {I.shippingCountries}.
+            enviada directamente al cliente. Países atendidos, gastos y plazos de envío por país: consulte la página <Link to="/livraison">Envío internacional</Link>.
           </p>
           <p>
             Plazos orientativos: fabricación {I.productionDelay}, y posteriormente entrega {I.deliveryDelay} tras el

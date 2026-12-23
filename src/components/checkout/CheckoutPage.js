@@ -17,7 +17,7 @@ import { ApproxPrice } from '../common/ApproxPrice';
 import { getAddresses } from '../../lib/api/accountApi';
 import { closedText, useCartQuote } from '../cart/CartPage';
 import AddressForm from '../addresses/AddressForm';
-import { DUTIES_TEXT, delayText, shippingFee, zoneFor } from '../shipping/shipping';
+import { DUTIES_TEXT, MONACO_CANVAS_TEXT, delayText, shippingFee, zoneFor } from '../shipping/shipping';
 import { EMPTY_ADDRESS, addressName, isShippable, isValidPhone, oneLine, toPayload, validateAddress } from '../addresses/addressRules';
 
 const EMPTY = { email: '', firstName: '', lastName: '', phone: '' };
@@ -113,9 +113,18 @@ const CheckoutPage = () => {
   const contactName = { firstName: form.firstName, lastName: form.lastName };
   // Livraison du pays choisi (affichage ; le serveur recalcule les frais à la commande).
   const shipCountry = shippingChoice === NEW ? shipping.country : carnet.find((a) => String(a.id) === shippingChoice)?.country;
-  const shipZone = zoneFor(quote?.shippingZones, shipCountry);
+  // Frais calculés par le serveur pour le pays choisi (tarifs par pays et format de l'admin « Livraison ») ;
+  // à défaut (réponse ancienne), miroir des zones.
+  const { quote: shipQuote } = useCartQuote(items, shipCountry || undefined);
+  const serverShip = shipCountry && shipQuote && 'shippingAvailable' in shipQuote
+    && shipQuote.shippingCountry === String(shipCountry).trim().toUpperCase();
   const shipItems = (quote?.lines ?? []).filter((l) => l.available).reduce((n, l) => n + (l.quantity || 0), 0);
-  const shipFee = quote?.shippingZones ? shippingFee(quote.shippingZones, shipCountry, shipItems) : 0;
+  const shipZone = serverShip ? (shipQuote.shippingAvailable ? shipQuote.shippingZone : null) : zoneFor(quote?.shippingZones, shipCountry);
+  const shipFee = serverShip
+    ? (shipQuote.shippingAvailable ? shipQuote.shipping : null)
+    : quote?.shippingZones ? shippingFee(quote.shippingZones, shipCountry, shipItems) : 0;
+  const shipError = serverShip && !shipQuote.shippingAvailable && shipQuote.shippingError === MONACO_CANVAS_TEXT
+    ? MONACO_CANVAS_TEXT : 'Nous ne livrons pas encore dans ce pays.';
   const total = quote ? Math.round((quote.subtotal + (shipFee ?? 0)) * 100) / 100 : null;
 
   // Adresses envoyées au serveur (qui revérifie tout : appartenance au carnet, pays livré, champs).
@@ -342,7 +351,7 @@ const CheckoutPage = () => {
             </p>
           )}
           {shipZone?.dutiesNotice && <p className="alert checkout__duties" role="note">{t(DUTIES_TEXT)}</p>}
-          {quote?.shippingZones && shipCountry && !shipZone && <p className="alert alert--error" role="alert">{t('Nous ne livrons pas encore dans ce pays.')}</p>}
+          {quote?.shippingZones && shipCountry && !shipZone && <p className="alert alert--error" role="alert">{t(shipError)}</p>}
           {quote?.vatNotice && <p className="cart__vat">{t(quote.vatNotice)}</p>}
 
           <label className="checkout__terms">

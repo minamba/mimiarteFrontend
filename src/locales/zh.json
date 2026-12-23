@@ -1089,5 +1089,19 @@
   "Frais": "运费",
   "Frais et délais de livraison": "运费与配送时效",
   "Livraison estimée : {delay} après expédition.": "预计送达：发货后{delay}。",
-  "Une erreur est survenue. Réessayez dans un instant.": "出现错误，请稍后重试。"
+  "Une erreur est survenue. Réessayez dans un instant.": "出现错误，请稍后重试。",
+  "Livraison offerte dans l’Union européenne": "欧盟境内免费配送",
+  "Offerte dans l’Union européenne. Autres pays : frais et délai à l’étape suivante.": "欧盟境内免费。其他国家：运费和时效将在下一步显示。",
+  "La livraison est offerte dans l’Union européenne.": "欧盟境内配送免费。",
+  "Nous ne livrons pas les toiles à Monaco : choisissez un tirage sur papier ou une autre adresse de livraison.": "我们不向摩纳哥配送画布作品：请选择纸质版画或其他收货地址。",
+  "Toiles non livrées : tirages sur papier seulement.": "不配送画布作品：仅限纸质版画。",
+  "Toile S (≤ 50 cm)": "画布 S（≤ 50 厘米）",
+  "Toile M (≤ 80 cm)": "画布 M（≤ 80 厘米）",
+  "Toile L (> 80 cm)": "画布 L（> 80 厘米）",
+  "Papier roulé": "卷装纸本",
+  "Papier encadré T1 (≤ 40 cm)": "装框纸本 T1（≤ 40 厘米）",
+  "Papier encadré T2 (≤ 60 cm)": "装框纸本 T2（≤ 60 厘米）",
+  "Papier encadré T3 (≤ 90 cm)": "装框纸本 T3（≤ 90 厘米）",
+  "Papier encadré T4 (> 90 cm)": "装框纸本 T4（> 90 厘米）",
+  "Tous formats": "所有尺寸"
 }

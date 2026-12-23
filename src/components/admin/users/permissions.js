@@ -50,6 +50,7 @@ const PATHS = [
   ['/admin/customers', 'clients'],
   ['/admin/avis', 'avis'],
   ['/admin/pricing', 'tarifs'],
+  ['/admin/livraison', 'tarifs'],
   ['/admin/home', 'accueil'],
   ['/admin/expositions', 'expositions'],
   ['/admin/sons', 'expositions'],   // Son d'ambiance : sons des expositions

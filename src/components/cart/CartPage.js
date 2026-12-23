@@ -14,16 +14,16 @@ import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, isMaintenance, reope
 
 // Panier recalculé par le serveur à chaque changement : les prix affichés sont ceux de l'offre réelle,
 // jamais un prix gardé dans le navigateur.
-export const useCartQuote = (items) => {
+export const useCartQuote = (items, country) => {
   const [state, setState] = useState({ quote: null, loading: items.length > 0, error: null });
-  const signature = JSON.stringify(items.map((i) => [i.key, i.quantity, i.artworkId]));
+  const signature = JSON.stringify([country ?? '', items.map((i) => [i.key, i.quantity, i.artworkId])]);
 
   useEffect(() => {
     if (!items.length) { setState({ quote: null, loading: false, error: null }); return undefined; }
     let alive = true;
     setState((s) => ({ ...s, loading: true, error: null }));
     const t = setTimeout(() => {
-      quoteCart(items)
+      quoteCart(items, country)
         .then(({ data }) => alive && setState({ quote: data, loading: false, error: null }))
         .catch((e) => alive && setState({ quote: null, loading: false, error: getErrorMessage(e) }));
     }, 150);
@@ -143,7 +143,7 @@ const CartPage = () => {
           </div>
           {/* Panier sans adresse : France (offerte). Autres pays : frais et délais affichés à la commande, avant le paiement. */}
           <div className="cartcard__intl"><dt className="sr-only">{t('Livraison internationale')}</dt>
-            <dd><small>{t('En France. Autres pays : frais et délai à l’étape suivante.')}{' '}<Link to="/livraison">{t('Livraison internationale')}</Link></small></dd>
+            <dd><small>{t('Offerte dans l’Union européenne. Autres pays : frais et délai à l’étape suivante.')}{' '}<Link to="/livraison">{t('Livraison internationale')}</Link></small></dd>
           </div>
         </dl>
         <div className="cartcard__total">

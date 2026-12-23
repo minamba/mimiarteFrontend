@@ -20,6 +20,7 @@ export const menu = [
   { to: '/admin/customers', label: 'Clients', ready: true },
   { to: '/admin/avis', label: 'Avis', ready: true, badge: 'avis' },   // compteur « à modérer »
   { to: '/admin/pricing', label: 'Tarifs', ready: true },
+  { to: '/admin/livraison', label: 'Livraison', ready: true },   // tarifs de livraison par pays (droit « tarifs »)
   { group: 'Site' },
   { to: '/admin/home', label: 'Page d’accueil', ready: true },
   { to: '/admin/expositions', label: 'Expositions 3D', ready: true },

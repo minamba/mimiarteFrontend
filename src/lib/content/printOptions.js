@@ -25,7 +25,7 @@ export const DEFAULT_TECHNIQUE = TECHNIQUE_LABEL;
 // Textes traduits à l'affichage par t(valeur).
 export const DELIVERY_TEXT = [
   tk('Chaque œuvre est imprimée et encadrée à la commande dans un atelier européen, puis expédiée en livraison suivie.'),
-  tk('La livraison est offerte en France.'),
+  tk('La livraison est offerte dans l’Union européenne.'),
   tk('Une question ou un souci à la réception ? Écrivez-nous : nous trouvons une solution avec vous.'),
 ];
 

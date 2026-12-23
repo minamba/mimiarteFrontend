@@ -1089,5 +1089,19 @@
   "Frais": "Costi",
   "Frais et délais de livraison": "Costi e tempi di consegna",
   "Livraison estimée : {delay} après expédition.": "Consegna stimata: {delay} dalla spedizione.",
-  "Une erreur est survenue. Réessayez dans un instant.": "Si è verificato un errore. Riprova tra un istante."
+  "Une erreur est survenue. Réessayez dans un instant.": "Si è verificato un errore. Riprova tra un istante.",
+  "Livraison offerte dans l’Union européenne": "Spedizione gratuita nell’Unione europea",
+  "Offerte dans l’Union européenne. Autres pays : frais et délai à l’étape suivante.": "Gratuita nell’Unione europea. Altri paesi: costi e tempi al passaggio successivo.",
+  "La livraison est offerte dans l’Union européenne.": "La spedizione è gratuita nell’Unione europea.",
+  "Nous ne livrons pas les toiles à Monaco : choisissez un tirage sur papier ou une autre adresse de livraison.": "Non spediamo tele a Monaco: scegli una stampa su carta o un altro indirizzo di consegna.",
+  "Toiles non livrées : tirages sur papier seulement.": "Tele non spedite: solo stampe su carta.",
+  "Toile S (≤ 50 cm)": "Tela S (≤ 50 cm)",
+  "Toile M (≤ 80 cm)": "Tela M (≤ 80 cm)",
+  "Toile L (> 80 cm)": "Tela L (> 80 cm)",
+  "Papier roulé": "Carta arrotolata",
+  "Papier encadré T1 (≤ 40 cm)": "Carta incorniciata T1 (≤ 40 cm)",
+  "Papier encadré T2 (≤ 60 cm)": "Carta incorniciata T2 (≤ 60 cm)",
+  "Papier encadré T3 (≤ 90 cm)": "Carta incorniciata T3 (≤ 90 cm)",
+  "Papier encadré T4 (> 90 cm)": "Carta incorniciata T4 (> 90 cm)",
+  "Tous formats": "Tutti i formati"
 }

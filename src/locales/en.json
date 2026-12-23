@@ -1089,5 +1089,19 @@
   "Frais": "Cost",
   "Frais et délais de livraison": "Delivery costs and times",
   "Livraison estimée : {delay} après expédition.": "Estimated delivery: {delay} after dispatch.",
-  "Une erreur est survenue. Réessayez dans un instant.": "Something went wrong. Please try again in a moment."
+  "Une erreur est survenue. Réessayez dans un instant.": "Something went wrong. Please try again in a moment.",
+  "Livraison offerte dans l’Union européenne": "Free delivery within the European Union",
+  "Offerte dans l’Union européenne. Autres pays : frais et délai à l’étape suivante.": "Free within the European Union. Other countries: cost and delivery time at the next step.",
+  "La livraison est offerte dans l’Union européenne.": "Delivery is free within the European Union.",
+  "Nous ne livrons pas les toiles à Monaco : choisissez un tirage sur papier ou une autre adresse de livraison.": "We do not deliver canvases to Monaco: choose a paper print or another delivery address.",
+  "Toiles non livrées : tirages sur papier seulement.": "Canvases not delivered: paper prints only.",
+  "Toile S (≤ 50 cm)": "Canvas S (≤ 50 cm)",
+  "Toile M (≤ 80 cm)": "Canvas M (≤ 80 cm)",
+  "Toile L (> 80 cm)": "Canvas L (> 80 cm)",
+  "Papier roulé": "Rolled paper",
+  "Papier encadré T1 (≤ 40 cm)": "Framed paper T1 (≤ 40 cm)",
+  "Papier encadré T2 (≤ 60 cm)": "Framed paper T2 (≤ 60 cm)",
+  "Papier encadré T3 (≤ 90 cm)": "Framed paper T3 (≤ 90 cm)",
+  "Papier encadré T4 (> 90 cm)": "Framed paper T4 (> 90 cm)",
+  "Tous formats": "All sizes"
 }

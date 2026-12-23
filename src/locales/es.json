@@ -1089,5 +1089,19 @@
   "Frais": "Gastos",
   "Frais et délais de livraison": "Gastos y plazos de envío",
   "Livraison estimée : {delay} après expédition.": "Entrega estimada: {delay} tras el envío.",
-  "Une erreur est survenue. Réessayez dans un instant.": "Se ha producido un error. Inténtelo de nuevo en un momento."
+  "Une erreur est survenue. Réessayez dans un instant.": "Se ha producido un error. Inténtelo de nuevo en un momento.",
+  "Livraison offerte dans l’Union européenne": "Envío gratuito en la Unión Europea",
+  "Offerte dans l’Union européenne. Autres pays : frais et délai à l’étape suivante.": "Gratis en la Unión Europea. Otros países: gastos y plazo en el siguiente paso.",
+  "La livraison est offerte dans l’Union européenne.": "El envío es gratuito en la Unión Europea.",
+  "Nous ne livrons pas les toiles à Monaco : choisissez un tirage sur papier ou une autre adresse de livraison.": "No enviamos lienzos a Mónaco: elija una impresión en papel u otra dirección de entrega.",
+  "Toiles non livrées : tirages sur papier seulement.": "No se envían lienzos: solo impresiones en papel.",
+  "Toile S (≤ 50 cm)": "Lienzo S (≤ 50 cm)",
+  "Toile M (≤ 80 cm)": "Lienzo M (≤ 80 cm)",
+  "Toile L (> 80 cm)": "Lienzo L (> 80 cm)",
+  "Papier roulé": "Papel enrollado",
+  "Papier encadré T1 (≤ 40 cm)": "Papel enmarcado T1 (≤ 40 cm)",
+  "Papier encadré T2 (≤ 60 cm)": "Papel enmarcado T2 (≤ 60 cm)",
+  "Papier encadré T3 (≤ 90 cm)": "Papel enmarcado T3 (≤ 90 cm)",
+  "Papier encadré T4 (> 90 cm)": "Papel enmarcado T4 (> 90 cm)",
+  "Tous formats": "Todos los formatos"
 }

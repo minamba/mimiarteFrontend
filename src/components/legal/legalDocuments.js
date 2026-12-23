@@ -179,7 +179,7 @@ const cgv = {
         <>
           <p>
             Chaque œuvre est imprimée et encadrée à la commande par notre atelier partenaire situé dans l’Union
-            européenne, puis expédiée directement au client. Pays desservis : {I.shippingCountries}.
+            européenne, puis expédiée directement au client. Pays desservis, frais et délais de livraison par pays : voir la page <Link to="/livraison">Livraison internationale</Link>.
           </p>
           <p>
             Délais indicatifs : fabrication {I.productionDelay}, puis livraison {I.deliveryDelay} après expédition. En

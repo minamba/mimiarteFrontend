@@ -1089,5 +1089,19 @@
   "Frais": "Kosten",
   "Frais et délais de livraison": "Versandkosten und Lieferzeiten",
   "Livraison estimée : {delay} après expédition.": "Voraussichtliche Lieferung: {delay} nach Versand.",
-  "Une erreur est survenue. Réessayez dans un instant.": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es gleich noch einmal."
+  "Une erreur est survenue. Réessayez dans un instant.": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es gleich noch einmal.",
+  "Livraison offerte dans l’Union européenne": "Kostenloser Versand innerhalb der Europäischen Union",
+  "Offerte dans l’Union européenne. Autres pays : frais et délai à l’étape suivante.": "Kostenlos innerhalb der Europäischen Union. Andere Länder: Kosten und Lieferzeit im nächsten Schritt.",
+  "La livraison est offerte dans l’Union européenne.": "Der Versand innerhalb der Europäischen Union ist kostenlos.",
+  "Nous ne livrons pas les toiles à Monaco : choisissez un tirage sur papier ou une autre adresse de livraison.": "Leinwände liefern wir nicht nach Monaco: Wählen Sie einen Papierdruck oder eine andere Lieferadresse.",
+  "Toiles non livrées : tirages sur papier seulement.": "Keine Leinwände: nur Papierdrucke.",
+  "Toile S (≤ 50 cm)": "Leinwand S (≤ 50 cm)",
+  "Toile M (≤ 80 cm)": "Leinwand M (≤ 80 cm)",
+  "Toile L (> 80 cm)": "Leinwand L (> 80 cm)",
+  "Papier roulé": "Papier, gerollt",
+  "Papier encadré T1 (≤ 40 cm)": "Papier gerahmt T1 (≤ 40 cm)",
+  "Papier encadré T2 (≤ 60 cm)": "Papier gerahmt T2 (≤ 60 cm)",
+  "Papier encadré T3 (≤ 90 cm)": "Papier gerahmt T3 (≤ 90 cm)",
+  "Papier encadré T4 (> 90 cm)": "Papier gerahmt T4 (> 90 cm)",
+  "Tous formats": "Alle Formate"
 }

@@ -183,7 +183,7 @@ const cgv = {
         <>
           <p>
             Jedes Werk wird auf Bestellung von unserer Partnerwerkstatt in der Europäischen Union gedruckt und gerahmt und
-            anschließend direkt an den Kunden versandt. Belieferte Länder: {I.shippingCountries}.
+            anschließend direkt an den Kunden versandt. Belieferte Länder, Versandkosten und Lieferzeiten je Land: siehe die Seite <Link to="/livraison">Internationaler Versand</Link>.
           </p>
           <p>
             Voraussichtliche Fristen: Herstellung {I.productionDelay}, danach Lieferung {I.deliveryDelay} nach dem Versand.

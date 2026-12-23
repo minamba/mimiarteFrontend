@@ -180,7 +180,7 @@ const cgv = {
         <>
           <p>
             Ogni opera è stampata e incorniciata su ordinazione dal nostro laboratorio partner situato nell’Unione
-            europea, quindi spedita direttamente al cliente. Paesi serviti: {I.shippingCountries}.
+            europea, quindi spedita direttamente al cliente. Paesi serviti, costi e tempi di spedizione per paese: vedere la pagina <Link to="/livraison">Consegna internazionale</Link>.
           </p>
           <p>
             Tempi indicativi: produzione {I.productionDelay}, quindi consegna {I.deliveryDelay} dopo la spedizione. In

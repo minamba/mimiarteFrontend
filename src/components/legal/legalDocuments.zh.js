@@ -166,7 +166,7 @@ const cgv = {
       body: (
         <>
           <p>
-            每件作品均由我们位于欧盟境内的合作工坊按订单印刷和装框，然后直接寄送给客户。可配送国家：{I.shippingCountries}。
+            每件作品均由我们位于欧盟境内的合作工坊按订单印刷和装框，然后直接寄送给客户。可配送国家及各国运费与时效：请参阅<Link to="/livraison">国际配送</Link>页面。
           </p>
           <p>
             参考时限：制作 {I.productionDelay}，发货后配送 {I.deliveryDelay}。无论如何，配送最迟于下单后三十天内完成

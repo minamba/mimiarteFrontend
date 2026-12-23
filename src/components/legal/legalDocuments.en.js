@@ -177,7 +177,7 @@ const cgv = {
         <>
           <p>
             Each work is printed and framed to order by our partner workshop located in the European Union, and is then
-            shipped directly to the customer. Countries served: {I.shippingCountries}.
+            shipped directly to the customer. Countries served, delivery costs and times by country: see the <Link to="/livraison">International delivery</Link> page.
           </p>
           <p>
             Indicative lead times: production {I.productionDelay}, then delivery {I.deliveryDelay} after shipment. In

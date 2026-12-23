@@ -402,7 +402,7 @@ const ArtworkPage = () => {
           )}
 
           <ul className="pdp__promises">
-            <li><Icon name="truck" size={20} /> {t('Livraison offerte en France')}{' · '}<Link to="/livraison">{t('Livraison internationale')}</Link></li>
+            <li><Icon name="truck" size={20} /> {t('Livraison offerte dans l’Union européenne')}{' · '}<Link to="/livraison">{t('Livraison internationale')}</Link></li>
             <li><Icon name="diamond" size={20} /> {t('Imprimé à la commande')}</li>
             <li><Icon name="lock" size={20} /> {t('Paiement sécurisé avec Stripe')}</li>
           </ul>

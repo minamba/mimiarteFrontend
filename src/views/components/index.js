@@ -27,6 +27,7 @@ import ArtworkFormPage from '../../components/admin/catalog/ArtworkFormPage';
 import AiGenerationPage from '../../components/admin/catalog/AiGenerationPage';
 import AiJobPage from '../../components/admin/catalog/AiJobPage';
 import PricingAdminPage from '../../components/admin/PricingAdminPage';
+import ShippingAdminPage from '../../components/admin/ShippingAdminPage';
 import CustomersAdminPage from '../../components/admin/customers/CustomersAdminPage';
 import SiteModePage from '../../components/admin/SiteModePage';
 import ExhibitionsAdminPage from '../../components/admin/exhibitions/ExhibitionsAdminPage';
@@ -200,6 +201,7 @@ export const BaseApp = () => (
       <Route path="artworks/ai/:id" element={<AiJobPage />} />
       <Route path="artworks/:id" element={<ArtworkFormPage />} />
       <Route path="pricing" element={<PricingAdminPage />} />
+      <Route path="livraison" element={<ShippingAdminPage />} />
       <Route path="customers" element={<CustomersAdminPage />} />
       <Route path="mode" element={<SiteModePage />} />
       <Route path="expositions" element={<ExhibitionsAdminPage />} />
