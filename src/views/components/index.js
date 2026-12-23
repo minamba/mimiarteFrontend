@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { fetchHomeImages, setPreview } from '../../lib/actions/mediaActions';
@@ -8,7 +8,6 @@ import CollectionPage from '../../components/CollectionPage';
 import ArtworkPage from '../../components/artwork/ArtworkPage';
 import { Navbar, Hero, CollectionsSection, FeaturedCollection, ExhibitionsSection, Footer, ComingSoon } from '../../components';
 import { SelectionSection, ArtAtHome, VisitBanner, CraftSection } from '../../components/home/HomeSections';
-import ExhibitionPage from '../../components/exhibition/ExhibitionPage';
 import LegalPage from '../../components/legal/LegalPage';
 import { PREFIXED } from '../../lib/i18n/languages';
 import { Navigate as LocalizedNavigate } from '../../lib/i18n/router';
@@ -16,35 +15,9 @@ import { useT } from '../../lib/i18n/I18nProvider';
 import { tk } from '../../lib/i18n/keys';
 import ContactPage from '../../components/contact/ContactPage';
 import { BestSellersPage, CollectionsIndexPage, CoupsDeCoeurPage, FavoritesPage, NewArtworksPage } from '../../components/showcase/ShowcasePages';
-import AdminLayout from '../../components/admin/AdminLayout';
-import ThemesPage from '../../components/admin/ThemesPage';
-import ThemeFormPage from '../../components/admin/ThemeFormPage';
-import HomeMediaPage from '../../components/admin/HomeMediaPage';
-import CollectionsAdminPage from '../../components/admin/catalog/CollectionsAdminPage';
-import CollectionFormPage from '../../components/admin/catalog/CollectionFormPage';
-import ArtworksAdminPage from '../../components/admin/catalog/ArtworksAdminPage';
-import ArtworkFormPage from '../../components/admin/catalog/ArtworkFormPage';
-import AiGenerationPage from '../../components/admin/catalog/AiGenerationPage';
-import AiJobPage from '../../components/admin/catalog/AiJobPage';
-import PricingAdminPage from '../../components/admin/PricingAdminPage';
-import ShippingAdminPage from '../../components/admin/ShippingAdminPage';
-import CustomersAdminPage from '../../components/admin/customers/CustomersAdminPage';
-import SiteModePage from '../../components/admin/SiteModePage';
-import ExhibitionsAdminPage from '../../components/admin/exhibitions/ExhibitionsAdminPage';
-import ReseauxPage from '../../components/admin/social/ReseauxPage';
-import AmbientSoundsPage from '../../components/admin/ambience/AmbientSoundsPage';
-import ExhibitionFormPage from '../../components/admin/exhibitions/ExhibitionFormPage';
-import CollectionExhibitionSettingsPage from '../../components/admin/exhibitions/CollectionExhibitionSettingsPage';
 import SiteModeGate, { SiteModeBanner } from '../../components/site/SiteModeGate';
-import CustomerDetailPage from '../../components/admin/customers/CustomerDetailPage';
-import RolesAdminPage from '../../components/admin/users/RolesAdminPage';
-import AnalyticsAdminPage from '../../components/admin/analytics/AnalyticsAdminPage';
-import EmailsAdminPage from '../../components/admin/emails/EmailsAdminPage';
-import EmailHistoryPage from '../../components/admin/emails/EmailHistoryPage';
 import UnsubscribePage from '../../components/site/UnsubscribePage';
-import LoginPage from '../../components/admin/LoginPage';
 import RequireAdmin from '../../components/admin/RequireAdmin';
-import AuthCallbackPage from '../../components/admin/AuthCallbackPage';
 import AccountLayout from '../../components/account/AccountLayout';
 import ProfilePage from '../../components/account/ProfilePage';
 import AddressesPage from '../../components/account/AddressesPage';
@@ -55,15 +28,45 @@ import ShippingInfoPage from '../../components/shipping/ShippingInfoPage';
 import CheckoutPage from '../../components/checkout/CheckoutPage';
 import { CheckoutDonePage, CheckoutCancelledPage, TestPaymentPage } from '../../components/checkout/CheckoutResultPages';
 import TrackOrderPage from '../../components/orders/TrackOrderPage';
-import OrdersAdminPage from '../../components/admin/orders/OrdersAdminPage';
-import OrderAdminDetailPage from '../../components/admin/orders/OrderAdminDetailPage';
 import PreferencesPage from '../../components/account/PreferencesPage';
 import SecurityPage from '../../components/account/SecurityPage';
 import ReviewsPage from '../../components/reviews/ReviewsPage';
 import ReviewOrderPage from '../../components/reviews/ReviewOrderPage';
-import ReviewsAdminPage from '../../components/admin/reviews/ReviewsAdminPage';
-import ReviewAdminDetailPage from '../../components/admin/reviews/ReviewAdminDetailPage';
 import TokenRouteGate from '../../components/analytics/TokenRouteGate';
+
+// Administration et exposition 3D chargées à part (audit conversion du 23/12/2026) : le visiteur mobile d'une fiche
+// ne télécharge plus le code de l'admin. Un seul <Suspense> autour des routes (fallback vide le temps du chargement).
+const ExhibitionPage = lazy(() => import('../../components/exhibition/ExhibitionPage'));
+const AdminLayout = lazy(() => import('../../components/admin/AdminLayout'));
+const ThemesPage = lazy(() => import('../../components/admin/ThemesPage'));
+const ThemeFormPage = lazy(() => import('../../components/admin/ThemeFormPage'));
+const HomeMediaPage = lazy(() => import('../../components/admin/HomeMediaPage'));
+const CollectionsAdminPage = lazy(() => import('../../components/admin/catalog/CollectionsAdminPage'));
+const CollectionFormPage = lazy(() => import('../../components/admin/catalog/CollectionFormPage'));
+const ArtworksAdminPage = lazy(() => import('../../components/admin/catalog/ArtworksAdminPage'));
+const ArtworkFormPage = lazy(() => import('../../components/admin/catalog/ArtworkFormPage'));
+const AiGenerationPage = lazy(() => import('../../components/admin/catalog/AiGenerationPage'));
+const AiJobPage = lazy(() => import('../../components/admin/catalog/AiJobPage'));
+const PricingAdminPage = lazy(() => import('../../components/admin/PricingAdminPage'));
+const ShippingAdminPage = lazy(() => import('../../components/admin/ShippingAdminPage'));
+const CustomersAdminPage = lazy(() => import('../../components/admin/customers/CustomersAdminPage'));
+const SiteModePage = lazy(() => import('../../components/admin/SiteModePage'));
+const ExhibitionsAdminPage = lazy(() => import('../../components/admin/exhibitions/ExhibitionsAdminPage'));
+const ReseauxPage = lazy(() => import('../../components/admin/social/ReseauxPage'));
+const AmbientSoundsPage = lazy(() => import('../../components/admin/ambience/AmbientSoundsPage'));
+const ExhibitionFormPage = lazy(() => import('../../components/admin/exhibitions/ExhibitionFormPage'));
+const CollectionExhibitionSettingsPage = lazy(() => import('../../components/admin/exhibitions/CollectionExhibitionSettingsPage'));
+const CustomerDetailPage = lazy(() => import('../../components/admin/customers/CustomerDetailPage'));
+const RolesAdminPage = lazy(() => import('../../components/admin/users/RolesAdminPage'));
+const AnalyticsAdminPage = lazy(() => import('../../components/admin/analytics/AnalyticsAdminPage'));
+const EmailsAdminPage = lazy(() => import('../../components/admin/emails/EmailsAdminPage'));
+const EmailHistoryPage = lazy(() => import('../../components/admin/emails/EmailHistoryPage'));
+const LoginPage = lazy(() => import('../../components/admin/LoginPage'));
+const AuthCallbackPage = lazy(() => import('../../components/admin/AuthCallbackPage'));
+const OrdersAdminPage = lazy(() => import('../../components/admin/orders/OrdersAdminPage'));
+const OrderAdminDetailPage = lazy(() => import('../../components/admin/orders/OrderAdminDetailPage'));
+const ReviewsAdminPage = lazy(() => import('../../components/admin/reviews/ReviewsAdminPage'));
+const ReviewAdminDetailPage = lazy(() => import('../../components/admin/reviews/ReviewAdminDetailPage'));
 
 const HomePage = () => {
   const dispatch = useDispatch();
@@ -180,6 +183,7 @@ const publicRoutes = (key) => [
 ];
 
 export const BaseApp = () => (
+  <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
   <Routes>
     {/* Administration : connexion obligatoire avec le rôle Admin */}
     <Route path="/admin/login" element={<LoginPage />} />
@@ -227,6 +231,7 @@ export const BaseApp = () => (
     <Route path="/">{publicRoutes('fr')}</Route>
     {PREFIXED.map((lang) => <Route key={lang} path={`/${lang}`}>{publicRoutes(lang)}</Route>)}
   </Routes>
+  </Suspense>
 );
 
 export default BaseApp;
