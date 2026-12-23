@@ -22,6 +22,7 @@ import './pdpVignettes.css';
 import { placeholderFor } from '../../lib/content/homeData';
 import useFavorites from '../../lib/hooks/useFavorites';
 import useArtworkOffer from '../../lib/hooks/useArtworkOffer';
+import useArtworkBySlug from '../../lib/hooks/useArtworkBySlug';
 import useReveal from '../../lib/hooks/useReveal';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, canAddToCart, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 import { ApproxPrice } from '../common/ApproxPrice';
@@ -183,12 +184,18 @@ const ArtworkPage = () => {
   const [ctaVisible, setCtaVisible] = useState(true);
   const macroRef = useRef(null);
 
+  // L'œuvre elle-même d'abord (route d'une seule œuvre, tâche 20261223-1240) : l'image principale ne dépend plus du
+  // catalogue entier. Catalogue et collections (même collection, nom de la collection) sont lus APRÈS sa réponse,
+  // pour laisser passer d'abord sa requête et son image ; déjà chargés (venue d'une grille) : rien n'est relu.
+  const listed = artworks.items.find((a) => a.slug === slug);
+  const single = useArtworkBySlug(slug, Boolean(listed));
   useEffect(() => {
+    if (!listed && !single.done) return;
     if (!artworks.loaded) dispatch(fetchArtworks());
     if (!collections.loaded) dispatch(fetchCollections());
-  }, [dispatch, artworks.loaded, collections.loaded]);
+  }, [dispatch, artworks.loaded, collections.loaded, listed, single.done]);
 
-  const raw = artworks.items.find((a) => a.slug === slug);
+  const raw = listed ?? single.item;
   const collection = raw ? collections.items.find((c) => c.id === raw.collectionId) : null;
   const collectionSlug = raw?.collectionSlug ?? collection?.slug;
   const art = useMemo(() => (raw ? toArtwork(raw, placeholderFor(collectionSlug)) : null), [raw, collectionSlug]);
