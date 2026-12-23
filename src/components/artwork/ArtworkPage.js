@@ -207,7 +207,8 @@ const ArtworkPage = () => {
     return () => io.disconnect();
   }, [hasOffer, slug, art]);
   // Barre affichée : le bandeau cookies se pose au-dessus d'elle (classe sur <body>, voir App.css).
-  const buybar = hasOffer && !ctaVisible;
+  // Jamais par-dessus une fenêtre : guide des tailles ou plein écran ouvert = pas de barre (remarque d'Omar, 23/12).
+  const buybar = hasOffer && !ctaVisible && !guide && !zoom;
   useEffect(() => {
     if (!buybar) return undefined;
     document.body.classList.add('has-buybar');

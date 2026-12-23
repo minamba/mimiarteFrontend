@@ -116,6 +116,27 @@ test('bouton de la fiche à l’écran : pas de barre (pas de doublon), classe r
   expect(document.body).not.toHaveClass('has-buybar');
 });
 
+// Remarque d'Omar (23/12) : la barre recouvrait le guide des tailles et le plein écran des vues.
+test('guide des tailles ouvert : pas de barre par-dessus ; elle revient à la fermeture', () => {
+  renderPage();
+  ctaOnScreen(false);
+  expect(bar()).not.toBeNull();
+  fireEvent.click(within(document.querySelector('.pdp__info')).getByRole('button', { name: 'Guide des tailles' }));
+  expect(document.querySelector('.pdp__modal')).not.toBeNull();
+  expect(bar()).toBeNull();
+  expect(document.body).not.toHaveClass('has-buybar');
+  fireEvent.click(document.querySelector('.pdp__modal'));   // clic sur le fond = fermer
+  expect(document.querySelector('.pdp__modal')).toBeNull();
+  expect(bar()).not.toBeNull();
+});
+
+test('plein écran ouvert (œuvre ou autre vue) : pas de barre par-dessus', () => {
+  renderPage();
+  ctaOnScreen(false);
+  fireEvent.click(document.querySelector('.pdp__zoom'));
+  expect(bar()).toBeNull();
+});
+
 test('boutique fermée (vacances) : bouton de la barre grisé comme celui de la fiche', () => {
   setSiteMode({ mode: 'vacances', canBuy: false });
   renderPage();
@@ -130,7 +151,8 @@ test('sans IntersectionObserver : fiche telle quelle, pas de barre', () => {
 });
 
 // Garde du CSS (jsdom n'applique pas les media queries) : règles lues dans App.css.
-const css = fs.readFileSync(path.join(__dirname, '..', '..', 'App.css'), 'utf8');
+// Fins de ligne ramenées à LF : sous Windows (core.autocrlf), la copie de travail est en CRLF.
+const css = fs.readFileSync(path.join(__dirname, '..', '..', 'App.css'), 'utf8').replace(/\r\n/g, '\n');
 const block = (start) => {
   const i = css.indexOf(start);
   expect(i).toBeGreaterThan(-1);
@@ -146,6 +168,12 @@ test('CSS : barre seulement sur téléphone et tablette, jamais sur ordinateur',
   expect(css).toMatch(/\.pdp__buybar \{ display: none; \}/);
   const mobile = block('@media (max-width: 860px) {\n  .pdp__buybar {');
   expect(mobile).toMatch(/position: fixed;/);
+  // Sous les fenêtres de la fiche (plein écran .pdp__lightbox, guide .pdp__modal) et sous le bandeau cookies.
+  const z = (sel) => Number((block(sel).match(/z-index: (\d+)/) || [])[1]);
+  const barZ = Number(mobile.match(/\.pdp__buybar \{[^}]*z-index: (\d+)/)[1]);
+  expect(barZ).toBeLessThan(z('.pdp__lightbox {'));
+  expect(barZ).toBeLessThan(z('.pdp__modal {'));
+  expect(barZ).toBeLessThan(z('.cookies {'));
   expect(mobile).toMatch(/body\.has-buybar \.cookies \{ bottom: calc\(var\(--buybar-h\)/);
 });
 
