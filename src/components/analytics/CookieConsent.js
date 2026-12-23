@@ -138,12 +138,15 @@ const CookieConsent = () => {
     <section className={`cookies ${customizing ? 'is-customizing' : ''}`} role="dialog" aria-labelledby="cookies-title" aria-live="polite">
       {/* Message court et rassurant (demande de l'utilisateur, 2026-12-17). Le détail et le choix fin restent accessibles
           par « Gérer les cookies » en bas de page ; refuser est aussi simple qu'accepter (CNIL). */}
-      <h2 id="cookies-title" className="cookies__title">{t('Un petit cookie ?')}</h2>
-      <p className="cookies__text">
-        {t('Il nous aide à savoir ce qui vous plaît dans la galerie, pour l’améliorer. C’est vous qui choisissez.')}{' '}
-        {pixelId && <>{t('Avec votre accord, Meta (Facebook, Instagram) mesure aussi l’efficacité de nos publicités.')}{' '}</>}
-        <Link to="/legal/cookies" className="cookies__link" onClick={() => setOpen(false)}>{t('En savoir plus')}</Link>
-      </p>
+      {/* Bloc du message : seul à défiler sur un petit téléphone, les boutons restent toujours visibles. */}
+      <div className="cookies__msg">
+        <h2 id="cookies-title" className="cookies__title">{t('Un petit cookie ?')}</h2>
+        <p className="cookies__text">
+          {t('Il nous aide à savoir ce qui vous plaît dans la galerie, pour l’améliorer. C’est vous qui choisissez.')}{' '}
+          {pixelId && <>{t('Avec votre accord, Meta (Facebook, Instagram) mesure aussi l’efficacité de nos publicités.')}{' '}</>}
+          <Link to="/legal/cookies" className="cookies__link" onClick={() => setOpen(false)}>{t('En savoir plus')}</Link>
+        </p>
+      </div>
 
       {customizing && (
         <ul className="cookies__choices" aria-label={t('Choix des cookies')}>
