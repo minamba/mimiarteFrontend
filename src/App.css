@@ -4780,9 +4780,22 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .cookies__btn--text { grid-column: 1 / -1; padding: 0.35rem; color: var(--text); background: none; border-color: transparent; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; letter-spacing: 0.04em; text-transform: none; font-weight: 500; }
 .cookies__btn--text:hover, .cookies__btn--text:focus-visible { background: none; color: var(--gold); }
 .cookies__btn:only-child { grid-column: 1 / -1; }
-@media (max-width: 480px) {
-  .cookies { right: 0.75rem; bottom: 0.75rem; padding: 1.1rem 1.1rem 1rem; }
-  .cookies__actions { grid-template-columns: 1fr; }
+/* Téléphone (23/12/2026) : bandeau compact posé en bas, 25 % de l'écran au plus, l'œuvre et le bouton panier restent
+   visibles. Titre et texte sur les mêmes lignes ; « Refuser » et « Accepter » côte à côte, même taille (CNIL).
+   « Gérer les cookies » (choix détaillés) peut prendre plus de place : c'est le visiteur qui l'a demandé. */
+@media (max-width: 600px) {
+  .cookies {
+    left: 0; right: 0; bottom: 0; width: auto;
+    max-height: 25vh; max-height: 25dvh;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-width: 2px 0 0; border-radius: 0;
+    box-shadow: 0 -8px 24px rgba(21, 21, 21, 0.14);
+  }
+  .cookies.is-customizing { max-height: 85vh; max-height: 85dvh; }
+  .cookies__title { display: inline; margin: 0 6px 0 0; font-size: 1.05rem; }
+  .cookies__text { display: inline; font-size: 0.78rem; line-height: 1.45; }
+  .cookies__actions { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .cookies__btn { padding: 0.6rem 0.5rem; font-size: 0.74rem; letter-spacing: 0.06em; }
 }
 .maintenance { position: relative; }
 .maintenance__staff { position: absolute; right: 1.25rem; bottom: 1rem; font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(247, 244, 237, 0.28); text-decoration: none; transition: color 0.2s; }
@@ -6327,6 +6340,35 @@ button.rv-summary__bar:focus-visible { outline: 2px solid var(--gold-light); out
   .pdp__facts { padding: 45px 0; }
   .pdp__cta::after { right: -70px; }
   .pdp__dialog { padding: 35px 20px; }
+}
+
+/* Barre d'achat fixe (téléphone et petite tablette, 23/12/2026) : titre, format choisi, prix, « Ajouter au panier ».
+   Sobre, dans le ton de la fiche ; jamais sur ordinateur (fiche inchangée). Hauteur dans --buybar-h (bandeau cookies). */
+:root { --buybar-h: 64px; }
+.pdp__buybar { display: none; }
+@media (max-width: 860px) {
+  .pdp__buybar {
+    position: fixed; z-index: 900; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; gap: 12px;
+    min-height: var(--buybar-h); padding: 9px max(14px, 5vw) calc(9px + env(safe-area-inset-bottom, 0px));
+    background: rgba(250, 247, 240, 0.97); color: #25251f;
+    border-top: 1px solid rgba(165, 138, 88, 0.35);
+    box-shadow: 0 -6px 18px rgba(35, 25, 9, 0.07);
+  }
+  .pdp__buybar-info { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+  .pdp__buybar-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-title); font-style: italic; font-size: 18px; }
+  .pdp__buybar-meta { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12px; color: #6b6257; }
+  .pdp__buybar-meta strong { font-family: var(--font-title); font-weight: 500; font-size: 15px; color: #25251f; }
+  .pdp__buybar-done { font-size: 13px; color: #1f5a2b; }
+  .pdp__buybar-btn {
+    flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px;
+    border: 0; border-radius: 50px; background: linear-gradient(120deg, #30271e, #17140f); color: #fffaf0;
+    font-family: var(--font-title); font-weight: 500; font-size: 16px; text-decoration: none; cursor: pointer;
+  }
+  .pdp__buybar-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  /* La fin de la page reste lisible au-dessus de la barre. */
+  body.has-buybar .sfoot { padding-bottom: calc(var(--buybar-h) + 12px); }
+  body.has-buybar .cookies { bottom: calc(var(--buybar-h) + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* =====================================================================

@@ -37,6 +37,23 @@ const Trend = ({ current, previous, inverse = false, unit = '%' }) => {
   );
 };
 
+// Compteur à part des pages vues NON comptées (23/12/2026) : robots (user-agent connu, navigateur piloté, sans langue…),
+// appareils et comptes de l'équipe, pages d'administration. Gardées, jamais mêlées aux visiteurs.
+const EXCLUDED_LABELS = { robot: 'robots', equipe: 'équipe', admin: 'administration' };
+export const ExcludedNote = ({ excluded }) => {
+  if (!excluded) return null;
+  const reasons = (excluded.reasons ?? []).filter((r) => r.pageviews > 0);
+  return (
+    <p className="freq-excluded" data-testid="freq-excluded">
+      <strong>Robots / équipe exclus : {formatNumber(excluded.pageviews ?? 0)} page{excluded.pageviews > 1 ? 's' : ''} vue{excluded.pageviews > 1 ? 's' : ''}</strong>
+      {reasons.length > 0 && (
+        <> ({reasons.map((r) => `${formatNumber(r.pageviews)} ${EXCLUDED_LABELS[r.reason] ?? r.reason}`).join(', ')})</>
+      )}
+      {' '}: non comptées dans les chiffres ci-dessus.
+    </p>
+  );
+};
+
 // Barre de part (décorative : la valeur est écrite à côté).
 const Bar = ({ value }) => (
   <span className="freq-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></span>
@@ -184,6 +201,7 @@ const AnalyticsAdminPage = () => {
               {p?.visits && t.visits ? <Trend current={now.bounce} previous={before.bounce} inverse unit="pts" /> : null}
             </li>
           </ul>
+          <ExcludedNote excluded={data.excluded} />
 
           {empty ? (
             <div className="empty">

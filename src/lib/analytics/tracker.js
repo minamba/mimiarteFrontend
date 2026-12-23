@@ -38,7 +38,7 @@ export const readUtm = (search) => {
 // État de la visite dans cet onglet (mémoire seulement : rien n'est écrit dans le navigateur).
 const state = {
   landed: false,       // la page d'arrivée a-t-elle été envoyée ?
-  excluded: false,     // membre de l'équipe connecté : rien n'est envoyé
+  excluded: false,     // membre de l'équipe connecté : pages marquées « staff » (comptées à part), aucun événement
   arrival: null,       // { referrer, utm… } capturés au chargement du site
 };
 
@@ -73,9 +73,14 @@ const arrival = () => {
   return state.arrival;
 };
 
+// Navigateur piloté par un programme (Puppeteer, Playwright, Selenium, Chrome headless… même déguisé en Chrome
+// ordinaire) : signalé à l'Api, qui range la page dans le compteur « robots exclus » au lieu de la compter.
+export const isAutomated = () => typeof navigator !== 'undefined' && navigator.webdriver === true;
+
 const common = () => ({
   screenWidth: typeof window !== 'undefined' ? window.screen?.width || window.innerWidth || undefined : undefined,
   language: typeof navigator !== 'undefined' ? (navigator.language || '').slice(0, 10) || undefined : undefined,
+  ...(isAutomated() ? { automated: true } : {}),
 });
 
 // Envoi sans attendre de réponse : sendBeacon (survit à la fermeture de la page), sinon fetch « keepalive ».
@@ -98,8 +103,14 @@ export const send = (payload) => {
 };
 
 // Page vue. Le référent et les paramètres utm ne partent qu'avec la page d'arrivée.
+// Équipe (connectée ou appareil marqué) : la page part marquée « staff », sans provenance ; l'Api la range dans le
+// compteur « équipe exclue » (jamais dans les visiteurs). Renvoie true seulement pour une page comptée.
 export const trackPageview = (path) => {
-  if (state.excluded || isStaffDevice() || isExcludedPath(path)) return false;
+  if (isExcludedPath(path)) return false;
+  if (state.excluded || isStaffDevice()) {
+    send({ type: 'page', path, staff: true, ...common() });
+    return false;
+  }
   const landing = !state.landed;
   state.landed = true;
   const a = arrival();

@@ -151,6 +151,10 @@ const ArtworkPage = () => {
   const touch = useRef(null);
   const pageRef = useRef(null);
   const simRef = useRef(null);
+  const ctaRef = useRef(null);
+  // Le bouton « Ajouter au panier » de la fiche est-il à l'écran ? Sinon, barre d'achat fixe en bas (téléphone).
+  // Sans IntersectionObserver (vieux navigateur) : pas de barre, la fiche reste telle quelle.
+  const [ctaVisible, setCtaVisible] = useState(true);
 
   useEffect(() => {
     if (!artworks.loaded) dispatch(fetchArtworks());
@@ -193,6 +197,22 @@ const ArtworkPage = () => {
     const id = setTimeout(() => setAdded(false), 6000);
     return () => clearTimeout(id);
   }, [added]);
+
+  const hasOffer = Boolean(offer?.supports?.length && sel);
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!hasOffer || !el || typeof IntersectionObserver === 'undefined') { setCtaVisible(true); return undefined; }
+    const io = new IntersectionObserver(([entry]) => setCtaVisible(Boolean(entry?.isIntersecting)));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasOffer, slug, art]);
+  // Barre affichée : le bandeau cookies se pose au-dessus d'elle (classe sur <body>, voir App.css).
+  const buybar = hasOffer && !ctaVisible;
+  useEffect(() => {
+    if (!buybar) return undefined;
+    document.body.classList.add('has-buybar');
+    return () => document.body.classList.remove('has-buybar');
+  }, [buybar]);
 
   const step = useCallback((d) => setView((v) => VIEWS[(VIEWS.findIndex((x) => x.id === v.id) + d + VIEWS.length) % VIEWS.length]), []);
   const closeGuide = useCallback(() => setGuide(false), []);
@@ -366,7 +386,7 @@ const ArtworkPage = () => {
                   {isMaintenance(site) ? t(PAYMENT_MAINTENANCE_TEXT) : [site.message || (MODE_TEXTS[site.mode]?.banner ? t(MODE_TEXTS[site.mode].banner) : t('Les commandes sont momentanément suspendues.')), reopenText(site.reopenAt)].filter(Boolean).join(' ')}
                 </p>
               )}
-              <button type="button" className="pdp__cta" onClick={add} disabled={price == null || !canAddToCart(site)}>
+              <button ref={ctaRef} type="button" className="pdp__cta" onClick={add} disabled={price == null || !canAddToCart(site)}>
                 <Icon name="cart" size={22} />
                 <span>{t('Ajouter au panier')}</span>
                 {price != null && <span className="pdp__cta-price">— {formatPrice(price)}</span>}
@@ -485,6 +505,33 @@ const ArtworkPage = () => {
             <PrintGrid works={related} square />
           </div>
         </section>
+      )}
+
+      {/* ---------------- Barre d'achat (téléphone, 23/12/2026) : visiteurs des publicités arrivés sur la fiche ;
+          visible tant que le bouton de la fiche n'est pas à l'écran. Titre, format choisi, prix, même ajout au panier. */}
+      {buybar && ready && (
+        <div className="pdp__buybar" data-testid="pdp-buybar">
+          <div className="pdp__buybar-info">
+            {added ? (
+              <span className="pdp__buybar-done" role="status">✓ {t('Ajouté à votre panier.')}</span>
+            ) : (
+              <>
+                <span className="pdp__buybar-title">{art.title}</span>
+                <span className="pdp__buybar-meta">
+                  {choice.size && <span>{sizeLabel(choice.size, locale)}</span>}
+                  {price != null && <strong>{formatPrice(price)}</strong>}
+                </span>
+              </>
+            )}
+          </div>
+          {added ? (
+            <Link to="/cart" className="pdp__buybar-btn">{t('Voir le panier')}</Link>
+          ) : (
+            <button type="button" className="pdp__buybar-btn" onClick={add} disabled={price == null || !canAddToCart(site)}>
+              {t('Ajouter au panier')}
+            </button>
+          )}
+        </div>
       )}
 
       {guide && ready && <SizeGuide sizes={choice.support.sizes} current={sel.size} onPick={(code) => set({ size: code })} onClose={closeGuide} />}

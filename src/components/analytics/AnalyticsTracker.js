@@ -34,9 +34,10 @@ const AnalyticsTracker = () => {
 
   const lastPath = useRef(null);
   useEffect(() => {
-    if (!ready || staff || isStaffDevice() || lastPath.current === pathname) return;
+    if (!ready || lastPath.current === pathname) return;
     lastPath.current = pathname;
-    trackPageview(pathname);
+    trackPageview(pathname);   // équipe : envoyée marquée « staff », gardée à part par l'Api, jamais comptée
+    if (staff || isStaffDevice()) return;   // ni Google Analytics ni pixel pour l'équipe
     if (isGaLoaded() && !isExcludedPath(pathname)) gaPageView(pathname);
     pixelPageView(pathname);   // pixel Meta : seulement s'il a été accepté (sinon ne fait rien)
   }, [ready, staff, pathname]);

@@ -135,7 +135,7 @@ const CookieConsent = () => {
   }
 
   return (
-    <section className="cookies" role="dialog" aria-labelledby="cookies-title" aria-live="polite">
+    <section className={`cookies ${customizing ? 'is-customizing' : ''}`} role="dialog" aria-labelledby="cookies-title" aria-live="polite">
       {/* Message court et rassurant (demande de l'utilisateur, 2026-12-17). Le détail et le choix fin restent accessibles
           par « Gérer les cookies » en bas de page ; refuser est aussi simple qu'accepter (CNIL). */}
       <h2 id="cookies-title" className="cookies__title">{t('Un petit cookie ?')}</h2>

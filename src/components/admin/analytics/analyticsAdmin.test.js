@@ -112,3 +112,25 @@ test('sans choix dans l’adresse, la page s’ouvre sur la journée d’aujourd
   expect(arg.period).toBeUndefined();
   expect(screen.getByRole('button', { name: 'Jour' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('compteur à part « robots / équipe exclus » : total et détail par raison, hors des chiffres', async () => {
+  getAnalyticsReport.mockResolvedValue({
+    data: {
+      ...report,
+      excluded: { pageviews: 37, visitors: 9, reasons: [{ reason: 'robot', pageviews: 30, visitors: 6 }, { reason: 'equipe', pageviews: 7, visitors: 3 }, { reason: 'admin', pageviews: 0, visitors: 0 }] },
+    },
+  });
+  renderPage();
+  const note = await screen.findByTestId('freq-excluded');
+  expect(note).toHaveTextContent('Robots / équipe exclus : 37 pages vues');
+  expect(note).toHaveTextContent('(30 robots, 7 équipe)');   // raisons à zéro non affichées
+  expect(note).toHaveTextContent('non comptées dans les chiffres ci-dessus');
+  expect(item('visiteurs uniques')).toHaveTextContent('100');   // les visiteurs restent ceux du rapport
+});
+
+test('ancienne Api sans compteur des exclus : rien d’affiché', async () => {
+  getAnalyticsReport.mockResolvedValue({ data: report });
+  renderPage();
+  await screen.findByText('visiteurs uniques');
+  expect(screen.queryByTestId('freq-excluded')).toBeNull();
+});

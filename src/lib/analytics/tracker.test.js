@@ -46,12 +46,38 @@ test('le référent et les utm ne partent qu’avec la page d’arrivée', async
   expect(second.utmSource).toBeUndefined();
 });
 
-test('rien n’est envoyé pour l’équipe ni pour les pages d’administration', () => {
+test('équipe : page marquée « staff » sans provenance, aucun événement ; administration : rien', async () => {
   trackPageview('/admin/collections');
-  setTrackingExcluded(true);
-  trackPageview('/');
-  trackEvent('purchase', { value: 120 });
   expect(navigator.sendBeacon).not.toHaveBeenCalled();
+  setTrackingExcluded(true);
+  expect(trackPageview('/')).toBe(false);
+  trackEvent('purchase', { value: 120 });
+  expect(navigator.sendBeacon).toHaveBeenCalledTimes(1);
+  const [page] = await Promise.all(sent().map(readBlob));
+  expect(page).toMatchObject({ type: 'page', path: '/', staff: true });
+  ['landing', 'referrer', 'utmSource', 'utmMedium', 'utmCampaign'].forEach((k) => expect(page[k]).toBeUndefined());
+  // La page suivante d'un client (équipe déconnectée, sans drapeau d'appareil) reste une page d'arrivée.
+  setTrackingExcluded(false);
+  trackPageview('/artworks/aube');
+  const [, next] = await Promise.all(sent().map(readBlob));
+  expect(next).toMatchObject({ landing: true });
+  expect(next.staff).toBeUndefined();
+});
+
+test('navigateur piloté (navigator.webdriver) : signalé à l’Api', async () => {
+  Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
+  try {
+    trackPageview('/');
+    trackEvent('add_to_cart', { slug: 'aube' });
+    const [page, event] = await Promise.all(sent().map(readBlob));
+    expect(page.automated).toBe(true);
+    expect(event.automated).toBe(true);
+  } finally {
+    Object.defineProperty(navigator, 'webdriver', { value: false, configurable: true });
+  }
+  trackPageview('/artworks/aube');
+  const last = await readBlob(sent()[2]);
+  expect(last.automated).toBeUndefined();
 });
 
 test('événements : seuls les noms prévus partent, avec le montant arrondi', async () => {
