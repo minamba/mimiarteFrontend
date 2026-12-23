@@ -5,7 +5,7 @@ import { removeFromCart, setCartQuantity } from '../../lib/actions/cartActions';
 import { quoteCart } from '../../lib/api/orderApi';
 import { getErrorMessage } from '../../lib/api/errors';
 import { mediaUrl } from '../../lib/images/media';
-import { useT } from '../../lib/i18n/I18nProvider';
+import { useLang, useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
 import { tk } from '../../lib/i18n/keys';
 import useArtworkNames from '../../lib/hooks/useArtworkNames';
@@ -17,15 +17,16 @@ import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, isMaintenance, reope
 // Panier recalculé par le serveur à chaque changement : les prix affichés sont ceux de l'offre réelle,
 // jamais un prix gardé dans le navigateur.
 export const useCartQuote = (items, country) => {
+  const lang = useLang();
   const [state, setState] = useState({ quote: null, loading: items.length > 0, error: null });
-  const signature = JSON.stringify([country ?? '', items.map((i) => [i.key, i.quantity, i.artworkId])]);
+  const signature = JSON.stringify([country ?? '', lang, items.map((i) => [i.key, i.quantity, i.artworkId])]);
 
   useEffect(() => {
     if (!items.length) { setState({ quote: null, loading: false, error: null }); return undefined; }
     let alive = true;
     setState((s) => ({ ...s, loading: true, error: null }));
     const t = setTimeout(() => {
-      quoteCart(items, country)
+      quoteCart(items, country, lang)
         .then(({ data }) => alive && setState({ quote: data, loading: false, error: null }))
         .catch((e) => alive && setState({ quote: null, loading: false, error: getErrorMessage(e) }));
     }, 150);

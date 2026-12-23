@@ -133,6 +133,12 @@ const OrderAdminDetailPage = () => {
                   <Link to={`/admin/artworks/${i.artworkId}`}><strong>{i.title}</strong></Link>
                   <small>{i.collection ? `${i.collection} · ` : ''}{i.sizeLabel} · {i.finishLabel}</small>
                   <small className="muted">Codes : {i.support} / {i.size} / {i.frame}{i.mat ? ` / ${i.mat}` : ''}</small>
+                  {i.promo && (
+                    <small className="oadmin__promo">
+                      Offre « {i.promo.name || i.promo.mention} » (n° {i.promo.offerId}) : −{formatMoney(i.promo.discountUnit)} par exemplaire,
+                      {' '}prix avant remise {formatMoney(i.promo.originalUnitPrice)}{i.promo.mention ? ` · mention client : ${i.promo.mention}` : ''}
+                    </small>
+                  )}
                 </span>
                 <span className="oadmin__qty">× {i.quantity}</span>
                 <span className="oadmin__price">{formatMoney(i.lineTotal)}</span>

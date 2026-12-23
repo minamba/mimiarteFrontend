@@ -11,6 +11,8 @@ import useBestSellers, { hasSales } from '../../lib/hooks/useBestSellers';
 import { bestSellerList, coupsDeCoeurSelection } from './showcaseData';
 import { useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
+import { useCardPromotions } from '../../lib/hooks/usePromotions';
+import { FromPrice } from '../promotions/PromoPrice';
 
 // Pages « Nos coups de cœur » et « Best-sellers » (maquette « Sélections », 19/12/2026).
 // Coups de cœur : une œuvre à l'honneur (en situation / l'œuvre seule) puis les autres coups de cœur.
@@ -65,9 +67,9 @@ export const CollectionLink = ({ work }) => {
 };
 
 export const Price = ({ work }) => {
-  const t = useT();
   const { money } = useFormat();
-  return work.fromPrice != null ? <span className="sel__price">{t('À partir de {price}', { price: money(work.fromPrice) })}</span> : null;
+  const promos = useCardPromotions();   // Admin · Promotions : une seule lecture partagée (cache 60 s)
+  return work.fromPrice != null ? <FromPrice from={work.fromPrice} promo={promos.artworks.get(work.id)} format={money} className="sel__price" /> : null;
 };
 
 // L'œuvre seule, encadrée sur un fond clair.

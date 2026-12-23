@@ -16,6 +16,8 @@ import useOverlayNav from '../lib/hooks/useOverlayNav';
 import useReveal from '../lib/hooks/useReveal';
 import { useT } from '../lib/i18n/I18nProvider';
 import { useFormat } from '../lib/i18n/format';
+import { useCardPromotions } from '../lib/hooks/usePromotions';
+import { FromPrice } from './promotions/PromoPrice';
 import { tk } from '../lib/i18n/keys';
 
 // Phrase traduite contenant {name} : le nom est mis en valeur (<em>) à sa place, quel que soit l'ordre des mots de la langue.
@@ -49,7 +51,7 @@ const HeroWall = ({ works, current }) => {
 };
 
 // Panneau « Les N œuvres » : toutes les œuvres encadrées comme sur un mur de salon ; un clic mène à l'œuvre dans la page.
-const Salon = ({ name, works, price, isFavorite, toggle, onPick, onClose }) => {
+const Salon = ({ name, works, price, promos, isFavorite, toggle, onPick, onClose }) => {
   const t = useT();
   const closeRef = useRef(null);
   useEffect(() => {
@@ -79,7 +81,7 @@ const Salon = ({ name, works, price, isFavorite, toggle, onPick, onClose }) => {
             <div className="csalon__legend">
               <button type="button" className="csalon__label" onClick={() => onPick(i)}>
                 {w.title}
-                {w.fromPrice != null && <small>{t('À partir de {price}', { price: price(w.fromPrice) })}</small>}
+                {w.fromPrice != null && <FromPrice as="small" from={w.fromPrice} promo={promos?.artworks.get(w.id)} format={price} />}
               </button>
               <FavButton slug={w.slug} title={w.title} isFavorite={isFavorite} toggle={toggle} className="csalon__fav" />
             </div>
@@ -108,6 +110,7 @@ const CollectionPage = () => {
   const t = useT();
   const { money } = useFormat();
   const price = (value) => (value == null ? null : money(value));
+  const promos = useCardPromotions();   // Admin · Promotions : prix remisé des cartes (serveur)
   const { slug } = useParams();
   const dispatch = useDispatch();
   const collections = useSelector((s) => s.collection);
@@ -199,7 +202,7 @@ const CollectionPage = () => {
           {(count > 0 || from != null) && (
             <p className="chero__meta">
               {count > 0 && <span>{count > 1 ? t('{n} œuvres', { n: count }) : t('{n} œuvre', { n: count })}</span>}
-              {from != null && <span>{t('À partir de {price}', { price: price(from) })}</span>}
+              {from != null && <FromPrice from={from} promo={raw?.id != null ? promos.collections.get(raw.id) : undefined} format={price} />}
               <span>{t('Tirages d’art')}</span>
             </p>
           )}
@@ -257,7 +260,7 @@ const CollectionPage = () => {
               <p className="ceyebrow">Studio Mimiarte</p>
               <h3 className="cwork__title">{w.title}</h3>
               {w.note && <p className="cwork__text">{w.note}</p>}
-              {w.fromPrice != null && <p className="cwork__price">{t('À partir de {price}', { price: price(w.fromPrice) })}</p>}
+              {w.fromPrice != null && <FromPrice as="p" from={w.fromPrice} promo={promos.artworks.get(w.id)} format={price} className="cwork__price" />}
               <div className="cwork__actions">
                 <Link to={`/artworks/${w.slug}`} className="cbtn cbtn--dark">{t('Voir la fiche de l’œuvre')}</Link>
                 <FavButton slug={w.slug} title={w.title} isFavorite={isFavorite} toggle={toggle} className="cround cround--fav" />
@@ -289,7 +292,7 @@ const CollectionPage = () => {
       )}
 
       {salonOpen && (
-        <Salon name={ex.name} works={works} price={price} isFavorite={isFavorite} toggle={toggle} onPick={goTo} onClose={closeSalon} />
+        <Salon name={ex.name} works={works} price={price} promos={promos} isFavorite={isFavorite} toggle={toggle} onPick={goTo} onClose={closeSalon} />
       )}
 
       {zoomed && (

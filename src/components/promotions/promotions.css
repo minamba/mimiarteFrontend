@@ -7,6 +7,9 @@
   color: var(--gold-dark, #8a6a3a); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.6;
   white-space: nowrap; vertical-align: middle;
 }
+/* Cartes des listes : même ligne, badge plus discret. */
+.promo-from .promo-price--card { display: inline-flex; gap: .4em; }
+.promo-from .promo-badge { font-size: .62rem; padding: .05em .45em; }
 .promo-countdown { margin: .5rem 0 0; font-size: .85rem; color: var(--muted, #6f6a64); }
 
 .promo-hero { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; background: #111; }

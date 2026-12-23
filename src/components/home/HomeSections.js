@@ -7,6 +7,8 @@ import useFavorites from '../../lib/hooks/useFavorites';
 import useReveal from '../../lib/hooks/useReveal';
 import { useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
+import { useCardPromotions } from '../../lib/hooks/usePromotions';
+import { FromPrice } from '../promotions/PromoPrice';
 import { tk } from '../../lib/i18n/keys';
 import galleryImage from '../../assets/login-fond.webp';
 import salonIvoire from '../../assets/rooms/salon-ivoire.webp';
@@ -41,6 +43,7 @@ const FavButton = ({ slug, title, className }) => {
 export const PrintGrid = ({ works, square = false }) => {
   const t = useT();
   const { money } = useFormat();
+  const promos = useCardPromotions();   // Admin · Promotions : prix remisé calculé par le serveur
   return (
     <ul className={`hsel__grid ${square ? 'hsel__grid--square' : ''}`}>
       {works.map((w, i) => (
@@ -51,7 +54,7 @@ export const PrintGrid = ({ works, square = false }) => {
                 alt={w.alt} loading="lazy" decoding="async" />
             </span>
             <strong className="hsel__title">{w.title}</strong>
-            {w.fromPrice != null && <small className="hsel__price">{t('À partir de {price}', { price: money(w.fromPrice) })}</small>}
+            {w.fromPrice != null && <FromPrice as="small" from={w.fromPrice} promo={promos.artworks.get(w.id)} format={money} className="hsel__price" />}
           </Link>
           <FavButton slug={w.slug} title={w.title} className="hsel__fav" />
         </li>

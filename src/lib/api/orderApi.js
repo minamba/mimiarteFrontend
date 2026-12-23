@@ -15,7 +15,9 @@ export const toCheckoutLine = (item) => ({
   quantity: item.quantity,
 });
 
-export const quoteCart = (items, country) => axios.post(`${API_BASE_URL}/api/checkout/quote`, { lines: items.map(toCheckoutLine), ...(country ? { country } : {}) });
+// country : pays de livraison choisi (frais et délai de ce pays ; absent = France).
+// lang : langue du site (mention des offres dans cette langue ; absente = français).
+export const quoteCart = (items, country, lang) => axios.post(`${API_BASE_URL}/api/checkout/quote`, { lines: items.map(toCheckoutLine), ...(country ? { country } : {}), language: lang });
 
 // Zones de livraison (pays, frais, délais, mention douane) : page « Livraison internationale ».
 export const getShippingZones = () => axios.get(`${API_BASE_URL}/api/checkout/shipping`);

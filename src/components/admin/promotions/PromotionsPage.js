@@ -67,12 +67,13 @@ const dimensions = (file) => new Promise((resolve) => {
 
 const emptyVisual = { id: null, title: '', mediaKind: 'image', texts: { fr: { alt: '', link: '' } }, startsAt: '', endsAt: '' };
 const emptyOffer = {
-  id: null, name: '', mention: '', kind: 'percent', value: '', target: 'site', targetKeys: [],
+  id: null, name: '', mention: '', mentions: { en: '', de: '' }, kind: 'percent', value: '', target: 'site', targetKeys: [],
   startsAt: '', endsAt: '', enabled: false, showCountdown: false,
 };
 
 export const offerBody = (f) => ({
-  name: f.name, mention: f.mention, kind: f.kind, value: Number(String(f.value).replace(',', '.')) || 0, target: f.target,
+  // Mention traduite (EN, DE) : vide = le français s'affiche dans cette langue.
+  name: f.name, mention: f.mention, mentions: { en: f.mentions?.en ?? '', de: f.mentions?.de ?? '' }, kind: f.kind, value: Number(String(f.value).replace(',', '.')) || 0, target: f.target,
   targetKeys: f.target === 'site' ? [] : f.targetKeys, startsAtUtc: toUtc(f.startsAt), endsAtUtc: toUtc(f.endsAt),
   enabled: f.enabled, showCountdown: f.showCountdown && Boolean(f.endsAt),
 });
@@ -143,7 +144,7 @@ const PromotionsPage = () => {
   const editOffer = (o) => {
     setPreview(null);
     setOffer(o ? {
-      id: o.id, name: o.name, mention: o.mention, kind: o.kind, value: String(o.value), target: o.target, targetKeys: o.targetKeys,
+      id: o.id, name: o.name, mention: o.mention, mentions: { en: o.mentions?.en ?? '', de: o.mentions?.de ?? '' }, kind: o.kind, value: String(o.value), target: o.target, targetKeys: o.targetKeys,
       startsAt: toInput(o.startsAtUtc), endsAt: toInput(o.endsAtUtc), enabled: o.enabled, showCountdown: o.showCountdown,
     } : { ...emptyOffer });
   };
@@ -313,6 +314,12 @@ const PromotionsPage = () => {
           <label className="promo-admin__switch"><input type="checkbox" checked={offer.enabled} onChange={(e) => setOffer({ ...offer, enabled: e.target.checked })} /> Offre allumée</label>
           <label>Nom (interne)<input required maxLength={120} value={offer.name} onChange={(e) => setOffer({ ...offer, name: e.target.value })} /></label>
           <label>Mention affichée (ex. « Offre d’hiver »)<input required maxLength={60} value={offer.mention} onChange={(e) => setOffer({ ...offer, mention: e.target.value })} /></label>
+          {[['en', 'anglais'], ['de', 'allemand']].map(([l, name]) => (
+            <label key={l}>Mention en {name} (vide = français)
+              <input maxLength={60} lang={l} value={offer.mentions?.[l] ?? ''}
+                onChange={(e) => setOffer({ ...offer, mentions: { ...offer.mentions, [l]: e.target.value } })} />
+            </label>
+          ))}
           <fieldset><legend>Remise</legend>
             <label><input type="radio" name="dkind" checked={offer.kind === 'percent'} onChange={() => setOffer({ ...offer, kind: 'percent' })} /> en %</label>
             <label><input type="radio" name="dkind" checked={offer.kind === 'amount'} onChange={() => setOffer({ ...offer, kind: 'amount' })} /> en €</label>

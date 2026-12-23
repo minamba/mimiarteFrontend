@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getArtworkPromotion, getPromotionsHome } from '../api/promotionApi';
+import { getArtworkPromotion, getCardPromotions, getPromotionsHome } from '../api/promotionApi';
 import { useLang } from '../i18n/I18nProvider';
 
 // Promotions en vigueur de l'accueil, lues une fois par langue et gardées 60 s.
@@ -13,7 +13,7 @@ const loadHome = (lang) => {
   promise.catch(() => homeCache.delete(lang));
   return promise;
 };
-export const resetPromotionsCache = () => { homeCache.clear(); artworkCache.clear(); };
+export const resetPromotionsCache = () => { homeCache.clear(); artworkCache.clear(); cardsCache.clear(); };
 
 // { known, visual, countdown } : known = réponse reçue (ou en échec : héros normal, jamais de blocage).
 export function usePromotionsHome() {
@@ -30,26 +30,54 @@ export function usePromotionsHome() {
 }
 
 const artworkCache = new Map();
-const loadArtwork = (slug) => {
-  const hit = artworkCache.get(slug);
+const loadArtwork = (slug, lang) => {
+  const key = `${lang}|${slug}`;
+  const hit = artworkCache.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.promise;
-  const promise = getArtworkPromotion(slug).then(({ data }) => data);
-  artworkCache.set(slug, { at: Date.now(), promise });
-  promise.catch(() => artworkCache.delete(slug));
+  const promise = getArtworkPromotion(slug, lang).then(({ data }) => data);
+  artworkCache.set(key, { at: Date.now(), promise });
+  promise.catch(() => artworkCache.delete(key));
   return promise;
 };
 
 // Remise de chaque combinaison d'une œuvre (null : aucune offre ou Api muette → prix normal).
 export function useArtworkPromotion(slug) {
+  const lang = useLang();
   const [promo, setPromo] = useState(null);
   useEffect(() => {
     if (!slug) return undefined;
     let alive = true;
     setPromo(null);
-    loadArtwork(slug).then((d) => alive && setPromo(d?.prices?.length ? d : null)).catch(() => alive && setPromo(null));
+    loadArtwork(slug, lang).then((d) => alive && setPromo(d?.prices?.length ? d : null)).catch(() => alive && setPromo(null));
     return () => { alive = false; };
-  }, [slug]);
+  }, [slug, lang]);
   return promo;
+}
+
+// Cartes des listes : UNE lecture par langue pour toutes les listes de la page, gardée 60 s.
+const cardsCache = new Map();
+const EMPTY_CARDS = { artworks: new Map(), collections: new Map() };
+const byId = (list) => new Map((list ?? []).map((c) => [c.id, c]));
+const loadCards = (lang) => {
+  const hit = cardsCache.get(lang);
+  if (hit && Date.now() - hit.at < TTL) return hit.promise;
+  const promise = getCardPromotions(lang).then(({ data }) => ({ artworks: byId(data?.artworks), collections: byId(data?.collections) }));
+  cardsCache.set(lang, { at: Date.now(), promise });
+  promise.catch(() => cardsCache.delete(lang));
+  return promise;
+};
+
+// { artworks: Map(id → { price, reference, mention }), collections: Map(id → …) } ; vide tant que rien n'est reçu ou en échec
+// (les cartes gardent alors leur prix normal : jamais de blocage).
+export function useCardPromotions() {
+  const lang = useLang();
+  const [cards, setCards] = useState(EMPTY_CARDS);
+  useEffect(() => {
+    let alive = true;
+    loadCards(lang).then((d) => alive && setCards(d)).catch(() => alive && setCards(EMPTY_CARDS));
+    return () => { alive = false; };
+  }, [lang]);
+  return cards;
 }
 
 // Remise de la combinaison choisie (même clé que findPrice de printOptions.js).

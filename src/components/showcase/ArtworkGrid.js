@@ -1,6 +1,8 @@
 import { Link } from '../../lib/i18n/router';
 import { useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
+import { useCardPromotions } from '../../lib/hooks/usePromotions';
+import { FromPrice } from '../promotions/PromoPrice';
 import ArtImage from '../ArtImage';
 import { cardSizes } from '../../lib/images/media';
 
@@ -9,6 +11,7 @@ import { cardSizes } from '../../lib/images/media';
 const ArtworkGrid = ({ works, badge, label }) => {
   const t = useT();
   const { money } = useFormat();
+  const promos = useCardPromotions();   // Admin · Promotions : prix remisé calculé par le serveur
   return (
     <ul className="cpage__grid" aria-label={label ?? t('Œuvres')}>
       {works.map((w, i) => (
@@ -23,7 +26,7 @@ const ArtworkGrid = ({ works, badge, label }) => {
               {w.collection
                 ? <span className="artcard__tech">{t('Collection {name}', { name: w.collection })}</span>
                 : <span className="artcard__tech">{t(w.technique)}</span>}
-              {w.fromPrice != null && <span className="artcard__price">{t('À partir de {price}', { price: money(w.fromPrice) })}</span>}
+              {w.fromPrice != null && <FromPrice from={w.fromPrice} promo={promos.artworks.get(w.id)} format={money} className="artcard__price" />}
             </span>
           </Link>
         </li>

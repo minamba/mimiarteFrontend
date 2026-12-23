@@ -10,7 +10,10 @@ const admin = `${API_BASE_URL}/api/admin/promotions`;
 //   countdown: { mention, endsAt } | null, offers: [{ id, mention, target, targetKeys }] }
 export const getPromotionsHome = (lang) => axios.get(`${pub}/home`, { params: { lang } });
 // { mention, endsAt, prices: [{ support, size, frame, mat, original, price, reference, mention }] }
-export const getArtworkPromotion = (slug) => axios.get(`${pub}/artworks/${encodeURIComponent(slug)}`);
+export const getArtworkPromotion = (slug, lang) => axios.get(`${pub}/artworks/${encodeURIComponent(slug)}`, { params: { lang } });
+// Cartes des listes : { artworks: [{ id, price, reference, mention }], collections: [{ id, price, reference, mention }] }
+// (seulement ce qu'une offre en vigueur touche ; reference = prix barré légal, null = mention seule).
+export const getCardPromotions = (lang) => axios.get(`${pub}/cards`, { params: { lang } });
 
 export const getAdminPromotions = () => axios.get(admin);
 export const createPromoVisual = (form) => axios.post(`${admin}/visuals`, form);
