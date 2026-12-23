@@ -182,6 +182,8 @@ test('CSS : bandeau cookies du téléphone ≤ 25 % de l’écran, en bas, « Re
   expect(mobile).toMatch(/max-height: 25vh; max-height: 25dvh;/);
   expect(mobile).toMatch(/bottom: 0;/);
   expect(mobile).toMatch(/\.cookies__actions \{ grid-template-columns: 1fr 1fr;/);
+  // Interligne serré sur le bloc du message (pas seulement sur le texte en ligne) : « En savoir plus » visible à 360 × 640.
+  expect(mobile).toMatch(/\.cookies__msg \{[^}]*line-height: 1\.4;/);
   // Plus de règle qui empile les deux boutons sur téléphone (ancienne version : 1fr, bandeau ≈ moitié de l'écran).
   expect(css).not.toMatch(/@media \(max-width: 480px\) \{\s*\.cookies/);
 });

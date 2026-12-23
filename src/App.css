@@ -4793,7 +4793,9 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
     display: flex; flex-direction: column; overflow: hidden;
   }
   /* Petit écran : le message défile dans le bandeau, « Refuser » / « Accepter » ne sortent jamais du cadre. */
-  .cookies__msg { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  /* Interligne posé sur le bloc lui-même : sinon chaque ligne garde celle du corps (1rem × 1,6 ≈ 26 px) et, à 360 × 640,
+     « En savoir plus » était à moitié caché (remarque d'Omar, 23/12). */
+  .cookies__msg { flex: 0 1 auto; min-height: 0; overflow-y: auto; font-size: 0.76rem; line-height: 1.4; }
   .cookies__actions { flex: none; }
   .cookies.is-customizing { display: block; overflow-y: auto; max-height: 85vh; max-height: 85dvh; }
   .cookies__title { display: inline; margin: 0 6px 0 0; font-size: 1rem; }
