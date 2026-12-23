@@ -206,7 +206,7 @@ const cgv = {
             adjuntando fotografías: la obra será reimpresa o reembolsada.
           </p>
           <p>
-            Devoluciones desde el extranjero: se aplica el mismo procedimiento sea cual sea el país de entrega (fotos en un plazo de 48 horas y, después, reimpresión o reembolso). Una devolución solo se efectúa con nuestro acuerdo previo; los gastos de una devolución que solicitemos corren de nuestra cuenta.
+            Devoluciones desde el extranjero: se aplica el mismo procedimiento sea cual sea el país de entrega (fotos en un plazo de 48 horas y, después, reimpresión o reembolso). En caso de paquete dañado o de obra no conforme, la reimpresión o el reembolso se realiza sin ningún gasto para el cliente, sea cual sea el país (artículo L217-11 del Código de Consumo francés); si solicitamos la devolución de la obra, facilitamos la etiqueta.
           </p>
         </>
       ),

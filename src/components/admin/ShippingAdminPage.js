@@ -43,7 +43,7 @@ export const NonEuRuleForm = ({ defaults, onSaved }) => {
       <input aria-label="Marge hors UE" inputMode="decimal" size={5} value={value} onChange={(e) => setValue(e.target.value)} />
       <input aria-label="Arrondi hors UE (€)" inputMode="decimal" size={4} value={round} onChange={(e) => setRound(e.target.value)} />
       <button type="submit">Appliquer à toutes les lignes hors UE</button>
-      <small> Par défaut : coût + 20 % (port facturé TTC par Printumo, TVA non récupérée), arrondi à l’euro supérieur.</small>
+      <small> Par défaut : coût HT + 20 %, puis TVA sur le port (taux des réglages de prix), arrondi à l’euro supérieur.</small>
       {result && <p role="status">{result}</p>}
       {error && <p className="alert alert--error" role="alert">{error}</p>}
     </form>
@@ -170,8 +170,10 @@ const ShippingAdminPage = () => {
     <section className="admin-page shipping-admin">
       <h1>Livraison</h1>
       <p>
-        Prix client = coût Printumo + règle. Dans l’Union européenne et à Monaco, la règle par défaut est « Offerte ».
-        Un prix saisi à la main devient la règle de la ligne (la marge est gardée quand le coût change).
+        Prix client TTC = (coût Printumo HT + règle) + TVA sur le port (taux des réglages de prix). Dans l’Union européenne et
+        à Monaco, la règle par défaut est « Offerte » (0 €, le coût reste affiché). Un prix saisi à la main est TTC et devient la
+        règle de la ligne (la marge HT est gardée quand le coût change). Taille vendue absente des grilles Printumo (A6 et
+        40 × 40 papier, toile 60 × 45 au 23/12) : aucun tarif, offerte dans l’UE et à Monaco, non livrable ailleurs.
         Un tarif par taille vendue (toile, toile encadrée, papier roulé, papier encadré), lu dans les grilles Printumo.
         Baisse de plus de {data?.maxDecreasePercent ?? 50} % ou coût à 0 € = « à valider ». Mise à jour automatique chaque
         lundi à 06:00 : en plus, hausse de plus de {data?.maxAutoIncreasePercent ?? 20} %, pays ou taille nouveau ou retiré = « à valider ».

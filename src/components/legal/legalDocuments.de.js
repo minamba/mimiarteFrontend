@@ -207,7 +207,7 @@ const cgv = {
             von 48 Stunden mit Fotos zu schreiben: Das Werk wird dann neu gedruckt oder erstattet.
           </p>
           <p>
-            Rücksendungen aus dem Ausland: Unabhängig vom Lieferland gilt dasselbe Verfahren (Fotos innerhalb von 48 Stunden, danach Neudruck oder Erstattung). Eine Rücksendung erfolgt nur nach unserer vorherigen Zustimmung; die Kosten einer von uns verlangten Rücksendung tragen wir.
+            Rücksendungen aus dem Ausland: Unabhängig vom Lieferland gilt dasselbe Verfahren (Fotos innerhalb von 48 Stunden, danach Neudruck oder Erstattung). Bei einem beschädigten Paket oder einem nicht vertragsgemäßen Werk erfolgen Neudruck oder Erstattung ohne jegliche Kosten für den Kunden, unabhängig vom Land (Art. L217-11 des französischen Verbrauchergesetzbuchs (Code de la consommation)); wenn wir die Rücksendung des Werks verlangen, stellen wir das Versandetikett zur Verfügung.
           </p>
         </>
       ),

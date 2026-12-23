@@ -201,7 +201,7 @@ const cgv = {
             l’œuvre sera réimprimée ou remboursée.
           </p>
           <p>
-            Retours depuis l’étranger : la même procédure s’applique quel que soit le pays de livraison (photos sous 48 heures, puis réimpression ou remboursement). Un retour n’est effectué qu’avec notre accord préalable ; les frais d’un retour que nous demandons sont à notre charge.
+            Retours depuis l’étranger : la même procédure s’applique quel que soit le pays de livraison (photos sous 48 heures, puis réimpression ou remboursement). Pour un colis endommagé ou une œuvre non conforme, la réimpression ou le remboursement se fait sans aucun frais pour le client, quel que soit le pays (article L217-11 du Code de la consommation) ; si nous demandons le retour de l’œuvre, nous fournissons l’étiquette.
           </p>
         </>
       ),

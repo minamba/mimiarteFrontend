@@ -203,7 +203,7 @@ const cgv = {
             l’opera sarà ristampata o rimborsata.
           </p>
           <p>
-            Resi dall’estero: si applica la stessa procedura qualunque sia il paese di consegna (foto entro 48 ore, poi ristampa o rimborso). Un reso avviene solo con il nostro accordo preventivo; le spese di un reso da noi richiesto sono a nostro carico.
+            Resi dall’estero: si applica la stessa procedura qualunque sia il paese di consegna (foto entro 48 ore, poi ristampa o rimborso). In caso di pacco danneggiato o di opera non conforme, la ristampa o il rimborso avviene senza alcuna spesa per il cliente, qualunque sia il paese (articolo L217-11 del Codice del consumo francese); se chiediamo la restituzione dell’opera, forniamo l’etichetta.
           </p>
         </>
       ),

@@ -199,7 +199,7 @@ const cgv = {
             photos: the work will be reprinted or refunded.
           </p>
           <p>
-            Returns from abroad: the same procedure applies whatever the delivery country (photos within 48 hours, then reprint or refund). A return is only made with our prior agreement; the costs of a return that we request are borne by us.
+            Returns from abroad: the same procedure applies whatever the delivery country (photos within 48 hours, then reprint or refund). For a damaged parcel or a non-conforming work, the reprint or refund is made at no cost whatsoever to the customer, whatever the country (Article L217-11 of the French Consumer Code); if we ask for the work to be returned, we provide the label.
           </p>
         </>
       ),
