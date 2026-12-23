@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
+// lazy = React.lazy + un seul rechargement de la page si un morceau a disparu après une MEP (ChunkLoadError).
+import lazy from '../../lib/lazyWithReload';
 import RoomCss from './RoomCss';
 import { supportsWebGL } from './webgl';
 import { useT } from '../../lib/i18n/I18nProvider';
