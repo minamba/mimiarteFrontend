@@ -1078,5 +1078,16 @@
   "Voir l’œuvre": "查看作品",
   "Cliquez pour agrandir": "点击放大",
   "Touchez pour agrandir": "轻触放大",
-  "Informations sur l’œuvre": "作品信息"
+  "Informations sur l’œuvre": "作品信息",
+  "{min} à {max} jours ouvrés": "{min}至{max}个工作日",
+  "+ {amount} par exemplaire supplémentaire": "每增加一件 + {amount}",
+  "Code postal invalide pour ce pays.": "该国家/地区的邮政编码无效。",
+  "Délai": "时效",
+  "Délais indicatifs après expédition, fabrication en plus.": "时效为发货后的参考时间，另需加上制作时间。",
+  "Droits de douane et taxes locales éventuels à la charge du destinataire.": "如有关税及当地税费，由收件人承担。",
+  "En France. Autres pays : frais et délai à l’étape suivante.": "限法国。其他国家/地区：运费和时效见下一步。",
+  "Frais": "运费",
+  "Frais et délais de livraison": "运费与配送时效",
+  "Livraison estimée : {delay} après expédition.": "预计送达：发货后{delay}。",
+  "Une erreur est survenue. Réessayez dans un instant.": "出现错误，请稍后重试。"
 }

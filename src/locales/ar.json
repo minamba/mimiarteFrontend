@@ -1078,5 +1078,16 @@
   "Voir l’œuvre": "عرض العمل",
   "Cliquez pour agrandir": "انقر للتكبير",
   "Touchez pour agrandir": "المس للتكبير",
-  "Informations sur l’œuvre": "معلومات عن العمل"
+  "Informations sur l’œuvre": "معلومات عن العمل",
+  "{min} à {max} jours ouvrés": "من {min} إلى {max} أيام عمل",
+  "+ {amount} par exemplaire supplémentaire": "+ {amount} لكل نسخة إضافية",
+  "Code postal invalide pour ce pays.": "الرمز البريدي غير صالح لهذا البلد.",
+  "Délai": "المدة",
+  "Délais indicatifs après expédition, fabrication en plus.": "مدد تقريبية بعد الشحن، تُضاف إليها مدة التصنيع.",
+  "Droits de douane et taxes locales éventuels à la charge du destinataire.": "الرسوم الجمركية والضرائب المحلية المحتملة على عاتق المستلم.",
+  "En France. Autres pays : frais et délai à l’étape suivante.": "داخل فرنسا. البلدان الأخرى: التكلفة والمدة في الخطوة التالية.",
+  "Frais": "التكلفة",
+  "Frais et délais de livraison": "تكاليف ومدد التوصيل",
+  "Livraison estimée : {delay} après expédition.": "التوصيل المتوقع: {delay} بعد الشحن.",
+  "Une erreur est survenue. Réessayez dans un instant.": "حدث خطأ. أعد المحاولة بعد لحظات."
 }

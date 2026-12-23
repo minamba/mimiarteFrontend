@@ -17,6 +17,9 @@ export const toCheckoutLine = (item) => ({
 
 export const quoteCart = (items) => axios.post(`${API_BASE_URL}/api/checkout/quote`, { lines: items.map(toCheckoutLine) });
 
+// Zones de livraison (pays, frais, délais, mention douane) : page « Livraison internationale ».
+export const getShippingZones = () => axios.get(`${API_BASE_URL}/api/checkout/shipping`);
+
 // data : { lines, email, firstName, lastName, phone, acceptTerms,
 //          shippingAddressId | shippingAddress { label, firstName, lastName, company, line1, line2, postalCode, city, country, phone }, saveShippingAddress,
 //          billingSameAsShipping, useAccountBilling, billingAddress, saveBillingAddress }

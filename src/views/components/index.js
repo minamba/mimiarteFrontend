@@ -50,6 +50,7 @@ import AddressesPage from '../../components/account/AddressesPage';
 import OrdersPage from '../../components/account/OrdersPage';
 import OrderDetailPage from '../../components/account/OrderDetailPage';
 import CartPage from '../../components/cart/CartPage';
+import ShippingInfoPage from '../../components/shipping/ShippingInfoPage';
 import CheckoutPage from '../../components/checkout/CheckoutPage';
 import { CheckoutDonePage, CheckoutCancelledPage, TestPaymentPage } from '../../components/checkout/CheckoutResultPages';
 import TrackOrderPage from '../../components/orders/TrackOrderPage';
@@ -164,6 +165,7 @@ const publicRoutes = (key) => [
       <Route path="about" element={<ComingSoon title={tk('À propos')} />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="cart" element={<CartPage />} />
+      <Route path="livraison" element={<ShippingInfoPage />} />
       <Route path="commande" element={<CheckoutPage />} />
       <Route path="commande/merci" element={<CheckoutDonePage />} />
       <Route path="commande/annulee" element={<CheckoutCancelledPage />} />

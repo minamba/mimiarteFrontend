@@ -17,6 +17,7 @@ import { ApproxPrice } from '../common/ApproxPrice';
 import { getAddresses } from '../../lib/api/accountApi';
 import { closedText, useCartQuote } from '../cart/CartPage';
 import AddressForm from '../addresses/AddressForm';
+import { DUTIES_TEXT, delayText, shippingFee, zoneFor } from '../shipping/shipping';
 import { EMPTY_ADDRESS, addressName, isShippable, isValidPhone, oneLine, toPayload, validateAddress } from '../addresses/addressRules';
 
 const EMPTY = { email: '', firstName: '', lastName: '', phone: '' };
@@ -110,6 +111,12 @@ const CheckoutPage = () => {
   const accountBilling = book && !book.billingSameAsShipping ? book.billing : null;
   const typedBilling = !billingSame && (!accountBilling || billingChoice === NEW);
   const contactName = { firstName: form.firstName, lastName: form.lastName };
+  // Livraison du pays choisi (affichage ; le serveur recalcule les frais à la commande).
+  const shipCountry = shippingChoice === NEW ? shipping.country : carnet.find((a) => String(a.id) === shippingChoice)?.country;
+  const shipZone = zoneFor(quote?.shippingZones, shipCountry);
+  const shipItems = (quote?.lines ?? []).filter((l) => l.available).reduce((n, l) => n + (l.quantity || 0), 0);
+  const shipFee = quote?.shippingZones ? shippingFee(quote.shippingZones, shipCountry, shipItems) : 0;
+  const total = quote ? Math.round((quote.subtotal + (shipFee ?? 0)) * 100) / 100 : null;
 
   // Adresses envoyées au serveur (qui revérifie tout : appartenance au carnet, pays livré, champs).
   const addressPayload = () => {
@@ -325,9 +332,17 @@ const CheckoutPage = () => {
             ))}
           </ul>
           <dl className="cart__sums">
-            <div><dt>{t('Livraison')}</dt><dd>{t('Offerte')}</dd></div>
-            <div className="cart__total"><dt>{t('Total')}</dt><dd>{quote ? money(quote.total) : '…'}{quote && <ApproxPrice value={quote.total} />}</dd></div>
+            <div><dt>{t('Livraison')}</dt><dd className={shipFee ? '' : 'cartcard__free'}>{shipFee == null ? '—' : shipFee > 0 ? money(shipFee) : t('Offerte')}</dd></div>
+            <div className="cart__total"><dt>{t('Total')}</dt><dd>{quote ? money(total) : '…'}{quote && <ApproxPrice value={total} />}</dd></div>
           </dl>
+          {shipZone && (
+            <p className="cart__vat checkout__delay">
+              {t('Livraison estimée : {delay} après expédition.', { delay: delayText(shipZone, t) })}{' '}
+              <Link to="/livraison" target="_blank">{t('Livraison internationale')}</Link>
+            </p>
+          )}
+          {shipZone?.dutiesNotice && <p className="alert checkout__duties" role="note">{t(DUTIES_TEXT)}</p>}
+          {quote?.shippingZones && shipCountry && !shipZone && <p className="alert alert--error" role="alert">{t('Nous ne livrons pas encore dans ce pays.')}</p>}
           {quote?.vatNotice && <p className="cart__vat">{t(quote.vatNotice)}</p>}
 
           <label className="checkout__terms">

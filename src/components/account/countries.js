@@ -23,6 +23,18 @@ export const COUNTRIES = [
   ['GB', tk('Royaume-Uni')],
   ['US', tk('États-Unis')],
   ['CA', tk('Canada')],
+  ['AU', tk('Australie')],
+  ['BG', tk('Bulgarie')],
+  ['CY', tk('Chypre')],
+  ['HR', tk('Croatie')],
+  ['EE', tk('Estonie')],
+  ['HU', tk('Hongrie')],
+  ['LV', tk('Lettonie')],
+  ['LT', tk('Lituanie')],
+  ['RO', tk('Roumanie')],
+  ['SK', tk('Slovaquie')],
+  ['SI', tk('Slovénie')],
+  ['CZ', tk('Tchéquie')],
 ];
 
 // t (facultatif) : traduction du nom (useT() dans un composant).

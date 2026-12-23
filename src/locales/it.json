@@ -1078,5 +1078,16 @@
   "Voir l’œuvre": "Vedi l’opera",
   "Cliquez pour agrandir": "Clicca per ingrandire",
   "Touchez pour agrandir": "Tocca per ingrandire",
-  "Informations sur l’œuvre": "Informazioni sull’opera"
+  "Informations sur l’œuvre": "Informazioni sull’opera",
+  "{min} à {max} jours ouvrés": "{min}-{max} giorni lavorativi",
+  "+ {amount} par exemplaire supplémentaire": "+ {amount} per ogni esemplare aggiuntivo",
+  "Code postal invalide pour ce pays.": "Codice postale non valido per questo paese.",
+  "Délai": "Tempi",
+  "Délais indicatifs après expédition, fabrication en plus.": "Tempi indicativi dalla spedizione, produzione esclusa.",
+  "Droits de douane et taxes locales éventuels à la charge du destinataire.": "Eventuali dazi doganali e tasse locali sono a carico del destinatario.",
+  "En France. Autres pays : frais et délai à l’étape suivante.": "In Francia. Altri paesi: costi e tempi al passaggio successivo.",
+  "Frais": "Costi",
+  "Frais et délais de livraison": "Costi e tempi di consegna",
+  "Livraison estimée : {delay} après expédition.": "Consegna stimata: {delay} dalla spedizione.",
+  "Une erreur est survenue. Réessayez dans un instant.": "Si è verificato un errore. Riprova tra un istante."
 }

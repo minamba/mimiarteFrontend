@@ -10,6 +10,16 @@ export const EMPTY_ADDRESS = {
 
 const KNOWN = new Set(COUNTRIES.map(([code]) => code));
 
+// Format du code postal des pays livrés (miroir de AddressRules.CheckPostalCode côté serveur).
+const POSTAL_FORMATS = {
+  MC: /^980\d{2}$/, DE: /^\d{5}$/, ES: /^\d{5}$/, IT: /^\d{5}$/, FI: /^\d{5}$/, EE: /^\d{5}$/, HR: /^\d{5}$/,
+  BE: /^\d{4}$/, LU: /^(L-?)?\d{4}$/, AT: /^\d{4}$/, CH: /^\d{4}$/, DK: /^\d{4}$/, NO: /^\d{4}$/, BG: /^\d{4}$/,
+  CY: /^\d{4}$/, HU: /^\d{4}$/, SI: /^\d{4}$/, AU: /^\d{4}$/, NL: /^\d{4} ?[A-Z]{2}$/, PL: /^\d{2}-?\d{3}$/,
+  PT: /^\d{4}-?\d{3}$/, SE: /^\d{3} ?\d{2}$/, CZ: /^\d{3} ?\d{2}$/, SK: /^\d{3} ?\d{2}$/, GR: /^\d{3} ?\d{2}$/,
+  RO: /^\d{6}$/, LT: /^(LT-?)?\d{5}$/, LV: /^(LV-?)?\d{4}$/, IE: /^[A-Z]\d[0-9W] ?[A-Z0-9]{4}$/,
+  GB: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/, US: /^\d{5}(-\d{4})?$/, CA: /^[A-Z]\d[A-Z] ?\d[A-Z]\d$/,
+};
+
 // Adresse reçue de l'API → valeurs du formulaire (jamais de null dans un champ contrôlé).
 export const toForm = (a) => Object.keys(EMPTY_ADDRESS).reduce(
   (acc, k) => ({ ...acc, [k]: a?.[k] ?? EMPTY_ADDRESS[k] }),
@@ -37,6 +47,8 @@ export const validateAddress = (form, { requireName = true } = {}) => {
   if (!v('country')) return tk('Choisissez le pays.');
   if (!KNOWN.has(v('country').toUpperCase())) return tk('Ce pays n’est pas proposé.');
   if (v('country').toUpperCase() === 'FR' && !/^\d{5}$/.test(v('postalCode'))) return tk('Code postal invalide (5 chiffres en France).');
+  const format = POSTAL_FORMATS[v('country').toUpperCase()];
+  if (format && !format.test(v('postalCode').toUpperCase())) return tk('Code postal invalide pour ce pays.');
   if (v('phone') && !/^\+?[0-9 ().-]{6,30}$/.test(v('phone'))) return tk('Le numéro de téléphone n’est pas valide.');
   return null;
 };

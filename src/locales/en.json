@@ -1078,5 +1078,16 @@
   "Voir l’œuvre": "View artwork",
   "Cliquez pour agrandir": "Click to enlarge",
   "Touchez pour agrandir": "Tap to enlarge",
-  "Informations sur l’œuvre": "About this artwork"
+  "Informations sur l’œuvre": "About this artwork",
+  "{min} à {max} jours ouvrés": "{min} to {max} business days",
+  "+ {amount} par exemplaire supplémentaire": "+ {amount} per additional item",
+  "Code postal invalide pour ce pays.": "Invalid postcode for this country.",
+  "Délai": "Delivery time",
+  "Délais indicatifs après expédition, fabrication en plus.": "Indicative times after dispatch; production time comes on top.",
+  "Droits de douane et taxes locales éventuels à la charge du destinataire.": "Any customs duties and local taxes are payable by the recipient.",
+  "En France. Autres pays : frais et délai à l’étape suivante.": "In France. Other countries: cost and delivery time at the next step.",
+  "Frais": "Cost",
+  "Frais et délais de livraison": "Delivery costs and times",
+  "Livraison estimée : {delay} après expédition.": "Estimated delivery: {delay} after dispatch.",
+  "Une erreur est survenue. Réessayez dans un instant.": "Something went wrong. Please try again in a moment."
 }

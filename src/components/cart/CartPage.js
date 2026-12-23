@@ -141,6 +141,10 @@ const CartPage = () => {
           <div><dt>{t('Livraison')}</dt>
             <dd className={quote && quote.shipping > 0 ? '' : 'cartcard__free'}>{quote && quote.shipping > 0 ? money(quote.shipping) : t('Offerte')}</dd>
           </div>
+          {/* Panier sans adresse : France (offerte). Autres pays : frais et délais affichés à la commande, avant le paiement. */}
+          <div className="cartcard__intl"><dt className="sr-only">{t('Livraison internationale')}</dt>
+            <dd><small>{t('En France. Autres pays : frais et délai à l’étape suivante.')}{' '}<Link to="/livraison">{t('Livraison internationale')}</Link></small></dd>
+          </div>
         </dl>
         <div className="cartcard__total">
           <span>{t('Total')}</span>
