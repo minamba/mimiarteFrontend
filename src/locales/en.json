@@ -1,6 +1,8 @@
 {
   ", puis revenez à votre commande.": ", then return to your order.",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.": ", within {days} working days. Negative reviews are published just like the others. A review is only rejected if it contains abusive language, personal data, off-topic content or content unrelated to the purchase, advertising or unlawful content; its author is informed of the reason.",
+  "+ Ajouter un complément d’adresse": "+ Add address line 2",
+  "+ Ajouter une société ou un complément d’adresse": "+ Add a company or address line 2",
   "Délais de fabrication et de livraison": "Production and delivery times",
   "Imprimé à la commande, expédié sous 1 à 3 jours ouvrés": "Printed to order, shipped within 1 to 3 business days",
   "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "the public sees the ‘Back soon’ page. You can see the site because you are signed in to the admin.",

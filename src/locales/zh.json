@@ -1,6 +1,8 @@
 {
   ", puis revenez à votre commande.": "，然后返回您的订单。",
   ", sous {days} jours ouvrés. Les avis négatifs sont publiés comme les autres. Un avis n’est refusé que s’il contient des propos injurieux, des données personnelles, un contenu hors sujet ou sans rapport avec l’achat, de la publicité ou un contenu illicite ; son auteur est informé du motif.": "，将在 {days} 个工作日内完成审核。负面评价与其他评价一样予以发布。仅当评价含有侮辱性言辞、个人信息、离题或与购买无关的内容、广告或违法内容时才会被拒绝；我们会告知作者拒绝原因。",
+  "+ Ajouter un complément d’adresse": "+ 添加补充地址",
+  "+ Ajouter une société ou un complément d’adresse": "+ 添加公司或补充地址",
   "Délais de fabrication et de livraison": "制作与配送时间",
   "Imprimé à la commande, expédié sous 1 à 3 jours ouvrés": "按订单打印，1 至 3 个工作日内发货",
   "le public voit la page « Bientôt de retour ». Vous le voyez car vous êtes connecté à l’admin.": "公众看到的是「即将回归」页面。您能看到本站，是因为您已登录管理后台。",

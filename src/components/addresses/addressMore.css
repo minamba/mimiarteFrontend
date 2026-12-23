@@ -1,0 +1,3 @@
+/* Paiement : lien « + Ajouter une société ou un complément d'adresse » (champs facultatifs repliés). */
+.addr__more { justify-self: start; background: none; border: 0; padding: 0.2rem 0; color: var(--gold, #a58a58); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.addr__more:disabled { opacity: 0.5; cursor: default; }

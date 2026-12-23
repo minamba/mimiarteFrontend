@@ -100,6 +100,9 @@ test('client connecté : nouvelle adresse enregistrée dans le carnet et factura
   fireEvent.click(screen.getByRole('checkbox', { name: 'Identique à l’adresse de livraison' }));
   const billingBlock = screen.getByRole('group', { name: 'Adresse de facturation' });
   expect(within(billingBlock).getByLabelText('Nom')).toHaveValue('Essai');   // nom des coordonnées proposé
+  // Société et complément repliés au paiement (audit conversion du 23/12/2026) : un clic les ouvre.
+  expect(within(billingBlock).queryByLabelText(/Société/)).toBeNull();
+  fireEvent.click(within(billingBlock).getByRole('button', { name: '+ Ajouter une société ou un complément d’adresse' }));
   fireEvent.change(within(billingBlock).getByLabelText(/Société/), { target: { value: 'Atelier Essai' } });
   fireEvent.change(within(billingBlock).getByLabelText('Adresse'), { target: { value: '5 quai Sud' } });
   fireEvent.change(within(billingBlock).getByLabelText('Code postal'), { target: { value: '69002' } });
@@ -126,6 +129,13 @@ test('invité : saisie de l’adresse, refus d’un code postal français invali
   fireEvent.change(screen.getByLabelText('Code postal'), { target: { value: '750' } });
   fireEvent.change(screen.getByLabelText('Ville'), { target: { value: 'Paris' } });
   expect(screen.queryByRole('checkbox', { name: 'Enregistrer dans mes adresses' })).not.toBeInTheDocument();
+  // Formulaire court : société et complément repliés, champs remplissables automatiquement (autocomplete).
+  expect(screen.queryByLabelText(/Société/)).toBeNull();
+  expect(screen.queryByLabelText(/Complément/)).toBeNull();
+  expect(screen.getByLabelText('E-mail')).toHaveAttribute('autocomplete', 'email');
+  expect(screen.getByLabelText(/^Téléphone/)).toHaveAttribute('autocomplete', 'tel');
+  expect(screen.getByLabelText('Code postal')).toHaveAttribute('autocomplete', 'postal-code');
+  expect(screen.getByLabelText('Ville')).toHaveAttribute('autocomplete', 'address-level2');
 
   fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
   expect(await screen.findByText('Adresse de livraison : code postal invalide (5 chiffres en France).')).toBeInTheDocument();
@@ -205,4 +215,15 @@ test('le bouton « Payer » reste grisé tant que les conditions générales de 
   expect(screen.getByText('Acceptez les conditions générales de vente pour continuer.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
   await waitFor(() => expect(button).toBeEnabled());
+});
+
+test('paiement : « Société » et « Complément » repliés s’ouvrent d’un clic et partent avec l’adresse', async () => {
+  renderCheckout(false);
+  const shippingBlock = screen.getByRole('group', { name: 'Adresse de livraison' });
+  fireEvent.click(within(shippingBlock).getByRole('button', { name: '+ Ajouter une société ou un complément d’adresse' }));
+  expect(within(shippingBlock).getByLabelText(/Société/)).toHaveAttribute('autocomplete', 'organization');
+  fireEvent.change(within(shippingBlock).getByLabelText(/Complément/), { target: { value: 'Bât. B' } });
+  expect(within(shippingBlock).queryByRole('button', { name: /Ajouter une société/ })).toBeNull();
+  expect(within(shippingBlock).getByLabelText(/Complément/)).toHaveAttribute('autocomplete', 'address-line2');
+  expect(within(shippingBlock).getByLabelText(/Complément/)).toHaveValue('Bât. B');
 });

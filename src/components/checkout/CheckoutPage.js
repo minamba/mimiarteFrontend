@@ -281,7 +281,7 @@ const CheckoutPage = () => {
             )}
             {shippingChoice === NEW && (
               <>
-                <AddressForm variant="checkout" value={shipping} onChange={typeShipping} countries={countries}
+                <AddressForm variant="checkout" value={shipping} onChange={typeShipping} countries={countries} collapseOptional
                   withName={false} withPhone={false} />
                 {signedIn && (
                   <label className="check checkout__field--full">
@@ -317,7 +317,7 @@ const CheckoutPage = () => {
             )}
             {typedBilling && (
               <>
-                <AddressForm variant="checkout" value={billing} onChange={setBilling} withPhone={false} />
+                <AddressForm variant="checkout" value={billing} onChange={setBilling} withPhone={false} collapseOptional />
                 {signedIn && (
                   <label className="check checkout__field--full">
                     <input type="checkbox" checked={saveBilling} onChange={(e) => setSaveBilling(e.target.checked)} />
