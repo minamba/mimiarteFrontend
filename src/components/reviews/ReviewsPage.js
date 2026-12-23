@@ -21,6 +21,9 @@ export const ReviewSummary = ({ summary, active, onPick }) => {
   const formatRating = useFormatRating();
   const starsText = useStarsText();
   const total = summary?.count ?? 0;
+  // Aucun avis publié : pas de « 0,0/5 · 0 avis vérifié » en grand (audit conversion du 23/12/2026). La page dit déjà,
+  // sobrement, que les premiers avis apparaîtront après relecture. Jamais de note ni d'avis inventés.
+  if (!total) return null;
   return (
     <div className="rv-summary">
       <div className="rv-summary__score">

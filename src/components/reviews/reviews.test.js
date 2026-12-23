@@ -231,6 +231,18 @@ test('page publique : aucun avis', async () => {
   getReviews.mockResolvedValue({ data: page([], { summary: { average: 0, count: 0, distribution: [] } }) });
   renderPublic();
   expect(await screen.findByText('Aucun avis publié pour le moment.')).toBeInTheDocument();
+  // Audit conversion (23/12/2026) : pas de « 0,0/5 · 0 avis vérifié » en grand, ni étoiles vides, ni barres à 0.
+  expect(screen.queryByText(/0[,.]0/)).toBeNull();
+  expect(screen.queryByText('/5')).toBeNull();
+  expect(screen.queryByText(/avis vérifiés?$/)).toBeNull();
+  expect(screen.queryByRole('list', { name: 'Répartition des notes' })).toBeNull();
+});
+
+test('page publique : avec de vrais avis, la note et le nombre restent affichés', async () => {
+  getReviews.mockResolvedValue({ data: page([review()], { summary: { average: 5, count: 1, distribution: [{ stars: 5, count: 1 }] } }) });
+  renderPublic();
+  expect(await screen.findByText('1 avis vérifié')).toBeInTheDocument();
+  expect(screen.getByText('/5')).toBeInTheDocument();
 });
 
 // ================================================================ page produit
