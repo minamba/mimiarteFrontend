@@ -585,6 +585,7 @@
   "Lituanie",
   "Livraison",
   "Livraison du {date}",
+  "Livraison en {min} à {max} jours ouvrés",
   "Livraison en 3 à 8 jours ouvrés dans l’UE",
   "Livraison estimée : {delay} après expédition.",
   "Livraison et retours",
