@@ -172,6 +172,11 @@ export const ModelRoom = ({ artwork, room, wall, format, light = 1, sceneRef, fr
   const total = 100 + extra;
   const ratio = ROOM_RATIO * (100 / total);
   const photo = room.photos[wall.id];
+  // Photos de la pièce : celle du mur choisi, puis chaque couleur déjà montrée (fondu entre deux couleurs). Avant, les
+  // 5 couleurs étaient dans la page dès l'arrivée : superposées au même endroit, « lazy » ne les retenait pas et la fiche
+  // téléchargeait 15 photos (≈ 1,5 Mo sur mobile) pour 3 affichées (audit conversion du 23/12/2026).
+  const [shownWalls, setShownWalls] = useState(() => [wall.id]);
+  useEffect(() => { setShownWalls((list) => (list.includes(wall.id) ? list : [...list, wall.id])); }, [wall.id]);
 
   return (
     <div className={`situ__scene situ__scene--photo ${zoom ? 'is-zoomable' : ''} ${zoom?.zoomed ? 'is-zoomed' : ''}`} ref={sceneRef}
@@ -184,7 +189,7 @@ export const ModelRoom = ({ artwork, room, wall, format, light = 1, sceneRef, fr
         </div>
       )}
       <div className={`situ__photo ${extra > 0 ? 'is-extended' : ''}`} style={{ height: `${(100 / total) * 100}%` }}>
-        {WALLS.map((wl) => (
+        {WALLS.filter((wl) => wl.id === wall.id || shownWalls.includes(wl.id)).map((wl) => (
           <img key={`${room.id}-${wl.id}`} src={room.photos[wl.id]} alt="" aria-hidden="true" draggable={false}
             className={`situ__room ${wl.id === wall.id ? 'is-active' : 'no-export'}`} loading={wl.id === wall.id ? 'eager' : 'lazy'} />
         ))}

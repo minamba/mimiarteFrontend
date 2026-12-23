@@ -58,7 +58,8 @@ const RELATED_COUNT = 4;
 // L'œuvre accrochée au mur, avec le cadre choisi (noir, chêne, blanc, chêne foncé, aucun) et le passe-partout.
 // Passe-partout : même largeur en cm sur les 4 côtés, convertie en % de la largeur et de la hauteur du cadre.
 // Toile encadrée (floating) : cadre flottant à l'échelle, baguette puis joint creux sombre autour de la toile.
-export const FramedArt = ({ art, tone, mat, longCm = 60, floating = false }) => {
+// main : la grande scène de la galerie (image LCP de la fiche, priorité haute) ; vues miniatures et loupe : chargement différé.
+export const FramedArt = ({ art, tone, mat, longCm = 60, floating = false, main = false }) => {
   const { w, h } = dimensionsFor(art.ratio, longCm);
   const m = matCm(longCm);
   const f = floating ? floatingGeometry(w, h) : null;
@@ -68,14 +69,14 @@ export const FramedArt = ({ art, tone, mat, longCm = 60, floating = false }) => 
   return (
     <div className="pdp__wall">
       <div className={`pdp__frame pdp__frame--${tone} ${mat ? 'has-mat' : ''} ${f ? 'is-floating' : ''}`} style={style}>
-        <ArtImage image={art.image} placeholder={art.placeholder} framing={art.framing} alt={art.alt} eager
+        <ArtImage image={art.image} placeholder={art.placeholder} framing={art.framing} alt={art.alt} priority={main}
           srcSet={art.srcSet} sizes={PDP_SIZES} className={`pdp__art art-var-${art.variant}`} />
       </div>
     </div>
   );
 };
 
-const Viewer = ({ view, art, tone, mat, longCm, wall, format, floating }) => {
+const Viewer = ({ view, art, tone, mat, longCm, wall, format, floating, main = false }) => {
   const t = useT();
   const dummy = useRef(null);
   if (view.room) {
@@ -90,7 +91,7 @@ const Viewer = ({ view, art, tone, mat, longCm, wall, format, floating }) => {
       ? <div className="pdp__detail" style={{ backgroundImage: `url("${art.image}")`, '--detail-thumb': `url("${srcSetUrl(art.srcSet, 800) || art.image}")` }} role="img" aria-label={t('Détail de la matière de {title}', { title: art.title })} />
       : <div className={`pdp__detail art art--${art.placeholder} art-var-${art.variant}`} aria-hidden="true" />;
   }
-  return <FramedArt art={art} tone={tone} mat={mat} longCm={longCm} floating={floating} />;
+  return <FramedArt art={art} tone={tone} mat={mat} longCm={longCm} floating={floating} main={main} />;
 };
 
 // Fenêtre « Guide des tailles » : chaque format dessiné à l'échelle, pour comparer d'un coup d'œil.
@@ -132,6 +133,24 @@ const SizeGuide = ({ sizes, current, onPick, onClose }) => {
   );
 };
 
+// Vrai quand l'élément approche de l'écran (600 px d'avance) : la grande image de fond de « L'histoire de l'œuvre »,
+// sous la ligne de flottaison, n'est plus téléchargée avant l'image principale (audit conversion du 23/12/2026).
+// Sans IntersectionObserver (vieux navigateur, tests) : tout de suite.
+const useNearScreen = (ref, key) => {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return undefined; }
+    setNear(false);
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, key]);
+  return near;
+};
+
 // Coin de cadre dessiné (bouton d'encadrement).
 const Corner = ({ tone }) => <span className={`pdp__corner pdp__corner--${tone}`} aria-hidden="true" />;
 
@@ -161,6 +180,7 @@ const ArtworkPage = () => {
   // Le bouton « Ajouter au panier » de la fiche est-il à l'écran ? Sinon, barre d'achat fixe en bas (téléphone).
   // Sans IntersectionObserver (vieux navigateur) : pas de barre, la fiche reste telle quelle.
   const [ctaVisible, setCtaVisible] = useState(true);
+  const macroRef = useRef(null);
 
   useEffect(() => {
     if (!artworks.loaded) dispatch(fetchArtworks());
@@ -180,6 +200,7 @@ const ArtworkPage = () => {
   // Avis clients publiés sur cette œuvre (note près du titre, section en bas, données structurées).
   const reviews = useArtworkReviews(raw?.id);
   useReveal(pageRef, [slug, Boolean(art), related.length]);
+  const macroNear = useNearScreen(macroRef, `${slug}-${Boolean(art)}`);
 
   useEffect(() => { document.title = art ? `${art.title} · Mimiarte` : t('Œuvre · Mimiarte'); }, [art, t]);
   // Nouvelle œuvre : vue par défaut ; nouvelle offre : version de base sélectionnée.
@@ -297,7 +318,7 @@ const ArtworkPage = () => {
           <div className="pdp__stage" onKeyDown={(e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }}
             onTouchStart={(e) => { touch.current = e.touches[0].clientX; }} onTouchEnd={onSwipeEnd}>
             <button type="button" className="pdp__view" onClick={() => setZoom(true)} aria-label={t('Agrandir : {view}', { view: t(view.label) })}>
-              <Viewer view={view} {...viewerProps} />
+              <Viewer view={view} {...viewerProps} main />
             </button>
             <button type="button" className={`pdp__disc pdp__fav ${isFavorite(art.slug) ? 'is-on' : ''}`} onClick={() => toggle(art.slug)}
               aria-pressed={isFavorite(art.slug)} aria-label={isFavorite(art.slug) ? t('Retirer des favoris') : t('Ajouter aux favoris')}>
@@ -419,7 +440,7 @@ const ArtworkPage = () => {
 
       {/* ---------------- L'histoire de l'œuvre */}
       <section className="pdp__story" aria-labelledby="story-title">
-        <div className="pdp__macro" style={art.image ? { backgroundImage: `url("${art.image}")`, '--macro-small': `url("${srcSetUrl(art.srcSet, 1200) || art.image}")` } : undefined} role="img"
+        <div className="pdp__macro" ref={macroRef} style={art.image && macroNear ? { backgroundImage: `url("${art.image}")`, '--macro-small': `url("${srcSetUrl(art.srcSet, 1200) || art.image}")` } : undefined} role="img"
           aria-label={t('Détail de la matière de {title}', { title: art.title })} />
         <div className="pdp__words" data-reveal>
           <p className="eyebrow">{t('L’histoire de l’œuvre')}</p>

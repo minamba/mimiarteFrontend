@@ -6,3 +6,8 @@
 @media (max-width: 720px) {
   .pdp__macro { background-image: var(--macro-small) !important; }
 }
+
+/* Chargement de la fiche (audit conversion du 23/12/2026, CLS 0,90 sur mobile) : la ligne « Chargement de l'œuvre… »
+   seule laissait le pied de page remonter dans l'écran, puis la fiche le repoussait d'un bloc. La hauteur de l'écran
+   est réservée : le pied de page reste sous la ligne de flottaison et rien ne bouge à l'arrivée de la fiche. */
+.pdp--loading { min-height: 100vh; }
