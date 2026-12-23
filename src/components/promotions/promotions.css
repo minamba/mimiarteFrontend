@@ -12,7 +12,9 @@
 .promo-from .promo-badge { font-size: .62rem; padding: .05em .45em; }
 .promo-countdown { margin: .5rem 0 0; font-size: .85rem; color: var(--muted, #6f6a64); }
 
-.promo-hero { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; background: #111; }
+/* Le visuel garde SES proportions : pas la hauteur minimale du héros normal (.hero), sinon une bande vide sous l'image. */
+.promo-hero.hero { position: relative; display: block; width: 100%; min-height: 0; height: auto; padding: 0; overflow: hidden; background: #111; }
+.promo-hero.hero picture { position: static; inset: auto; display: block; }   /* .hero picture est en absolu pour le héros normal */
 .promo-hero__link { display: block; }
 .promo-hero__media { display: block; width: 100%; height: auto; aspect-ratio: auto; max-height: 88vh; object-fit: cover; }
 .promo-hero__countdown {

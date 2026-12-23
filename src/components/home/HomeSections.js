@@ -41,7 +41,6 @@ const FavButton = ({ slug, title, className }) => {
 
 // Grille d'œuvres encadrées sur fond clair (titre, « À partir de », cœur) : accueil et « Dans la même collection ».
 export const PrintGrid = ({ works, square = false }) => {
-  const t = useT();
   const { money } = useFormat();
   const promos = useCardPromotions();   // Admin · Promotions : prix remisé calculé par le serveur
   return (
