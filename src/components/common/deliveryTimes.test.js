@@ -16,7 +16,7 @@ describe('délais de fabrication et de livraison', () => {
   test('hors période : fabrication et livraison, sans mention des fêtes', () => {
     render(<DeliveryTimes now={new Date(2027, 1, 3)} />);
     const box = screen.getByRole('group', { name: 'Délais de fabrication et de livraison' });
-    expect(box).toHaveTextContent('Imprimé à la commande, expédié sous 1 à 3 jours ouvrés');
+    expect(box).toHaveTextContent('Imprimé à la commande, expédié sous 2 à 5 jours ouvrés');
     expect(box).toHaveTextContent('Livraison en 3 à 8 jours ouvrés dans l’UE');
     expect(box).not.toHaveTextContent(/fêtes/);
   });
@@ -65,7 +65,7 @@ describe('délai du pays lu dans la configuration de livraison', () => {
     render(<DeliveryTimes now={new Date(2027, 1, 3)} loadGrid={() => Promise.resolve({ countries: [{ country: 'FR', minDays: 4, maxDays: 9 }] })} />);
     expect(await screen.findByText('Livraison en 4 à 9 jours ouvrés')).toBeInTheDocument();
     expect(screen.queryByText('Livraison en 3 à 8 jours ouvrés dans l’UE')).toBeNull();
-    expect(screen.getByText('Imprimé à la commande, expédié sous 1 à 3 jours ouvrés')).toBeInTheDocument();
+    expect(screen.getByText('Imprimé à la commande, expédié sous 2 à 5 jours ouvrés')).toBeInTheDocument();
   });
 
   test('pays donné : son délai ; route en erreur ou vide : texte fixe 3 à 8 jours dans l’UE', async () => {

@@ -8,8 +8,9 @@ import './deliveryTimes.css';
 // Délais affichés sous le bouton d'achat de la fiche, dans « Livraison et retours » et dans le panier (audit conversion du 23/12/2026).
 // Délai de livraison : celui du pays dans la configuration de livraison (Minsu-PC, admin « Livraison ») ; texte fixe
 // seulement en secours (route absente ou en erreur) : décision de Min's du 23/12/2026 12:38, « 3 à 8 jours » dans l'UE.
+// Fabrication : 2 à 5 jours ouvrés, comme les CGV (legalInfo.productionDelay) : décision de Min's du 23/12/2026 16:54.
 // Rien de plus court que les délais de Printumo relevés par le directeur le 23/12/2026 n'est promis.
-export const MAKING_LINE = tk('Imprimé à la commande, expédié sous 1 à 3 jours ouvrés');
+export const MAKING_LINE = tk('Imprimé à la commande, expédié sous 2 à 5 jours ouvrés');
 export const FALLBACK_DELIVERY_LINE = tk('Livraison en 3 à 8 jours ouvrés dans l’UE');
 export const COUNTRY_DELIVERY_LINE = tk('Livraison en {min} à {max} jours ouvrés');
 export const DELIVERY_LINES = [MAKING_LINE, FALLBACK_DELIVERY_LINE];
