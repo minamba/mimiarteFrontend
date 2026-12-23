@@ -97,6 +97,11 @@ const CheckoutPage = () => {
   const allowed = quote?.shippingCountries;
   const countries = useMemo(() => (allowed?.length ? COUNTRIES.filter(([c]) => allowed.includes(c)) : COUNTRIES.filter(([c]) => c === 'FR')), [allowed]);
 
+  // Devis du pays de livraison choisi (frais serveur) : hook appelé avant tout retour anticipé.
+  const choiceForQuote = chosenShipping ?? initialShippingChoice(book, allowed);
+  const countryForQuote = choiceForQuote === NEW ? shipping.country : (book?.shipping ?? []).find((a) => String(a.id) === choiceForQuote)?.country;
+  const { quote: shipQuote } = useCartQuote(items, countryForQuote || undefined);
+
   if (!items.length) return <Navigate to="/cart" replace />;
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -115,7 +120,6 @@ const CheckoutPage = () => {
   const shipCountry = shippingChoice === NEW ? shipping.country : carnet.find((a) => String(a.id) === shippingChoice)?.country;
   // Frais calculés par le serveur pour le pays choisi (tarifs par pays et format de l'admin « Livraison ») ;
   // à défaut (réponse ancienne), miroir des zones.
-  const { quote: shipQuote } = useCartQuote(items, shipCountry || undefined);
   const serverShip = shipCountry && shipQuote && 'shippingAvailable' in shipQuote
     && shipQuote.shippingCountry === String(shipCountry).trim().toUpperCase();
   const shipItems = (quote?.lines ?? []).filter((l) => l.available).reduce((n, l) => n + (l.quantity || 0), 0);
