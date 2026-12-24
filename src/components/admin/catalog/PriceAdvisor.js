@@ -85,6 +85,7 @@ const PriceAdvisor = ({ ratio, price, pixels, onPick }) => {
             À <strong>{euro(current.reference.price)}{ttc}</strong>, {social > 0 ? 'il vous reste' : 'votre marge est de'}{' '}
             <strong>{euro(current.reference.margin)}{ht} ({pct(current.reference.rate)})</strong> sur la version de base.
             Sur l’ensemble des options : de {pct(current.minRate)} à {pct(current.maxRate)}, jusqu’à {euro(current.maxMargin)}{ht} par vente.
+            {current.fromLadder && ' Ces prix viennent de la grille par format (Tarifs › Échelle) : le prix saisi ici ne sert qu’aux formats hors grille.'}
           </p>
           {current.reference.margin <= 0 && <p className="alert alert--error">Ce prix ne couvre pas le coût de fabrication et de livraison.</p>}
           <details className="padv__details" open>

@@ -18,3 +18,12 @@ export const updateFiscalProfile = (status, socialRatePercent) => axios.put(`${u
 
 // Repères de prix de marché (prix d'un 30 × 20 cm par support, niveau « Conseillé ») : tous les prix suivent.
 export const updateMarketProfile = (paperAnchor, canvasAnchor) => axios.put(`${url}/market`, { paperAnchor, canvasAnchor });
+
+// Grille de prix par format (onglet « Échelle », super-admin seul) : le serveur contrôle chaque prix (422 { errors }).
+export const getPriceLadder = () => axios.get(`${url}/ladder`);
+export const updateLadderPrice = (id, price) => axios.put(`${url}/ladder/${id}`, { price });
+export const importPriceLadder = (csv, dryRun) => axios.post(`${url}/ladder/import`, JSON.stringify(csv), {
+  params: { dryRun }, headers: { 'Content-Type': 'application/json' },
+});
+export const exportPriceLadder = () => axios.get(`${url}/ladder/export`, { responseType: 'blob' });
+export const getPriceLadderHistory = () => axios.get(`${url}/ladder/history`);

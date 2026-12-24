@@ -3,6 +3,8 @@ import { getPricingAdmin, importPricing, updatePrintCost } from '../../lib/api/p
 import { getErrorMessage } from '../../lib/api/errors';
 import FiscalStatusCard from './FiscalStatusCard';
 import MarketPricesCard from './MarketPricesCard';
+import { useAdminAccess } from './AdminAccess';
+import EchelleTab from './pricing/EchelleTab';
 
 const DAYS = { Monday: 'lundi', Tuesday: 'mardi', Wednesday: 'mercredi', Thursday: 'jeudi', Friday: 'vendredi', Saturday: 'samedi', Sunday: 'dimanche' };
 const TRIGGERS = { planifie: 'Automatique', demarrage: 'Au démarrage', manuel: 'Manuel' };
@@ -68,6 +70,8 @@ const CostRow = ({ cost, onSaved }) => {
 
 // Admin › Tarifs : coûts du fournisseur (mis à jour chaque semaine et à la demande) et règle de prix.
 const PricingAdminPage = () => {
+  const { isSuperAdmin } = useAdminAccess();
+  const [tab, setTab] = useState('couts');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -122,8 +126,8 @@ const PricingAdminPage = () => {
         <div>
           <h1 className="apage__title">Tarifs</h1>
           <p className="apage__sub">
-            Coûts du fournisseur <strong>{data.provider}</strong> (HT, livraison en France comprise). Le prix d’un format =
-            prix de départ de l’œuvre ajusté à la taille selon le marché (voir « Prix de marché ») + surcoût des options
+            Coûts du fournisseur <strong>{data.provider}</strong> (HT, livraison en France comprise). Les prix de vente sont ceux de la
+            grille par format (onglet « Échelle », super-admin). Pour un format hors grille : prix de départ de l’œuvre ajusté à la taille selon le marché (voir « Prix de marché ») + surcoût des options
             × {String(settings.coefficient).replace('.', ',')} TTC, arrondi en 9 €, jamais sous le plancher de marge.
           </p>
         </div>
@@ -134,8 +138,18 @@ const PricingAdminPage = () => {
         )}
       </header>
 
+      {isSuperAdmin && (
+        <div className="segmented" role="tablist" aria-label="Tarifs" style={{ marginBottom: '1.25rem' }}>
+          {[['couts', 'Coûts et réglages'], ['echelle', 'Échelle']].map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key} className={`segmented__btn ${tab === key ? 'is-active' : ''}`}
+              onClick={() => setTab(key)}>{label}</button>
+          ))}
+        </div>
+      )}
+
       {result && <p className={`alert ${result.ok ? 'alert--success' : 'alert--error'}`} role="status">{result.text}</p>}
 
+      {isSuperAdmin && tab === 'echelle' ? <EchelleTab /> : (<>
       <div className="pcards">
         <div className="pcard">
           <p className="pcard__label">Dernière mise à jour</p>
@@ -191,6 +205,7 @@ const PricingAdminPage = () => {
           </div>
         </section>
       ))}
+      </>)}
     </div>
   );
 };
