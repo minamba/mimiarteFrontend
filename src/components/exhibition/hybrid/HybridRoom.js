@@ -62,13 +62,15 @@ function Frame({ art, collection, width, height, style, maskStyle, lightStyle, l
   const t = useT();
   const rim = Math.max(1.3, Math.min(height, width) * .034);
   const plaqueWidth = Math.min(width * .62, Math.max(width, height) * .35);
-  return <div className="hybrid__mount" style={{ width, height, ...style, '--rim': rim + 'px', ...finish(...(light || [])) }}>
+  return <div className="hybrid__mount print-mount print-mount--lit" style={{ width, height, ...style, '--rim': rim + 'px', ...finish(...(light || [])) }}>
     <button type="button" className={'hybrid__frame' + (maskStyle ? '' : ' gallery-print')} style={maskStyle}
       title={art.title} aria-label={art.title} tabIndex={active ? 0 : -1} onClick={onClick}>
       {art.image ? <img src={art.image} srcSet={art.srcSet || undefined} sizes="(min-width: 1000px) 60vw, 90vw" alt="" draggable="false" />
         : <span className={'art art--' + art.placeholder} />}
       {!maskStyle && <>
         <span className="gallery-print__light" aria-hidden="true" style={lightStyle} />
+        <span className="gallery-print__glow" aria-hidden="true"
+          style={{ ...lightStyle, mixBlendMode: 'soft-light', filter: 'brightness(.62) contrast(2.4)' }} />
         <FrameMoulding />
       </>}
     </button>

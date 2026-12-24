@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../../../lib/i18n/I18nProvider';
 import Room3D from '../Room3D';
 import { supportsWebGL } from '../webgl';
 import { mountsFor, fitMount, plateFor } from './alluvionsMounts';
 import { finish, wallLight } from './printFinish';
+import { useRoomLight, sampleLight } from './roomLight';
 import FrameMoulding from './FrameMoulding';
 import './AlluvionsRoom.css';
 
@@ -37,9 +38,18 @@ function MountedPrint({ base, plate, mount, art, collection, focused, light, dir
   const projectedWidth = fit.x(right) - x;
   const lightTop = fit.y((nearTop + farTop) / 2);
   const projectedHeight = fit.y((nearBottom + farBottom) / 2) - lightTop;
-  const lighting = wallLight(base, plate, {
+  // Lumière adaptative : carte et direction déduites de la photo de la scène (toute exposition, même importée demain) ;
+  // un réglage fait à la main pour la galerie (lightByPlate) reste prioritaire pour la direction.
+  const room = useRoomLight(base, plate);
+  const auto = useMemo(() => (room ? sampleLight(room, {
     x, y: lightTop, width: projectedWidth, height: projectedHeight,
-  }, 1672, 941);
+  }, 1672, 941) : null), [room, x, lightTop, projectedWidth, projectedHeight]);
+  const lit = light || (auto ? [auto.direction, auto.shade] : []);
+  // Lumière réelle du mur connue : elle remplace l'ancienne carte et son dégradé ; il ne reste de ce calque que l'ombre
+  // du cadre sur la toile (photo illisible : on garde l'ancienne carte, comme avant).
+  const real = Boolean(room?.wall && auto);
+  const lighting = real ? { backgroundImage: 'none', '--print-shade': 0 }
+    : wallLight(base, plate, { x, y: lightTop, width: projectedWidth, height: projectedHeight }, 1672, 941);
   const plaqueWidth = focused ? 132 : Math.max(width, height) * .18;
   const plaqueTop = height + rim + plaqueWidth * .19;
   // Vue rapprochée : haut du cadre et bas de la plaque (en px de la photo), pour centrer ce bloc à l'écran en portrait.
@@ -58,12 +68,32 @@ function MountedPrint({ base, plate, mount, art, collection, focused, light, dir
   // Project the same plate onto each surface, using its own position on the wall.
   const scaleX = width / projectedWidth;
   const scaleY = height / projectedHeight;
+  // Le tableau reçoit la MÊME lumière que le mur nu derrière lui (roomLight.js) : la photo du mur en niveaux de gris,
+  // multipliée sur la toile, le cadre et la plaque. « gain » règle le niveau, « floor » garde les coins sombres lisibles.
+  const size = (1672 * scaleX) + 'px ' + (941 * scaleY) + 'px';
+  const roomLight = (offsetX, offsetY) => {
+    const position = (-x * scaleX - offsetX) + 'px ' + (-lightTop * scaleY - offsetY) + 'px';
+    if (!real) return room === false ? {
+      backgroundImage: 'url(' + base + plate + '-light.png)', backgroundSize: size, backgroundPosition: position,
+      mixBlendMode: 'soft-light', filter: 'brightness(.62) contrast(2.4)',
+    } : { display: 'none' };
+    const grey = Math.round(auto.floor * 255);
+    const floor = 'rgb(' + grey + ' ' + grey + ' ' + grey + ')';
+    return {
+      backgroundImage: 'linear-gradient(' + floor + ', ' + floor + '), url(' + room.wall + ')',
+      backgroundBlendMode: 'lighten, normal',
+      backgroundSize: 'auto, ' + size,
+      backgroundPosition: '0 0, ' + position,
+      filter: 'brightness(' + auto.gain.toFixed(3) + ')',
+    };
+  };
   const sunlight = (offsetX, offsetY) => ({
     backgroundImage: 'url(' + base + directLight + ')',
     backgroundSize: (1672 * scaleX) + 'px ' + (941 * scaleY) + 'px',
     backgroundPosition: (-x * scaleX - offsetX) + 'px ' + (-lightTop * scaleY - offsetY) + 'px',
   });
-  return <div style={{ position: 'absolute', left: x, top: y, width, height, transform, transformOrigin: '0 0', ...finish(...(light || [])),
+  return <div className={'print-mount' + (focused ? ' print-mount--lit' : '')}
+    style={{ position: 'absolute', left: x, top: y, width, height, transform, transformOrigin: '0 0', ...finish(...lit),
       visibility: naturalRatio ? 'visible' : 'hidden' }}>
       <button className="alluvions__print gallery-print" type="button" disabled={!onSelect}
         aria-label={art.title} onClick={onSelect} style={{ width, height, '--rim': rim + 'px' }}>
@@ -71,6 +101,10 @@ function MountedPrint({ base, plate, mount, art, collection, focused, light, dir
           if (img.naturalHeight) setNaturalRatio(img.naturalWidth / img.naturalHeight);
         }} />
         <span className="gallery-print__light" aria-hidden="true" style={lighting} />
+        {/* Jeux de lumière de LA PIÈCE : la lumière que la photo montre sur le mur nu (cône d'un spot, jour d'une
+            fenêtre, coin d'ombre) éclaire et assombrit toile + cadre exactement comme le mur à cet endroit. */}
+        <span className="gallery-print__glow" aria-hidden="true" style={{ ...roomLight(-rim, -rim), inset: -rim }} />
+        {real && <span className="gallery-print__tint" aria-hidden="true" style={{ inset: -rim, '--room-tint': auto.tint }} />}
         <FrameMoulding />
         {directLight && <span className="alluvions__sunlight alluvions__sunlight--frame" aria-hidden="true"
           style={{ ...sunlight(-rim, -rim), inset: -rim }} />}
@@ -87,11 +121,16 @@ function MountedPrint({ base, plate, mount, art, collection, focused, light, dir
           </svg>
         </span>
       )}
+      {/* Plaque en laiton : son reflet prend la couleur et la force de la lumière de la scène (lues sur la photo). */}
       <div className="hybrid__plaque alluvions__plaque" style={{ width: plaqueWidth,
-        top: plaqueTop, fontSize: plaqueWidth / 10.8 }}>
+        top: plaqueTop, fontSize: plaqueWidth / 10.8,
+        ...(real && { '--hot-color': auto.lightColor, '--hot-power': auto.power.toFixed(2) }) }}>
         <strong style={{ fontSize: Math.min(1, 17 / art.title.length) + 'em' }}>{art.title}</strong>
         {focused && collection && <em>{t('Collection {name}', { name: collection })}</em>}
         <small>Studio Mimiarte</small>
+        {/* La plaque est dans la même lumière que le mur, un peu adoucie pour rester lisible. */}
+        {real && <span className="gallery-print__glow gallery-print__glow--plaque" aria-hidden="true"
+          style={roomLight((width - plaqueWidth) / 2, plaqueTop)} />}
         {directLight && <span className="alluvions__sunlight alluvions__sunlight--plaque" aria-hidden="true"
           style={sunlight((width - plaqueWidth) / 2, plaqueTop)} />}
       </div>

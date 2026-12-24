@@ -38,12 +38,7 @@
 .hybrid__plaque {
   box-sizing:border-box; position:absolute; left:50%; transform:translateX(-50%);
   display:grid; justify-items:center; gap:.1em; padding:.38em .42em .36em;
-  color:#34200d; text-align:center; line-height:1.04; overflow-wrap:anywhere;
-  border:1px solid; border-color:#fae3b2 #a77c43 #836033 #ddbe86;
-  background:repeating-linear-gradient(0deg,transparent 0 2px,#7b522009 2px 3px),
-    linear-gradient(105deg,#c59f64,#e6ca94 40%,#f0d7a4 58%,#c49d63);
-  box-shadow:0 .13em .12em #53391980,0 .29em .5em #4b321f45;
-  text-shadow:0 1px #fff3;
+  text-align:center; line-height:1.04; overflow-wrap:anywhere;
 }
 .hybrid__plaque strong,.hybrid__plaque em { font-family:Georgia,serif; font-style:italic; }
 .hybrid__plaque em { font-size:.72em; }
@@ -144,12 +139,6 @@
   background:linear-gradient(var(--light-direction), #0000 3%, rgba(12,13,16,var(--print-shade)) 96%);
   box-shadow:inset 0 0 max(1px,calc(var(--rim, 4px) * .46)) #1a100c80;
 }
-.hybrid__plaque {
-  background:
-    linear-gradient(var(--light-direction, 160deg), #0000, rgba(12,13,16,var(--print-shade, .10))),
-    repeating-linear-gradient(0deg,transparent 0 2px,#7b522009 2px 3px),
-    linear-gradient(105deg,#ad8953,#ddbe85 45%,#e0c58f 60%,#bb945d);
-}
 
 /* Each rail has its own edge relief and grain running into the miter. */
 .gallery-print__moulding {
@@ -237,4 +226,88 @@
 @media (prefers-reduced-motion: reduce) {
   .hybrid__step span, .hybrid__step span::before, .hybrid__step span::after { animation: none; }
   .hybrid__step span::before, .hybrid__step span::after { opacity: 0; }
+}
+
+/* ===== Jeux de lumière sur les tableaux (toutes les galeries, présentes et à venir) =====
+   La lumière vient de la PIÈCE (roomLight.js) : la photo de la scène montre le mur nu derrière le tableau, donc la
+   lumière qu'il reçoit (cône d'un spot, jour d'une fenêtre, coin d'ombre). Cette luminosité est multipliée sur la
+   toile, le cadre et la plaque : là où le mur est éclairé ils le sont, là où il est dans l'ombre ils s'assombrissent. */
+.gallery-print__glow {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background-repeat:no-repeat;
+  mix-blend-mode:multiply;   /* toile × lumière reçue par le mur : là où le mur est dans l'ombre, le tableau aussi */
+}
+/* Ombre portée du cadre sur la toile, du côté d'où vient la lumière de la scène. */
+.gallery-print__light::after {
+  box-shadow:
+    inset 0 0 max(1px,calc(var(--rim, 4px) * .46)) #1a100c80,
+    inset calc(var(--rim, 4px) * .8 * var(--cast-dx, 0)) calc(var(--rim, 4px) * .8 * var(--cast-dy, .9)) calc(var(--rim, 4px) * .9) rgb(14 9 6 / .45);
+}
+.gallery-print__glow--plaque { opacity:.85; }
+/* Arrivée devant l'œuvre : la lumière de la pièce se pose doucement sur le tableau. */
+.print-mount--lit .gallery-print__glow { animation:print-light-in 1.4s ease both; }
+@keyframes print-light-in { from { opacity:0; } }
+/* Ambiance de la pièce : reflet très léger de la couleur du mur (chaud ou froid), mesuré sur la photo. */
+.gallery-print__tint {
+  position:absolute;
+  z-index:1;
+  pointer-events:none;
+  background:var(--room-tint, rgb(128 128 128));
+  mix-blend-mode:soft-light;
+  opacity:.6;
+}
+.print-mount--lit .gallery-print__tint { animation:print-light-in 1.4s ease both; }
+
+/* ===== Plaque en laiton brossé (sous chaque tableau, toutes les galeries) =====
+   Une vraie plaque de galerie, éclairée par la scène où elle est accrochée — tout est automatique :
+   - le métal reflète la source de lumière : bande de reflet du côté d'où elle vient (--hot-x), de sa couleur
+     (--hot-color : blanc froid d'une baie vitrée, blanc chaud d'un spot) et d'autant plus vive que la lumière vient
+     franchement d'un côté (--hot-power) ; le côté opposé reste sombre ;
+   - chant biseauté : arête claire côté lumière, arête sombre à l'opposé ; gravure du texte éclairée dans le même sens ;
+   - ombre portée sur le mur à l'opposé de la lumière (--cast-dx, --cast-dy), comme celle du cadre ;
+   - niveau général : celui du mur à cet endroit (calque gallery-print__glow--plaque).
+   --hot-x, --cast-dx, --cast-dy, --light-direction, --print-shade viennent de finish() ; --hot-color et --hot-power
+   de roomLight.js (photo de la scène). */
+.hybrid__plaque {
+  --rivet:radial-gradient(circle at calc(50% - var(--cast-dx, .2) * 16%) calc(50% - max(.4, var(--cast-dy, .9)) * 18%),
+    #fff6d8 0 9%, #dcb975 26%, #9a733a 52%, #553b1d 66%, #2a1b0a99 72%, transparent 78%);
+  /* Un métal teinte ses reflets : couleur de la lumière mêlée à l'or pâle du laiton. */
+  --hot:color-mix(in srgb, var(--hot-color, #fff2ce) 58%, #ffdc96);
+  --hot-1:color-mix(in srgb, var(--hot) calc(30% + var(--hot-power, .5) * 46%), transparent);
+  --hot-2:color-mix(in srgb, var(--hot) calc(12% + var(--hot-power, .5) * 24%), transparent);
+  overflow:hidden;
+  border-radius:.07em;
+  color:#26170a;
+  /* Gravure : le flanc opposé à la lumière accroche un filet clair, le flanc côté lumière reste dans l'ombre. */
+  text-shadow:
+    calc(var(--cast-dx, .2) * .05em) calc(max(.4, var(--cast-dy, .9)) * .05em) .01em rgb(255 238 200 / .5),
+    calc(var(--cast-dx, .2) * -.035em) calc(max(.4, var(--cast-dy, .9)) * -.035em) .02em rgb(24 12 2 / .45);
+  background:
+    /* le métal prend la couleur de la lumière qui l'éclaire */
+    linear-gradient(color-mix(in srgb, var(--hot-color, #fff2ce) 55%, #fff), color-mix(in srgb, var(--hot-color, #fff2ce) 55%, #fff)),
+    /* côté opposé à la lumière : le laiton ne reflète que la pénombre de la pièce */
+    linear-gradient(var(--light-direction, 160deg), #0000 8%, rgb(40 23 6 / calc(.1 + var(--print-shade, .1) * 1.2 + var(--hot-power, .5) * .16))),
+    var(--rivet), var(--rivet), var(--rivet), var(--rivet),
+    /* brossage horizontal du métal */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 110' preserveAspectRatio='none'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.9' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0.17 0.17 0.17 0 0.245 0.17 0.17 0.17 0 0.245 0.17 0.17 0.17 0 0.245 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='320' height='110' filter='url(%23b)'/%3E%3C/svg%3E"),
+    /* reflet de la source : bande étirée par le brossage, du côté de la lumière */
+    linear-gradient(96deg, #0000 calc(var(--hot-x, 40%) - 46%), var(--hot-2) calc(var(--hot-x, 40%) - 15%),
+      var(--hot-1) var(--hot-x, 40%), var(--hot-2) calc(var(--hot-x, 40%) + 15%), #0000 calc(var(--hot-x, 40%) + 46%)),
+    /* laiton */
+    linear-gradient(180deg, #d0a45c, #bd8e47 40%, #ab7c3a 66%, #91662b);
+  background-repeat:no-repeat;
+  background-size:auto, auto, .3em .3em, .3em .3em, .3em .3em, .3em .3em, 100% 100%, auto, auto;
+  background-position:0 0, 0 0, left .15em top .15em, right .15em top .15em, left .15em bottom .15em, right .15em bottom .15em, 0 0, 0 0, 0 0;
+  background-blend-mode:multiply, normal, normal, normal, normal, normal, overlay, screen, normal;
+  box-shadow:
+    inset calc(var(--cast-dx, .2) * .07em) calc(max(.4, var(--cast-dy, .9)) * .07em) .02em rgb(255 244 214 / .8),
+    inset calc(var(--cast-dx, .2) * -.07em) calc(max(.4, var(--cast-dy, .9)) * -.07em) .03em rgb(60 38 12 / .75),
+    calc(var(--cast-dx, .2) * .11em) calc(max(.4, var(--cast-dy, .9)) * .12em) .09em rgb(22 13 6 / .6),
+    calc(var(--cast-dx, .2) * .32em) calc(max(.4, var(--cast-dy, .9)) * .36em) .5em rgb(22 13 6 / .32);
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-mount--lit .gallery-print__glow, .print-mount--lit .gallery-print__tint { animation:none; }
 }
