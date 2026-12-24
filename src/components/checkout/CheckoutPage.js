@@ -17,7 +17,7 @@ import { ApproxPrice } from '../common/ApproxPrice';
 import { getAddresses } from '../../lib/api/accountApi';
 import { closedText, useCartQuote } from '../cart/CartPage';
 import AddressForm from '../addresses/AddressForm';
-import { DUTIES_TEXT, MONACO_CANVAS_TEXT, delayText, shippingFee, zoneFor } from '../shipping/shipping';
+import { COUNTRY_NOT_SERVED_TEXT, DUTIES_TEXT, delayText, shippingErrorText, shippingFee, zoneFor } from '../shipping/shipping';
 import { EMPTY_ADDRESS, addressName, isShippable, isValidPhone, oneLine, toPayload, validateAddress } from '../addresses/addressRules';
 
 const EMPTY = { email: '', firstName: '', lastName: '', phone: '' };
@@ -127,8 +127,8 @@ const CheckoutPage = () => {
   const shipFee = serverShip
     ? (shipQuote.shippingAvailable ? shipQuote.shipping : null)
     : quote?.shippingZones ? shippingFee(quote.shippingZones, shipCountry, shipItems) : 0;
-  const shipError = serverShip && !shipQuote.shippingAvailable && shipQuote.shippingError === MONACO_CANVAS_TEXT
-    ? MONACO_CANVAS_TEXT : 'Nous ne livrons pas encore dans ce pays.';
+  // B010 : message choisi d'après le motif du serveur (shippingErrorCode), donc traduit par t() ci-dessous.
+  const shipError = (serverShip ? shippingErrorText(shipQuote) : null) ?? COUNTRY_NOT_SERVED_TEXT;
   const total = quote ? Math.round((quote.subtotal + (shipFee ?? 0)) * 100) / 100 : null;
 
   // Adresses envoyées au serveur (qui revérifie tout : appartenance au carnet, pays livré, champs).

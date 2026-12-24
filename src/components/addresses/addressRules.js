@@ -18,6 +18,26 @@ const POSTAL_FORMATS = {
   PT: /^\d{4}-?\d{3}$/, SE: /^\d{3} ?\d{2}$/, CZ: /^\d{3} ?\d{2}$/, SK: /^\d{3} ?\d{2}$/, GR: /^\d{3} ?\d{2}$/,
   RO: /^\d{6}$/, LT: /^(LT-?)?\d{5}$/, LV: /^(LV-?)?\d{4}$/, IE: /^[A-Z]\d[0-9W] ?[A-Z0-9]{4}$/,
   GB: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/, US: /^\d{5}(-\d{4})?$/, CA: /^[A-Z]\d[A-Z] ?\d[A-Z]\d$/,
+  // Lot « livraison monde » (24/12/2026), miroir de CustomerAddress.cs (AE, HK, QA : pas de code postal, règle générale).
+  MT: /^[A-Z]{3} ?\d{4}$/,
+  AD: /^(AD)?\d{3}$/,
+  GI: /^GX11 ?1AA$/,
+  IM: /^IM\d{1,2} ?\d[A-Z]{2}$/,
+  IS: /^\d{3}$/,
+  LI: /^94(8[5-9]|9[0-8])$/,
+  ME: /^\d{5}$/,
+  SM: /^4789\d$/,
+  NZ: /^\d{4}$/,
+  TR: /^\d{5}$/,
+  IL: /^\d{7}$/,
+  KR: /^\d{5}$/,
+  MY: /^\d{5}$/,
+  SG: /^\d{6}$/,
+  TH: /^\d{5}$/,
+  SA: /^\d{5}(-?\d{4})?$/,
+  KW: /^\d{5}$/,
+  OM: /^\d{3}$/,
+  BH: /^\d{3,4}$/,
 };
 
 // Adresse reçue de l'API → valeurs du formulaire (jamais de null dans un champ contrôlé).
