@@ -1110,5 +1110,8 @@
   "Tous formats": "所有尺寸",
   "Prix le plus bas des 30 jours précédant l’offre": "优惠前 30 天内的最低价",
   "Fin de l’offre dans {days} j {hours} h": "优惠将在 {days} 天 {hours} 小时后结束",
-  "Fin de l’offre dans {hours} h {minutes} min": "优惠将在 {hours} 小时 {minutes} 分钟后结束"
+  "Fin de l’offre dans {hours} h {minutes} min": "优惠将在 {hours} 小时 {minutes} 分钟后结束",
+  "Gibraltar": "直布罗陀",
+  "Île de Man": "马恩岛",
+  "Ce format n’est pas livrable dans ce pays : choisissez un autre support ou une autre adresse de livraison.": "此规格无法配送至该国家/地区：请选择其他材质或其他收货地址。"
 }

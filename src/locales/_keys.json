@@ -1077,5 +1077,8 @@
   "Tous formats",
   "Prix le plus bas des 30 jours précédant l’offre",
   "Fin de l’offre dans {days} j {hours} h",
-  "Fin de l’offre dans {hours} h {minutes} min"
+  "Fin de l’offre dans {hours} h {minutes} min",
+  "Gibraltar",
+  "Île de Man",
+  "Ce format n’est pas livrable dans ce pays : choisissez un autre support ou une autre adresse de livraison."
 ]

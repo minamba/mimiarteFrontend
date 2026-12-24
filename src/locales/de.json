@@ -1110,5 +1110,8 @@
   "Tous formats": "Alle Formate",
   "Prix le plus bas des 30 jours précédant l’offre": "Niedrigster Preis der 30 Tage vor dem Angebot",
   "Fin de l’offre dans {days} j {hours} h": "Angebot endet in {days} T. {hours} Std.",
-  "Fin de l’offre dans {hours} h {minutes} min": "Angebot endet in {hours} Std. {minutes} Min."
+  "Fin de l’offre dans {hours} h {minutes} min": "Angebot endet in {hours} Std. {minutes} Min.",
+  "Gibraltar": "Gibraltar",
+  "Île de Man": "Isle of Man",
+  "Ce format n’est pas livrable dans ce pays : choisissez un autre support ou une autre adresse de livraison.": "Dieses Format kann nicht in dieses Land geliefert werden: Wählen Sie ein anderes Material oder eine andere Lieferadresse."
 }
