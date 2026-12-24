@@ -41,14 +41,18 @@ export function MirrorDay({ pubs = [] }) {
 }
 
 // Fiches saisies dans l'admin (anciennes idées, import CSV du 23/12) : À PART, sous le calendrier, clairement marquées.
-export function LegacyPosts({ posts = [], onOpen }) {
+// La fiche tout juste créée (addedId) est mise en évidence, annoncée et amenée à l'écran.
+const reveal = (el) => { if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); };
+
+export function LegacyPosts({ posts = [], addedId = null, onOpen }) {
   if (!posts.length) return <p className="field__hint">Aucune fiche saisie dans l’admin.</p>;
   return (
     <ul data-testid="fiches-hors-planning">
       {posts.map((p) => (
-        <li key={p.id}>
+        <li key={p.id} ref={p.id === addedId ? reveal : undefined}>
+          {p.id === addedId && <p className="plan__new-msg" role="status">Fiche ajoutée hors planning automatique, l’équipe la programmera.</p>}
           <button type="button" onClick={() => onOpen(p)} title={`${statusLabel(p.status)} · hors planning automatique`}
-            className="plan__post plan__post--legacy" style={{ '--status': statusColor(p.status), '--label': 'transparent' }}>
+            className={`plan__post plan__post--legacy ${p.id === addedId ? 'is-new' : ''}`} style={{ '--status': statusColor(p.status), '--label': 'transparent' }}>
             <span className="plan__post-top">
               <span className="plan__net" style={{ background: '#999' }}>{networkInfo(p.network).short}</span>
               <span className="plan__time">{formatParis(p.scheduledAtParis)}</span>

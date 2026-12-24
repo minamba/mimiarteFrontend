@@ -1,4 +1,4 @@
-import { mirrorCards, filterCards, cardsByDay, safeLink, storyMention, cardTitle, mirrorStateLabel, syncedLabel } from './planningMirror';
+import { mirrorCards, filterCards, cardsByDay, safeLink, storyMention, cardTitle, mirrorStateLabel, syncedLabel, MIRROR_STATES } from './planningMirror';
 
 const items = [
   { id: 'b', scheduledAtParis: '2026-12-27T11:00', kind: 'Carousel', title: 'Deux silences', channels: [
@@ -38,4 +38,9 @@ test('story et libellés', () => {
     .toBe('Facebook · Échec\ncode 100\nstory en échec\nstory : non envoyée');
   expect(syncedLabel('2026-12-24T17:42:00Z')).toBe('synchronisé le 24/12 à 18h42');
   expect(syncedLabel(null)).toBe('jamais synchronisé');
+});
+
+test('chaque état a sa couleur (la légende en découle)', () => {
+  const colors = Object.values(MIRROR_STATES).map((s) => s.color.toLowerCase());
+  expect(new Set(colors).size).toBe(colors.length);
 });

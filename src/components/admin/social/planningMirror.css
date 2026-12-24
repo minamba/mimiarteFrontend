@@ -12,3 +12,5 @@ a.plan__post.plan__card { cursor: pointer; }
 .plan__legacy label { cursor: pointer; }
 .plan__legacy ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.4rem; }
 .plan__post.plan__post--legacy { cursor: pointer; border-style: dashed; border-left-style: solid; background: #fafafa; color: var(--muted); box-shadow: none; }
+.plan__post.plan__post--legacy.is-new { border: 2px solid #E0A100; background: #fff6d6; color: inherit; box-shadow: 0 0 0 3px rgba(224, 161, 0, 0.25); }
+.plan__new-msg { margin: 0 0 0.3rem; font-size: 0.8rem; font-weight: 600; }

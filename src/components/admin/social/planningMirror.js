@@ -3,11 +3,12 @@
 // Min's, Telegram 24/12/2026 17:02 : « je veux des mini card pour chaque reseaux comme la on a pour ig, je veux un avec FB ».
 import { STATUSES, networkInfo } from './socialFormat';
 
-// Mêmes couleurs que les fiches du planning, plus « Non prévu » (pas sur ce réseau).
+// Couleurs des fiches du planning, plus « Non prévu » (pas sur ce réseau). « Publication en cours » a sa propre couleur :
+// chaque état doit se distinguer au premier coup d'œil (la légende du calendrier est tirée de cette table).
 export const MIRROR_STATES = {
   AValider: STATUSES.AValider,
   Programme: STATUSES.Programme,
-  PublicationEnCours: STATUSES.PublicationEnCours,
+  PublicationEnCours: { ...STATUSES.PublicationEnCours, color: '#2E86C1' },
   Publie: STATUSES.Publie,
   Annule: STATUSES.Annule,
   Echec: STATUSES.Echec,

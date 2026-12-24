@@ -211,6 +211,7 @@ export function SocialPlanning({ networks = [], canValidate = false }) {
   const [mirror, setMirror] = useState(null);        // planning automatique (planning.json de l'équipe), lecture seule
   const [mirrorError, setMirrorError] = useState(null);
   const [showLegacy, setShowLegacy] = useState(false);
+  const [added, setAdded] = useState(null);          // fiche tout juste créée : montrée aussitôt à part
 
   const days = useMemo(() => {
     if (view === 'week') return [weekDays(cursor).map((key) => ({ key, inMonth: true }))];
@@ -233,7 +234,9 @@ export function SocialPlanning({ networks = [], canValidate = false }) {
   }, []);
   useEffect(() => { loadMirror(); const t = setInterval(loadMirror, 60000); return () => clearInterval(t); }, [loadMirror]);
   const cardsDay = cardsByDay(filterCards(mirrorCards(mirror && mirror.items), filters));
-  const legacy = filterPosts(posts, filters);
+  // La fiche tout juste créée reste en tête de la liste à part, même si les filtres ou les dates affichées l'excluent.
+  const fresh = added && (posts.find((p) => p.id === added.id) || added);
+  const legacy = fresh ? [fresh, ...filterPosts(posts, filters).filter((p) => p.id !== fresh.id)] : filterPosts(posts, filters);
 
   const step = (n) => setCursor((c) => (view === 'week' ? addDays(c, 7 * n)
     : (() => { const d = new Date(`${c}T00:00:00Z`); return dayKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1))); })()));
@@ -315,10 +318,15 @@ export function SocialPlanning({ networks = [], canValidate = false }) {
           <input type="checkbox" checked={showLegacy} onChange={(e) => setShowLegacy(e.target.checked)} />
           {' '}Afficher à part les fiches saisies dans l’admin ({legacy.length}), hors planning automatique et non validées
         </label>
-        {showLegacy && <LegacyPosts posts={legacy} onOpen={(p) => setEditing({ post: p })} />}
+        {showLegacy && <LegacyPosts posts={legacy} addedId={added && added.id} onOpen={(p) => setEditing({ post: p })} />}
       </div>
       {editing && <PostForm post={editing.post} day={editing.day} labels={labels} networks={networks} canValidate={canValidate}
-        onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
+        onClose={() => setEditing(null)} onSaved={(r) => {
+          // Une fiche neuve n'entre pas dans le calendrier (planning automatique) : on ouvre la liste à part dessus.
+          if (!editing.post && r && r.data && r.data.id) { setAdded(r.data); setShowLegacy(true); }
+          else if (added && editing.post && editing.post.id === added.id) setAdded(null);
+          setEditing(null); load();
+        }} />}
       {panel === 'bulk' && <BulkIdeas labels={labels} start={cursor} onClose={() => setPanel(null)} onDone={(m) => { setPanel(null); setNotice(m); load(); }} />}
       {panel === 'labels' && <LabelsPanel labels={labels} onClose={() => setPanel(null)} onChanged={load} />}
     </div>

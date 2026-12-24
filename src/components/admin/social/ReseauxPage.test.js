@@ -178,3 +178,35 @@ test('planning automatique illisible : message, aucune card inventée', async ()
   expect(await screen.findByText(/Planning automatique illisible : Accès refusé\./)).toBeInTheDocument();
   expect(screen.queryByTestId(/^card-/)).toBeNull();
 });
+
+test('« + » : la fiche créée s’affiche aussitôt à part, mise en évidence, même hors filtres ; jamais dans le calendrier', async () => {
+  api.getInstagramOverview.mockResolvedValue({ data: { configured: false, media: [] } });
+  api.createSocialPost.mockResolvedValue({ data: { id: 41, network: 'instagram', kind: 'Post', title: 'Idée neuve', status: 'Brouillon', scheduledAtParis: '2027-03-02T12:30' } });
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('tab', { name: /Planning/ }));
+  fireEvent.change(screen.getByLabelText('État'), { target: { value: 'Publie' } });
+  expect(screen.queryByTestId('fiches-hors-planning')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '+ Ajouter' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  const list = await screen.findByTestId('fiches-hors-planning');
+  expect(within(list).getByRole('status')).toHaveTextContent('Fiche ajoutée hors planning automatique, l’équipe la programmera.');
+  expect(within(list).getByRole('button', { name: /Idée neuve/ })).toHaveClass('is-new');
+  expect(screen.getByLabelText(/Afficher à part les fiches saisies dans l’admin \(1\)/)).toBeChecked();
+  expect(within(screen.getByTestId('calendrier')).queryByText(/Idée neuve/)).toBeNull();
+});
+
+test('modifier une fiche existante n’annonce aucune création', async () => {
+  api.getInstagramOverview.mockResolvedValue({ data: { configured: false, media: [] } });
+  const now = new Date();
+  const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const post = { id: 3, network: 'instagram', kind: 'Reel', title: 'Reel Alluvions', status: 'AValider', scheduledAtParis: `${key}T12:30` };
+  api.listSocialPosts.mockResolvedValue({ data: [post] });
+  api.updateSocialPost.mockResolvedValue({ data: post });
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('tab', { name: /Planning/ }));
+  fireEvent.click(await screen.findByLabelText(/Afficher à part les fiches saisies dans l’admin \(1\)/));
+  fireEvent.click(screen.getByRole('button', { name: /Reel Alluvions/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull());
+  expect(screen.queryByText(/Fiche ajoutée/)).toBeNull();
+});
