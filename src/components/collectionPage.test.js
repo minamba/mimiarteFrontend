@@ -143,3 +143,33 @@ test('collection introuvable : le menu reste normal (pas de transparence sur une
   expect(screen.getByText('Collection introuvable')).toBeInTheDocument();
   expect(navOverlay).toBe(false);
 });
+
+// B014 + B015 (24/12/2026) : bannière de la collection sur téléphone. Le cadrage MOBILE de l'œuvre (imageFraming.mobile)
+// est posé en variables lues par la seule règle mobile ; sizes = largeur réellement affichée en « cover » sur mobile.
+const thumbs = (slug) => [400, 800, 1200].map((w) => ({ url: `/media/artworks/${slug}-${w}w-v1.webp`, width: w }));
+test('bannière : cadrage mobile de l’œuvre en variables et sizes « cover » pour une œuvre 2:1 ; sans cadrage, aucun style', () => {
+  const pin = { ...art(1, 'pin', 'Pin', 109, 1), imageWidth: 2400, imageHeight: 1200, imageThumbnails: thumbs('pin'),
+    imageFraming: { desktop: { x: 50, y: 50, zoom: 1 }, mobile: { x: 5, y: 50, zoom: 1 } } };
+  const nu = { ...art(2, 'nu', 'Nu', 109, 2), imageThumbnails: thumbs('nu') };
+  renderPage('/collections/alluvions', makeStore([pin, nu]));
+  const slide = document.querySelector('img.chero__slide.is-on');
+  expect(slide.style.getPropertyValue('--chero-mx')).toBe('5%');
+  expect(slide.style.getPropertyValue('--chero-my')).toBe('50%');
+  expect(slide).toHaveAttribute('sizes', '(max-width: 750px) max(100vw, 200vh), 100vw');
+  expect(slide.style.objectPosition).toBe('');   // ordinateur : la règle CSS (center 42 %) n'est pas écrasée
+  fireEvent.click(screen.getAllByRole('button', { name: 'Œuvre suivante' })[0]);
+  const next = document.querySelector('img.chero__slide.is-loading');
+  expect(next).not.toHaveAttribute('style');
+  expect(next).toHaveAttribute('sizes', '(max-width: 750px) max(100vw, 133vh), 100vw');   // 1600 × 1200
+});
+
+test('bannière : règle CSS mobile seulement, juste après la règle de .chero__slide (ordinateur inchangé)', () => {
+  const { HERO_SLIDE_MOBILE_CSS } = jest.requireActual('./collection/heroSlide');
+  const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'App.css'), 'utf8').replace(/\r\n/g, '\n');
+  const base = '.chero__slide { object-fit: cover; object-position: center 42%; }\n';
+  const at = css.indexOf(base);
+  expect(at).toBeGreaterThan(-1);
+  const after = css.slice(at + base.length);
+  expect(after.replace(/^\/\*[^\n]*\*\/\n/, '').startsWith(HERO_SLIDE_MOBILE_CSS)).toBe(true);
+  expect(css.split('--chero-m').length - 1).toBe(2);   // lues une seule fois, dans la règle mobile
+});

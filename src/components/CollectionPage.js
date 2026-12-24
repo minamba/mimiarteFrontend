@@ -19,6 +19,7 @@ import { useFormat } from '../lib/i18n/format';
 import { useCardPromotions } from '../lib/hooks/usePromotions';
 import { FromPrice } from './promotions/PromoPrice';
 import { tk } from '../lib/i18n/keys';
+import { heroSlideSizes, heroSlideStyle } from './collection/heroSlide';
 
 // Phrase traduite contenant {name} : le nom est mis en valeur (<em>) à sa place, quel que soit l'ordre des mots de la langue.
 const withName = (text, name) => {
@@ -37,7 +38,7 @@ const HeroWall = ({ works, current }) => {
     const w = works[i];
     return (
       <img key={`${cls}-${w.slug}`} className={`chero__slide ${cls}`} src={w.image} srcSet={w.srcSet || undefined}
-        sizes={w.srcSet ? '100vw' : undefined} alt="" onLoad={onLoad}
+        sizes={w.srcSet ? heroSlideSizes(w.ratio) : undefined} style={heroSlideStyle(w.framing)} alt="" onLoad={onLoad}
         loading={i === 0 ? 'eager' : undefined} fetchPriority={i === 0 ? 'high' : undefined} decoding="async" />
     );
   };

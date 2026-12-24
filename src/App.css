@@ -3377,6 +3377,10 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .chero__wall, .chero__slide, .chero__shade { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chero__wall { z-index: -2; }
 .chero__slide { object-fit: cover; object-position: center 42%; }
+/* B014 : point de cadrage mobile de l'œuvre (variables posées par heroSlideStyle), lu sur téléphone seulement. */
+@media (max-width: 750px) {
+  .chero__slide { object-position: var(--chero-mx, 50%) var(--chero-my, 42%); }
+}
 .chero__slide.is-loading { opacity: 0; }
 .chero__slide.is-on { animation: cFadeIn 1s var(--ease) both, cDrift 14s ease-out both; }
 .chero__cover { position: absolute; inset: 0; animation: cDrift 14s ease-out both; }
