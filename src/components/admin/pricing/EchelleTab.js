@@ -120,7 +120,7 @@ const EchelleTab = () => {
                           onChange={(e) => setSaisie((s) => ({ ...s, [row.id]: e.target.value }))} />
                         {alertes.map((a) => <span key={a} className="ptable__note">{a}</span>)}
                       </td>
-                      <td className="ptable__actions">
+                      <td>
                         <button type="button" className="abtn abtn--primary abtn--sm" disabled={busy || !v || alertes.length > 0}
                           onClick={() => enregistrer(row)}>Enregistrer</button>
                       </td>
