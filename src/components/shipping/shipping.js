@@ -15,6 +15,27 @@ export const TIER_LABELS = [
   tk('de {min} à {max}'), tk('Détail par format'),
 ];
 
+// Refus du devis (B010, 24/12/2026) : le serveur donne un motif stable (shippingErrorCode, ShippingErrorCodes côté
+// serveur) ; le message est choisi ICI pour être traduit dans la langue du client. Le texte français du serveur
+// (shippingError) n'est jamais affiché tel quel.
+export const COUNTRY_NOT_SERVED_TEXT = tk('Nous ne livrons pas encore dans ce pays.');
+export const FORMAT_NOT_DELIVERABLE_TEXT = tk('Ce format n’est pas livrable dans ce pays : choisissez un autre support ou une autre adresse de livraison.');
+
+const ERROR_TEXTS = {
+  'pays-non-livre': COUNTRY_NOT_SERVED_TEXT,
+  'format-non-livrable': FORMAT_NOT_DELIVERABLE_TEXT,
+  'toile-monaco': MONACO_CANVAS_TEXT,
+};
+
+// Clé du message à afficher (à passer à t()) pour un devis refusé ; null si la livraison est possible.
+// Ancien serveur sans code : on reconnaît encore le texte de Monaco, sinon le message général.
+export const shippingErrorText = (quote) => {
+  if (!quote || quote.shippingAvailable !== false) return null;
+  const byCode = ERROR_TEXTS[quote.shippingErrorCode];
+  if (byCode) return byCode;
+  return quote.shippingError === MONACO_CANVAS_TEXT ? MONACO_CANVAS_TEXT : COUNTRY_NOT_SERVED_TEXT;
+};
+
 export const zoneFor = (zones, country) => {
   const cc = (country ?? '').trim().toUpperCase();
   return cc ? (zones ?? []).find((z) => z.countries?.includes(cc)) ?? null : null;

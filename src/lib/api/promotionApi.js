@@ -8,7 +8,9 @@ const admin = `${API_BASE_URL}/api/admin/promotions`;
 
 // { visual: { mediaKind, desktopUrl, mobileUrl, posterUrl, mobilePosterUrl, width, height, mobileWidth, mobileHeight, alt, link } | null,
 //   countdown: { mention, endsAt } | null, offers: [{ id, mention, target, targetKeys }] }
-export const getPromotionsHome = (lang) => axios.get(`${pub}/home`, { params: { lang } });
+// Délai maximal (24/12/2026) : sans réponse en 2,5 s, la lecture échoue et le héros normal s'affiche (usePromotionsHome).
+export const PROMOTIONS_HOME_TIMEOUT_MS = 2500;
+export const getPromotionsHome = (lang) => axios.get(`${pub}/home`, { params: { lang }, timeout: PROMOTIONS_HOME_TIMEOUT_MS });
 // { mention, endsAt, prices: [{ support, size, frame, mat, original, price, reference, mention }] }
 export const getArtworkPromotion = (slug, lang) => axios.get(`${pub}/artworks/${encodeURIComponent(slug)}`, { params: { lang } });
 // Cartes des listes : { artworks: [{ id, price, reference, mention }], collections: [{ id, price, reference, mention }] }

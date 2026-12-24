@@ -1,4 +1,6 @@
-import { delayText, shippingFee, zoneFor } from './shipping';
+import {
+  COUNTRY_NOT_SERVED_TEXT, FORMAT_NOT_DELIVERABLE_TEXT, MONACO_CANVAS_TEXT, delayText, shippingErrorText, shippingFee, zoneFor,
+} from './shipping';
 import { validateAddress } from '../addresses/addressRules';
 
 const ZONES = [
@@ -39,4 +41,27 @@ test.each([
   ['CZ', '110 00', null],
 ])('code postal %s %s', (country, postal, expected) => {
   expect(validateAddress(address(country, postal))).toBe(expected);
+});
+
+// B010 (24/12/2026) : message de refus choisi à partir du motif du serveur, donc traduit (jamais le texte français brut).
+test('message de refus du devis : selon le motif, traduisible, jamais le texte du serveur', () => {
+  expect(shippingErrorText(null)).toBeNull();
+  expect(shippingErrorText({ shippingAvailable: true })).toBeNull();
+  expect(shippingErrorText({ shippingAvailable: false, shippingErrorCode: 'pays-non-livre', shippingError: 'Nous ne livrons pas encore ce pays (MT).' }))
+    .toBe(COUNTRY_NOT_SERVED_TEXT);
+  expect(shippingErrorText({ shippingAvailable: false, shippingErrorCode: 'format-non-livrable', shippingError: 'Ce format (Toile 40 × 30 cm) n\'est pas livrable vers ce pays (IS).' }))
+    .toBe(FORMAT_NOT_DELIVERABLE_TEXT);
+  expect(shippingErrorText({ shippingAvailable: false, shippingErrorCode: 'toile-monaco' })).toBe(MONACO_CANVAS_TEXT);
+  expect(shippingErrorText({ shippingAvailable: false, shippingError: MONACO_CANVAS_TEXT })).toBe(MONACO_CANVAS_TEXT);   // ancien serveur
+  expect(shippingErrorText({ shippingAvailable: false, shippingErrorCode: 'inconnu', shippingError: 'texte libre' })).toBe(COUNTRY_NOT_SERVED_TEXT);
+});
+
+// Lot « livraison monde » (24/12/2026) : Malte et les nouveaux pays au formulaire, codes postaux miroir du serveur.
+test('adresses : Malte et nouveaux pays, code postal au format du pays', () => {
+  const base = { lastName: 'Test', line1: '1 rue', city: 'Ville' };
+  expect(validateAddress({ ...base, country: 'MT', postalCode: 'VLT 1117' })).toBeNull();
+  expect(validateAddress({ ...base, country: 'MT', postalCode: '1117' })).toBe('Code postal invalide pour ce pays.');
+  expect(validateAddress({ ...base, country: 'SG', postalCode: '018956' })).toBeNull();
+  expect(validateAddress({ ...base, country: 'LI', postalCode: '8001' })).toBe('Code postal invalide pour ce pays.');
+  expect(validateAddress({ ...base, country: 'AE', postalCode: '00000' })).toBeNull();
 });
