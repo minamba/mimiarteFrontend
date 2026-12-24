@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getSocialNetworks, getInstagramOverview, instagramThumbnailUrl, getBestTimes, listSocialPosts, createSocialPost,
-  updateSocialPost, deleteSocialPost, setSocialPostStatus, moveSocialPost, socialPostAction, importSocialCsv,
+  updateSocialPost, deleteSocialPost, setSocialPostStatus, socialPostAction, importSocialCsv,
   createBulkIdeas, getSocialLabels, createSocialLabel, deleteSocialLabel,
 } from '../../../lib/api/socialApi';
+import { getPlanningMirror } from '../../../lib/api/planningMirrorApi';
 import { getCollections } from '../../../lib/api/collectionApi';
 import { useLocation } from 'react-router-dom';
 import NetworkIcon from './NetworkIcon';
@@ -12,9 +13,11 @@ import { getArtworks } from '../../../lib/api/artworkApi';
 import {
   NETWORKS, networkInfo, KINDS, kindsFor, kindLabel, STATUSES, STATUS_BUTTONS, statusLabel, statusColor, checkCaption,
   formatCount, formatWatch, formatRate, formatParis, formatParisLong, monthTitle, dayKey, addDays, monthGrid, weekDays,
-  filterPosts, postsByDay, movedTo, emptyForm, formFromPost, bodyFromForm, unsavedContent, sortMedia, mediaKind, ageSeconds, chartPoints,
+  filterPosts, emptyForm, formFromPost, bodyFromForm, unsavedContent, sortMedia, mediaKind, ageSeconds, chartPoints,
   CSV_HEADER, apiError, MAX_CAPTION, MAX_HASHTAGS,
 } from './socialFormat';
+import { MIRROR_STATES, mirrorCards, filterCards, cardsByDay, syncedLabel } from './planningMirror';
+import { MirrorDay, LegacyPosts } from './PlanningMirrorCards';
 
 const todayKey = () => dayKey(new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())));
 const Pill = ({ color, children }) => (
@@ -205,6 +208,9 @@ export function SocialPlanning({ networks = [], canValidate = false }) {
   const [notice, setNotice] = useState(null);
   const [editing, setEditing] = useState(null);      // { post } ou { day }
   const [panel, setPanel] = useState(null);          // 'bulk' | 'labels'
+  const [mirror, setMirror] = useState(null);        // planning automatique (planning.json de l'équipe), lecture seule
+  const [mirrorError, setMirrorError] = useState(null);
+  const [showLegacy, setShowLegacy] = useState(false);
 
   const days = useMemo(() => {
     if (view === 'week') return [weekDays(cursor).map((key) => ({ key, inMonth: true }))];
@@ -221,17 +227,16 @@ export function SocialPlanning({ networks = [], canValidate = false }) {
   }, [from, to]);
   useEffect(() => { load(); }, [load]);
 
-  const byDay = postsByDay(filterPosts(posts, filters));
-  const labelColor = (name) => (labels.find((l) => l.name === name) || {}).color;
+  // Planning automatique : relu à l'ouverture puis chaque minute (l'équipe le renvoie à chaque changement).
+  const loadMirror = useCallback(() => {
+    getPlanningMirror().then((r) => { setMirror(r.data); setMirrorError(null); }).catch((e) => setMirrorError(apiError(e)));
+  }, []);
+  useEffect(() => { loadMirror(); const t = setInterval(loadMirror, 60000); return () => clearInterval(t); }, [loadMirror]);
+  const cardsDay = cardsByDay(filterCards(mirrorCards(mirror && mirror.items), filters));
+  const legacy = filterPosts(posts, filters);
+
   const step = (n) => setCursor((c) => (view === 'week' ? addDays(c, 7 * n)
     : (() => { const d = new Date(`${c}T00:00:00Z`); return dayKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1))); })()));
-  const onDrop = (e, key) => {
-    e.preventDefault();
-    const id = Number(e.dataTransfer.getData('text/plain'));
-    const p = posts.find((x) => x.id === id);
-    if (!p || p.scheduledAtParis.slice(0, 10) === key) return;
-    moveSocialPost(id, `${movedTo(p.scheduledAtParis, key)}:00`).then(load).catch((er) => setError(apiError(er)));
-  };
   const onImport = (file) => {
     if (!file) return;
     file.text().then((t) => importSocialCsv(t)).then((r) => {
@@ -282,33 +287,36 @@ export function SocialPlanning({ networks = [], canValidate = false }) {
       </div>
       {error && <p className="field__error" role="alert">{error}</p>}
       {notice && <p className="field__hint" role="status">{notice}</p>}
+      <p className="field__hint" data-testid="planning-auto">
+        {mirrorError ? <span className="field__error">Planning automatique illisible : {mirrorError}</span>
+          : mirror && mirror.synced
+            ? <>Planning automatique · {(mirror.items || []).length} publication(s), une card par réseau (IG, FB) · {syncedLabel(mirror.receivedAtUtc)} · lecture seule, mis à jour par l’équipe à chaque décision.</>
+            : 'Planning automatique pas encore synchronisé.'}
+      </p>
       <div className={`plan__cal ${view === 'week' ? 'plan__cal--week' : ''}`} data-testid="calendrier">
         {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((j, i) => <strong key={j} className={`plan__dow ${i > 4 ? 'is-weekend' : ''}`}>{j}</strong>)}
         {days.flat().map((d, i) => (
-          <div key={d.key} data-day={d.key} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, d.key)}
+          <div key={d.key} data-day={d.key}
             className={`plan__day ${d.inMonth ? '' : 'is-out'} ${d.key === todayKey() ? 'is-today' : ''} ${i % 7 > 4 ? 'is-weekend' : ''}`}>
             <div className="plan__day-head">
               <span className="plan__num">{Number(d.key.slice(8, 10))}</span>
               <button type="button" className="plan__add" aria-label={`Ajouter le ${d.key}`} onClick={() => setEditing({ day: d.key })}>+</button>
             </div>
-            {(byDay[d.key] || []).map((p) => (
-              <button key={p.id} type="button" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', String(p.id))}
-                onClick={() => setEditing({ post: p })} title={`${statusLabel(p.status)} · ${p.title}`} className="plan__post"
-                style={{ '--status': statusColor(p.status), '--label': labelColor(p.label) || 'transparent' }}>
-                <span className="plan__post-top">
-                  <span className="plan__net" style={{ background: networkInfo(p.network).color }}>{networkInfo(p.network).short}</span>
-                  <span className="plan__time">{p.scheduledAtParis.slice(11, 16)}</span>
-                  <span className="plan__kind">{kindLabel(p.kind)}</span>
-                </span>
-                <span className="plan__post-title">{p.title}</span>
-              </button>
-            ))}
+            <MirrorDay pubs={cardsDay[d.key] || []} />
           </div>
         ))}
       </div>
-      <p className="plan__legend">{Object.keys(STATUSES).map((s) => (
-        <span key={s}><i style={{ background: statusColor(s) }} />{statusLabel(s)}</span>
+      <p className="plan__legend">{Object.keys(MIRROR_STATES).map((s) => (
+        <span key={s}><i style={{ background: MIRROR_STATES[s].color }} />{MIRROR_STATES[s].label}</span>
       ))}</p>
+      <p className="field__hint">Sous chaque card : son état et sa story. Survol : message exact et id du réseau.</p>
+      <div className="plan__legacy">
+        <label className="field__hint">
+          <input type="checkbox" checked={showLegacy} onChange={(e) => setShowLegacy(e.target.checked)} />
+          {' '}Afficher à part les fiches saisies dans l’admin ({legacy.length}), hors planning automatique et non validées
+        </label>
+        {showLegacy && <LegacyPosts posts={legacy} onOpen={(p) => setEditing({ post: p })} />}
+      </div>
       {editing && <PostForm post={editing.post} day={editing.day} labels={labels} networks={networks} canValidate={canValidate}
         onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
       {panel === 'bulk' && <BulkIdeas labels={labels} start={cursor} onClose={() => setPanel(null)} onDone={(m) => { setPanel(null); setNotice(m); load(); }} />}

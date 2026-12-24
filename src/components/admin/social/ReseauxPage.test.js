@@ -1,8 +1,10 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { within } from '@testing-library/react';
 import ReseauxPage, { PostForm } from './ReseauxPage';
 import * as api from '../../../lib/api/socialApi';
+import * as mirrorApi from '../../../lib/api/planningMirrorApi';
 
 jest.mock('../../../lib/api/socialApi', () => ({
   getSocialNetworks: jest.fn(), getInstagramOverview: jest.fn(), instagramThumbnailUrl: jest.fn((id) => `/thumb/${id}`),
@@ -11,6 +13,7 @@ jest.mock('../../../lib/api/socialApi', () => ({
   importSocialCsv: jest.fn(), createBulkIdeas: jest.fn(), getSocialLabels: jest.fn(), createSocialLabel: jest.fn(),
   deleteSocialLabel: jest.fn(),
 }));
+jest.mock('../../../lib/api/planningMirrorApi', () => ({ getPlanningMirror: jest.fn() }));
 jest.mock('../../../lib/api/collectionApi', () => ({ getCollections: jest.fn(() => Promise.resolve({ data: [] })) }));
 jest.mock('../../../lib/api/artworkApi', () => ({ getArtworks: jest.fn(() => Promise.resolve({ data: [] })) }));
 
@@ -29,6 +32,7 @@ beforeEach(() => {
   api.getSocialNetworks.mockResolvedValue({ data: networks });
   api.listSocialPosts.mockResolvedValue({ data: [] });
   api.getSocialLabels.mockResolvedValue({ data: [] });
+  mirrorApi.getPlanningMirror.mockResolvedValue({ data: { synced: false, items: [] } });
 });
 
 test('sans jeton : « Connexion Instagram à faire », sans erreur, mode essai affiché', async () => {
@@ -67,14 +71,19 @@ test('Instagram connecté : en direct, cartes, vues et portée affichées, Actua
   await waitFor(() => expect(api.getInstagramOverview).toHaveBeenLastCalledWith(28, true));
 });
 
-test('planning : calendrier, boutons, publication dans sa case', async () => {
+test('planning : calendrier, boutons ; fiche de l’admin seulement À PART, marquée hors planning', async () => {
   api.getInstagramOverview.mockResolvedValue({ data: { configured: false, media: [] } });
   const now = new Date();
   const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   api.listSocialPosts.mockResolvedValue({ data: [{ id: 3, network: 'instagram', kind: 'Reel', title: 'Reel Alluvions', status: 'AValider', scheduledAtParis: `${key}T12:30` }] });
   render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
   fireEvent.click(await screen.findByRole('tab', { name: /Planning/ }));
-  expect(await screen.findByText(/Reel Alluvions/)).toBeInTheDocument();
+  expect(await screen.findByText('Planning automatique pas encore synchronisé.')).toBeInTheDocument();
+  expect(screen.queryByText(/Reel Alluvions/)).toBeNull();
+  fireEvent.click(await screen.findByLabelText(/Afficher à part les fiches saisies dans l’admin \(1\)/));
+  expect(within(screen.getByTestId('fiches-hors-planning')).getByText(/Reel Alluvions/)).toBeInTheDocument();
+  expect(within(screen.getByTestId('calendrier')).queryByText(/Reel Alluvions/)).toBeNull();
+  expect(screen.getByText(/non validée, hors planning automatique/)).toBeInTheDocument();
   ['Aujourd’hui', '+ Ajouter', 'Mois', 'Semaine', 'Générer les Reels d’une collection'].forEach((n) => expect(screen.getByRole('button', { name: n })).toBeInTheDocument());
   expect(screen.getByText('Importer un CSV')).toBeInTheDocument();
   expect(screen.getByLabelText('Réseau')).toHaveDisplayValue('Tous les réseaux');
@@ -131,4 +140,41 @@ test('fiche : les autres états n’envoient pas d’empreinte', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Annulé' }));
   await waitFor(() => expect(api.setSocialPostStatus).toHaveBeenCalled());
   expect(api.setSocialPostStatus.mock.calls[0][1]).not.toHaveProperty('contentHash');
+});
+
+test('planning automatique : une mini card IG ET une FB par publication, chacune avec son état et sa story', async () => {
+  api.getInstagramOverview.mockResolvedValue({ data: { configured: false, media: [] } });
+  const now = new Date();
+  const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  mirrorApi.getPlanningMirror.mockResolvedValue({ data: { synced: true, receivedAtUtc: '2026-12-24T17:42:00Z', items: [
+    { id: 'p1', scheduledAtParis: `${key}T11:00`, kind: 'Carousel', title: 'Les Bougies', reference: 'ABL-004', channels: [
+      { network: 'instagram', state: 'Publie', mediaId: '179', link: 'https://www.instagram.com/p/DhVGlGlG5WB/', story: { state: 'Publie' } },
+      { network: 'facebook', state: 'Echec', detail: 'code 100', story: { state: 'Echec', detail: 'non envoyée' } }] },
+  ] } });
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('tab', { name: /Planning/ }));
+  const ig = await screen.findByTestId('card-p1-instagram');
+  const fb = screen.getByTestId('card-p1-facebook');
+  expect(ig).toHaveTextContent('IG11:00CarrouselLes Bougies');
+  expect(fb).toHaveTextContent('FB11:00CarrouselLes Bougies');
+  expect(within(ig).getByTestId('etat-card')).toHaveTextContent('Publié');
+  expect(within(fb).getByTestId('etat-card')).toHaveTextContent('Échec');
+  expect(within(ig).getByTestId('story-card')).toHaveTextContent('story publiée');
+  expect(within(fb).getByTestId('story-card')).toHaveTextContent('story en échec');
+  expect(ig).toHaveAttribute('href', 'https://www.instagram.com/p/DhVGlGlG5WB/');
+  expect(fb.tagName).toBe('DIV');
+  expect(fb.getAttribute('title')).toContain('code 100');
+  expect(screen.getByTestId('planning-auto')).toHaveTextContent('1 publication(s)');
+  fireEvent.change(screen.getByLabelText('Réseau'), { target: { value: 'facebook' } });
+  expect(screen.queryByTestId('card-p1-instagram')).toBeNull();
+  expect(screen.getByTestId('card-p1-facebook')).toBeInTheDocument();
+});
+
+test('planning automatique illisible : message, aucune card inventée', async () => {
+  api.getInstagramOverview.mockResolvedValue({ data: { configured: false, media: [] } });
+  mirrorApi.getPlanningMirror.mockRejectedValue({ response: { data: { message: 'Accès refusé.' } } });
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('tab', { name: /Planning/ }));
+  expect(await screen.findByText(/Planning automatique illisible : Accès refusé\./)).toBeInTheDocument();
+  expect(screen.queryByTestId(/^card-/)).toBeNull();
 });
