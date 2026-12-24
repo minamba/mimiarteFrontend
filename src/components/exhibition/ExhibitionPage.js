@@ -8,6 +8,7 @@ import Icon from '../Icons';
 import ArtImage from '../ArtImage';
 import Room3D, { chooseRoom } from './Room3D';
 import HybridRoom from './hybrid/HybridRoom';
+import feuilleRetournee from './hybrid/feuilleRetournee';
 import paysageTraverse from './hybrid/paysageTraverse';
 import laSerre from './hybrid/laSerre';
 import apresLeBal from './hybrid/apresLeBal';
@@ -31,6 +32,7 @@ import { getErrorMessage } from '../../lib/api/errors';
 import './ExhibitionResponsive.css';
 
 const framedDecors = new Map([
+  ['EXPO-JPN-01', feuilleRetournee],
   ['EXPO-HBL-01', heureBlanche],
   ['EXPO-PT-01', paysageTraverse],
   ['EXPO-SER-01', laSerre],

@@ -133,7 +133,8 @@ function GalleryPlate({ gallery, plate, view, artworks, collection, intro, activ
         <img className="alluvions__backdrop" key={view + ':' + attempt} src={source} alt="" draggable="false"
           onLoad={() => { onFailure(false); setReady(true); }} onError={() => onFailure(true)} />
         {gallery.mountsFor(view).map((mount, i) => {
-          const index = focused ? view : i;
+          const assigned = mount.artworkIndex;
+          const index = focused ? view : (artworks[assigned]?.image ? assigned : i);
           const art = artworks[index];
           return art?.image && <MountedPrint key={i + art.image} base={gallery.base} plate={plate} mount={mount} art={art} collection={collection}
             focused={focused} light={mount.light ?? gallery.lightByPlate?.[plate]} directLight={gallery.directLightByPlate?.[plate]}

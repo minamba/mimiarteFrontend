@@ -1,0 +1,361 @@
+{
+  "exhibitionId": "EXPO-JPN-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "La Feuille retournée",
+    "en": "The Turned Leaf"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": null
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_JPN_004",
+      "bay": 0,
+      "referenceCode": "JPN-004",
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": 5.96,
+        "y": -8.45,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    },
+    {
+      "id": "ART_JPN_001",
+      "bay": 1,
+      "referenceCode": "JPN-001",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": -8.7,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    },
+    {
+      "id": "ART_JPN_003",
+      "bay": 2,
+      "referenceCode": "JPN-003",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": -5.9,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    },
+    {
+      "id": "ART_JPN_002",
+      "bay": 3,
+      "referenceCode": "JPN-002",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.96,
+        "y": -3.3,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    },
+    {
+      "id": "ART_JPN_011",
+      "bay": 4,
+      "referenceCode": "JPN-011",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 5.94,
+        "y": 0.04,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    },
+    {
+      "id": "ART_JPN_010",
+      "bay": 5,
+      "referenceCode": "JPN-010",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 5.94,
+        "y": 3.5,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    },
+    {
+      "id": "ART_JPN_008",
+      "bay": 6,
+      "referenceCode": "JPN-008",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 5.94,
+        "y": 6.25,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    },
+    {
+      "id": "ART_JPN_012",
+      "bay": 7,
+      "referenceCode": "JPN-012",
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -1,
+        "y": 11.96,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_SEUIL",
+      "position_m": {
+        "x": -2,
+        "y": -10.9,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -4.65,
+        "y": -8.5,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ENSEMBLE",
+      "position_m": {
+        "x": -2.1,
+        "y": -5.7,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2.1,
+        "y": 0.1,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_004",
+      "position_m": {
+        "x": 3.26,
+        "y": -8.45,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5.96,
+        "y": -8.45,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_001",
+      "position_m": {
+        "x": -3.26,
+        "y": -8.7,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": -8.7,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_003",
+      "position_m": {
+        "x": -3.26,
+        "y": -5.9,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": -5.9,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_002",
+      "position_m": {
+        "x": -3.26,
+        "y": -3.3,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.96,
+        "y": -3.3,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_011",
+      "position_m": {
+        "x": 3.24,
+        "y": 0.04,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5.94,
+        "y": 0.04,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_010",
+      "position_m": {
+        "x": 3.24,
+        "y": 3.5,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5.94,
+        "y": 3.5,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_008",
+      "position_m": {
+        "x": 3.24,
+        "y": 6.25,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5.94,
+        "y": 6.25,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_JPN_012",
+      "position_m": {
+        "x": -1.0,
+        "y": 9.260000000000002,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -1,
+        "y": 11.96,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_SEUIL",
+    "guidedTour": [
+      "CAM_SEUIL",
+      "CAM_ENSEMBLE",
+      "CAM_JPN_004",
+      "CAM_JPN_001",
+      "CAM_JPN_003",
+      "CAM_JPN_002",
+      "CAM_JPN_011",
+      "CAM_JPN_010",
+      "CAM_JPN_008",
+      "CAM_JPN_012"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": false
+  },
+  "capacityModes": {
+    "PAVILLON": {
+      "bays": 8,
+      "n": [
+        2,
+        8
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "artisticConcept": {
+    "name": "La Feuille retournée",
+    "idea": "Un pavillon d’hiver, du jour neigeux à la galerie de cèdre noir, puis à la lumière du dernier mur."
+  }
+}

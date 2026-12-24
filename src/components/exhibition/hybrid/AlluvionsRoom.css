@@ -34,7 +34,7 @@
 
 }
 
-.alluvions__scene--patio, .alluvions__scene--littoral, .alluvions__scene--banquet, .alluvions__scene--serre, .alluvions__scene--belvedere { width:clamp(100%, 177.7dvh, 110%); }
+.alluvions__scene--patio, .alluvions__scene--littoral, .alluvions__scene--banquet, .alluvions__scene--serre, .alluvions__scene--belvedere, .alluvions__scene--jardin-hiver { width:clamp(100%, 177.7dvh, 110%); }
 
 @media (max-aspect-ratio:1/1) {
   .alluvions[data-view="overview"]:has(.alluvions__scene--littoral) { background:#272a2c; }
