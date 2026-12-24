@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { createStore } from 'redux';
@@ -11,7 +11,8 @@ import CollectionPage from '../CollectionPage';
 import { toArtwork } from '../../lib/content/exhibitions';
 import { canAddToCart, setSiteMode } from '../../lib/hooks/useSiteMode';
 import { isPaymentMaintenance } from '../../lib/api/errors';
-import { quoteCart, trackOrder, confirmTestPayment } from '../../lib/api/orderApi';
+import { MESSAGE_COMMANDE_INDISPONIBLE } from '../../lib/checkout/commandeDisponible';
+import { createCheckout, quoteCart, trackOrder, confirmTestPayment } from '../../lib/api/orderApi';
 import { addToCart } from '../../lib/actions/cartActions';
 
 const CART_ADD = addToCart({}).type;
@@ -24,7 +25,9 @@ jest.mock('../../lib/api/orderApi', () => ({
   ...jest.requireActual('../../lib/api/orderApi'),
   quoteCart: jest.fn(), trackOrder: jest.fn(), confirmTestPayment: jest.fn(), createCheckout: jest.fn(),
 }));
-// Même objet à chaque rendu (sinon l'effet [offer] de la fiche boucle).
+// Même objet à chaque rendu (sinon l'effet [offer] de la fiche boucle). mockIndispo : offre avec orderAvailable: false.
+let mockIndispo = false;
+let mockFerme;
 jest.mock('../../lib/hooks/useArtworkOffer', () => { const value = {
   offer: {
     supports: [{ code: 'toile', label: 'Toile', sizes: [{ code: '40x30', widthCm: 40, heightCm: 30, matAllowed: false }],
@@ -34,7 +37,7 @@ jest.mock('../../lib/hooks/useArtworkOffer', () => { const value = {
   },
   loading: false,
   error: null,
-}; return () => value; });
+}; return () => (mockIndispo ? (mockFerme ??= { ...value, offer: { ...value.offer, orderAvailable: false } }) : value); });
 jest.mock('../exhibition/SituationView', () => ({
   ModelRoom: () => null, ROOMS: [{ id: 'salon' }], WALLS: [{}], dimensionsFor: () => ({ w: 40, h: 30 }), matCm: () => 0,
 }));
@@ -86,7 +89,7 @@ const quote = (mode) => ({
 
 const PAYMENT_TEXT = /Paiement indisponible pendant la maintenance du site/;
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => { jest.clearAllMocks(); mockIndispo = false; });
 
 // ------------------------------------------------------------------ règles
 
@@ -158,6 +161,65 @@ test('maintenance : paiement de test grisé, et le refus du serveur est affiché
   expect(screen.getByText(PAYMENT_TEXT)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /Abandonner le paiement/ }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(PAYMENT_TEXT));
+});
+
+// ------------------------------------------------------------------ prix indisponibles (Min's, 24/12/2026)
+
+const PRIX_INDISPONIBLES = { response: { status: 503, data: { code: 'PRIX_INDISPONIBLES', message: 'brut du serveur' } } };
+
+test('fiche : orderAvailable false → message, « Ajouter au panier » désactivé, prix toujours affiché', () => {
+  setSiteMode(OPEN);
+  mockIndispo = true;
+  const store = makeStore();
+  renderAt('/artworks/confluence', '/artworks/:slug', <ArtworkPage />, store);
+  expect(screen.getByText(MESSAGE_COMMANDE_INDISPONIBLE)).toBeInTheDocument();
+  const button = screen.getByRole('button', { name: /Ajouter au panier/ });
+  expect(button).toBeDisabled();
+  expect(button).toHaveTextContent(/109/);
+  fireEvent.click(button);
+  expect(store.actions.filter((a) => a.type === CART_ADD)).toEqual([]);
+});
+
+test('fiche : orderAvailable absent (ancienne API) → bouton actif, aucun message', () => {
+  setSiteMode(OPEN);
+  renderAt('/artworks/confluence', '/artworks/:slug', <ArtworkPage />);
+  expect(screen.getByRole('button', { name: /Ajouter au panier/ })).toBeEnabled();
+  expect(screen.queryByText(MESSAGE_COMMANDE_INDISPONIBLE)).not.toBeInTheDocument();
+});
+
+test('panier : devis 503 → message seul, « Passer commande » désactivé ; un nouveau devis réussi le rend actif', async () => {
+  setSiteMode(OPEN);
+  quoteCart.mockRejectedValue(PRIX_INDISPONIBLES);
+  const store = createStore((state = makeStore().getState(), a) => (a.type === 'TEST_QUANTITE'
+    ? { ...state, cart: { items: [{ ...cartItem, quantity: 2 }] } } : state));
+  renderAt('/cart', '/cart', <CartPage />, store);
+  expect(await screen.findByText(MESSAGE_COMMANDE_INDISPONIBLE)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Passer commande/ })).toBeDisabled();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();   // pas d'autre message d'erreur
+
+  quoteCart.mockResolvedValue(quote('ouvert'));
+  act(() => { store.dispatch({ type: 'TEST_QUANTITE' }); });
+  await waitFor(() => expect(screen.getByRole('button', { name: /Passer commande/ })).toBeEnabled());
+  expect(screen.queryByText(MESSAGE_COMMANDE_INDISPONIBLE)).not.toBeInTheDocument();
+});
+
+test('panier : une autre erreur du devis garde son message d’erreur', async () => {
+  setSiteMode(OPEN);
+  quoteCart.mockRejectedValue({ response: { status: 500, data: {} } });
+  renderAt('/cart', '/cart', <CartPage />);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/Le serveur a rencontré une erreur/);
+  expect(screen.queryByText(MESSAGE_COMMANDE_INDISPONIBLE)).not.toBeInTheDocument();
+});
+
+test('paiement : devis 503 → message, « Payer » désactivé, aucune commande envoyée', async () => {
+  setSiteMode(OPEN);
+  quoteCart.mockRejectedValue(PRIX_INDISPONIBLES);
+  renderAt('/commande', '/commande', <CheckoutPage />);
+  expect(await screen.findByText(MESSAGE_COMMANDE_INDISPONIBLE)).toBeInTheDocument();
+  const button = screen.getByRole('button', { name: /Payer/ });
+  expect(button).toBeDisabled();
+  fireEvent.click(button);
+  expect(createCheckout).not.toHaveBeenCalled();
 });
 
 // ------------------------------------------------------------------ « À partir de »

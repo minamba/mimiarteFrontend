@@ -5,6 +5,9 @@ import { fetchAccount } from '../../lib/actions/accountActions';
 import { isAuthenticated } from '../../lib/reducers/authReducer';
 import { createCheckout, toCheckoutLine } from '../../lib/api/orderApi';
 import { getErrorMessage, isPaymentMaintenance } from '../../lib/api/errors';
+import { prixIndisponibles } from '../../lib/checkout/commandeDisponible';
+import { useDevisIndisponible } from '../../lib/checkout/devisIndisponible';
+import CommandeIndisponible from './CommandeIndisponible';
 import { trackEvent } from '../../lib/analytics/tracker';
 import { mediaUrl } from '../../lib/images/media';
 import { useLang, useT } from '../../lib/i18n/I18nProvider';
@@ -63,6 +66,8 @@ const CheckoutPage = () => {
   const [refuseOffers, setRefuseOffers] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  // Commande refusée 503 PRIX_INDISPONIBLES : « Payer » désactivé jusqu'au prochain devis réussi.
+  const [orderIndispo, setOrderIndispo] = useState(false);
 
   // Adresses : carnet du client connecté (favorite présélectionnée) ou saisie ; facturation identique par défaut.
   const [book, setBook] = useState(null);
@@ -108,6 +113,10 @@ const CheckoutPage = () => {
   const choiceForQuote = chosenShipping ?? initialShippingChoice(book, allowed);
   const countryForQuote = choiceForQuote === NEW ? shipping.country : (book?.shipping ?? []).find((a) => String(a.id) === choiceForQuote)?.country;
   const { quote: shipQuote } = useCartQuote(items, countryForQuote || undefined, { promoCode, email: quoteEmail });
+  useEffect(() => { if (quote) setOrderIndispo(false); }, [quote]);
+  useEffect(() => { if (shipQuote) setOrderIndispo(false); }, [shipQuote]);
+  const devisIndispo = useDevisIndisponible();   // devis du panier ou de la livraison refusé 503
+  const indispo = devisIndispo || orderIndispo;
 
   if (!items.length) return <Navigate to="/cart" replace />;
 
@@ -165,7 +174,7 @@ const CheckoutPage = () => {
   const refusedCode = promoRefusal && promoRefusal.code === promoCode ? promoRefusal.errorCode : null;
   const codeInvalid = Boolean(promoCode) && (Boolean(refusedCode) || (quote?.promoCode?.code === promoCode && quote.promoCode.valid === false));
   const setCode = (c) => { setPromoRefusal(null); setError(null); dispatch(setCartPromoCode(c)); };
-  const blocked = Boolean(closed) || quote?.paymentMode === 'indisponible' || unavailable;
+  const blocked = indispo || Boolean(closed) || quote?.paymentMode === 'indisponible' || unavailable;
 
   // Ce qui manque encore pour payer (null : tout est prêt). Tant qu'il manque quelque chose, le bouton « Payer » est grisé.
   const missing = () => {
@@ -206,6 +215,7 @@ const CheckoutPage = () => {
       if (isPaymentMaintenance(err)) { setError(t(PAYMENT_MAINTENANCE_TEXT)); refreshSiteMode(); }
       // Code promo refusé (une fois par personne, première commande…) : message près du champ ; le client peut le retirer et payer.
       else if (promoError) setPromoRefusal({ code: promoCode, errorCode: promoError });
+      else if (prixIndisponibles(err)) setOrderIndispo(true);
       else setError(getErrorMessage(err));
       setSending(false);
     }
@@ -406,6 +416,7 @@ const CheckoutPage = () => {
           {unavailable && <p className="alert alert--error">{t('Votre panier a changé :')} <Link to="/cart">{t('mettez-le à jour')}</Link>.</p>}
           {error && <p className="alert alert--error" role="alert">{error}</p>}
 
+          <CommandeIndisponible visible={indispo} />
           <button type="submit" className="btn btn--gold checkout__pay" disabled={sending || loading || !quote || blocked || Boolean(todo)}
             aria-describedby={todo && !blocked ? 'checkout-todo' : undefined}>
             {sending ? t('Redirection vers le paiement…') : (quote ? t('Payer {amount}', { amount: money(quote.total) }) : t('Payer'))}

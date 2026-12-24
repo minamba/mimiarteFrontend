@@ -6416,6 +6416,10 @@ button.rv-summary__bar:focus-visible { outline: 2px solid var(--gold-light); out
   }
   .pdp__buybar-btn:disabled { opacity: 0.55; cursor: not-allowed; }
   /* La fin de la page reste lisible au-dessus de la barre. */
+  /* Commande momentanément indisponible : message sur sa propre ligne, au-dessus du prix et du bouton. */
+  body.has-buybar-indispo { --buybar-h: 122px; }
+  body.has-buybar-indispo .pdp__buybar { flex-wrap: wrap; align-content: center; gap: 8px 12px; }
+  .pdp__buybar-indispo { flex: 1 0 100%; margin: 0; padding: 6px 10px; font-size: 12.5px; line-height: 1.35; }
   body.has-buybar .sfoot { padding-bottom: calc(var(--buybar-h) + 12px); }
   body.has-buybar .cookies { bottom: calc(var(--buybar-h) + env(safe-area-inset-bottom, 0px)); }
 }

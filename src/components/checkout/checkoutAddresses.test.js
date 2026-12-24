@@ -227,3 +227,16 @@ test('paiement : « Société » et « Complément » repliés s’ouvrent d’u
   expect(within(shippingBlock).getByLabelText(/Complément/)).toHaveAttribute('autocomplete', 'address-line2');
   expect(within(shippingBlock).getByLabelText(/Complément/)).toHaveValue('Bât. B');
 });
+
+test('commande refusée 503 PRIX_INDISPONIBLES (Min’s, 24/12/2026) : message, « Payer » désactivé, une seule tentative', async () => {
+  getAddresses.mockResolvedValue({ data: { shipping: [maison], billing: null, billingSameAsShipping: true } });
+  createCheckout.mockRejectedValue({ response: { status: 503, data: { code: 'PRIX_INDISPONIBLES', message: 'brut du serveur' } } });
+  renderCheckout(true);
+  await pay();
+  expect(await screen.findByText('Commande momentanément indisponible, réessayez dans quelques minutes.')).toBeInTheDocument();
+  const button = screen.getByRole('button', { name: /Payer/ });
+  expect(button).toBeDisabled();
+  expect(screen.queryByText('brut du serveur')).not.toBeInTheDocument();
+  fireEvent.click(button);
+  expect(createCheckout).toHaveBeenCalledTimes(1);
+});

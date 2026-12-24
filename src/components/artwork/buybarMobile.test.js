@@ -13,6 +13,8 @@ import { setSiteMode } from '../../lib/hooks/useSiteMode';
 // bandeau cookies compact au-dessus d'elle.
 
 jest.mock('../../lib/api/siteModeApi', () => ({ getSiteMode: () => new Promise(() => {}) }));
+let mockIndispo = false;   // offre avec orderAvailable: false (même objet à chaque rendu)
+let mockFerme;
 jest.mock('../../lib/hooks/useArtworkOffer', () => {
   const value = {
     offer: {
@@ -30,7 +32,7 @@ jest.mock('../../lib/hooks/useArtworkOffer', () => {
     loading: false,
     error: null,
   };
-  return () => value;
+  return () => (mockIndispo ? (mockFerme ??= { ...value, offer: { ...value.offer, orderAvailable: false } }) : value);
 });
 jest.mock('../exhibition/SituationView', () => ({
   ModelRoom: () => <div data-testid="piece" />,
@@ -75,6 +77,7 @@ beforeEach(() => {
   setSiteMode({ mode: 'ouvert', canBuy: true });
   window.localStorage.clear();
   observers = [];
+  mockIndispo = false;
   window.IntersectionObserver = class {
     constructor(cb) { this.cb = cb; observers.push(this); }
     observe(el) { this.el = el; }
@@ -135,6 +138,18 @@ test('plein écran ouvert (œuvre ou autre vue) : pas de barre par-dessus', () =
   ctaOnScreen(false);
   fireEvent.click(document.querySelector('.pdp__zoom'));
   expect(bar()).toBeNull();
+});
+
+test('commande indisponible (orderAvailable false) : message dans la barre, bouton grisé, prix affiché, barre plus haute', () => {
+  mockIndispo = true;
+  const { unmount } = renderPage();
+  ctaOnScreen(false);
+  expect(within(bar()).getByText('Commande momentanément indisponible, réessayez dans quelques minutes.')).toBeInTheDocument();
+  expect(within(bar()).getByRole('button', { name: 'Ajouter au panier' })).toBeDisabled();
+  expect(bar()).toHaveTextContent(/139/);
+  expect(document.body).toHaveClass('has-buybar-indispo');
+  unmount();
+  expect(document.body).not.toHaveClass('has-buybar-indispo');
 });
 
 test('boutique fermée (vacances) : bouton de la barre grisé comme celui de la fiche', () => {

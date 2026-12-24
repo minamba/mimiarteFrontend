@@ -28,6 +28,8 @@ import { PromoPrice, PromoCountdown } from '../promotions/PromoPrice';
 import useReveal from '../../lib/hooks/useReveal';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, canAddToCart, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 import { ApproxPrice } from '../common/ApproxPrice';
+import CommandeIndisponible from '../checkout/CommandeIndisponible';
+import { commandeIndisponible } from '../../lib/checkout/commandeDisponible';
 import DeliveryTimes, { useDeliveryLines } from '../common/DeliveryTimes';
 import ArtworkReviewsSection, { RatingSummaryLink, useArtworkReviews } from '../reviews/ArtworkReviews';
 import {
@@ -252,6 +254,13 @@ const ArtworkPage = () => {
     document.body.classList.add('has-buybar');
     return () => document.body.classList.remove('has-buybar');
   }, [buybar]);
+  // Message « commande indisponible » dans la barre : elle est plus haute, le bandeau cookies et le pied de page suivent.
+  const tallBuybar = buybar && commandeIndisponible(offer);
+  useEffect(() => {
+    if (!tallBuybar) return undefined;
+    document.body.classList.add('has-buybar-indispo');
+    return () => document.body.classList.remove('has-buybar-indispo');
+  }, [tallBuybar]);
 
   const step = useCallback((d) => setView((v) => VIEWS[(VIEWS.findIndex((x) => x.id === v.id) + d + VIEWS.length) % VIEWS.length]), []);
   const closeGuide = useCallback(() => setGuide(false), []);
@@ -263,6 +272,7 @@ const ArtworkPage = () => {
   }
 
   const ready = Boolean(offer && sel && offer.supports.length);
+  const indispo = commandeIndisponible(offer);   // grille de prix illisible côté serveur : prix affichés, achat désactivé
   const choice = ready ? describeSelection(offer, sel) : null;
   const basePrice = ready ? findPrice(offer, sel) : null;
   const promoLine = ready && basePrice != null ? findPromo(promotion, sel) : null;
@@ -284,7 +294,7 @@ const ArtworkPage = () => {
   const story = (rest || '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
 
   const add = () => {
-    if (price == null || !canAddToCart(site)) return;   // maintenance : l'ajout reste permis (le paiement, non)
+    if (indispo || price == null || !canAddToCart(site)) return;   // maintenance : l'ajout reste permis (le paiement, non)
     // « add_to_cart » est mesuré automatiquement par AnalyticsTracker quand le panier grossit.
     dispatch(addToCart({
       artworkId: raw.id,
@@ -430,7 +440,8 @@ const ArtworkPage = () => {
                   {isMaintenance(site) ? t(PAYMENT_MAINTENANCE_TEXT) : [site.message || (MODE_TEXTS[site.mode]?.banner ? t(MODE_TEXTS[site.mode].banner) : t('Les commandes sont momentanément suspendues.')), reopenText(site.reopenAt)].filter(Boolean).join(' ')}
                 </p>
               )}
-              <button ref={ctaRef} type="button" className="pdp__cta" onClick={add} disabled={price == null || !canAddToCart(site)}>
+              <CommandeIndisponible visible={indispo} />
+              <button ref={ctaRef} type="button" className="pdp__cta" onClick={add} disabled={indispo || price == null || !canAddToCart(site)}>
                 <Icon name="cart" size={22} />
                 <span>{t('Ajouter au panier')}</span>
                 {price != null && <span className="pdp__cta-price">— {formatPrice(price)}</span>}
@@ -557,6 +568,7 @@ const ArtworkPage = () => {
           visible tant que le bouton de la fiche n'est pas à l'écran. Titre, format choisi, prix, même ajout au panier. */}
       {buybar && ready && (
         <div className="pdp__buybar" data-testid="pdp-buybar">
+          <CommandeIndisponible visible={indispo} className="pdp__buybar-indispo" />
           <div className="pdp__buybar-info">
             {added ? (
               <span className="pdp__buybar-done" role="status">✓ {t('Ajouté à votre panier.')}</span>
@@ -573,7 +585,7 @@ const ArtworkPage = () => {
           {added ? (
             <Link to="/cart" className="pdp__buybar-btn">{t('Voir le panier')}</Link>
           ) : (
-            <button type="button" className="pdp__buybar-btn" onClick={add} disabled={price == null || !canAddToCart(site)}>
+            <button type="button" className="pdp__buybar-btn" onClick={add} disabled={indispo || price == null || !canAddToCart(site)}>
               {t('Ajouter au panier')}
             </button>
           )}

@@ -4,6 +4,9 @@ import { Link, useNavigate } from '../../lib/i18n/router';
 import { removeFromCart, setCartPromoCode, setCartQuantity } from '../../lib/actions/cartActions';
 import { quoteCart } from '../../lib/api/orderApi';
 import { getErrorMessage } from '../../lib/api/errors';
+import { prixIndisponibles } from '../../lib/checkout/commandeDisponible';
+import { signalerDevis, useDevisIndisponible } from '../../lib/checkout/devisIndisponible';
+import CommandeIndisponible from '../checkout/CommandeIndisponible';
 import { mediaUrl } from '../../lib/images/media';
 import { useLang, useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
@@ -19,13 +22,16 @@ import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, isMaintenance, reope
 // jamais un prix gardé dans le navigateur. promoCode / email : code promo du panier et e-mail connu (24/12/2026).
 // Trop d'essais de codes (429) : le devis est redemandé sans le code (le panier continue de marcher) et le code est
 // marqué refusé (PROMO_TOO_MANY).
+// Devis refusé 503 PRIX_INDISPONIBLES (grille de prix illisible) : signalé à part (devisIndisponible), levé par le prochain devis réussi.
 export const useCartQuote = (items, country, { promoCode = null, email = null } = {}) => {
   const lang = useLang();
   const [state, setState] = useState({ quote: null, loading: items.length > 0, error: null });
+  const [devis] = useState(() => ({}));   // identité de ce devis (devisIndisponible)
+  useEffect(() => () => signalerDevis(devis, false), [devis]);
   const signature = JSON.stringify([country ?? '', lang, promoCode ?? '', email ?? '', items.map((i) => [i.key, i.quantity, i.artworkId])]);
 
   useEffect(() => {
-    if (!items.length) { setState({ quote: null, loading: false, error: null }); return undefined; }
+    if (!items.length) { signalerDevis(devis, false); setState({ quote: null, loading: false, error: null }); return undefined; }
     let alive = true;
     setState((s) => ({ ...s, loading: true, error: null }));
     const t = setTimeout(() => {
@@ -36,8 +42,17 @@ export const useCartQuote = (items, country, { promoCode = null, email = null } 
             data: { ...data, promoCode: { code: promoCode, valid: false, discount: 0, stackable: false, errorCode: 'PROMO_TOO_MANY', error: null } },
           }));
         })
-        .then(({ data }) => alive && setState({ quote: data, loading: false, error: null }))
-        .catch((e) => alive && setState({ quote: null, loading: false, error: getErrorMessage(e) }));
+        .then(({ data }) => {
+          if (!alive) return;
+          signalerDevis(devis, false);
+          setState({ quote: data, loading: false, error: null });
+        })
+        .catch((e) => {
+          if (!alive) return;
+          const refuse = prixIndisponibles(e);
+          signalerDevis(devis, refuse);
+          setState({ quote: null, loading: false, error: refuse ? null : getErrorMessage(e) });
+        });
     }, 150);
     return () => { alive = false; clearTimeout(t); };
   }, [signature]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -86,6 +101,7 @@ const CartPage = () => {
   const email = useSelector((s) => s.auth?.user?.email ?? null);
   const site = useSiteMode();
   const { quote, loading, error } = useCartQuote(items, undefined, { promoCode, email });
+  const indispo = useDevisIndisponible();
   const names = useArtworkNames();
 
   useEffect(() => { document.title = `${t('Panier')} · Mimiarte`; }, [t]);
@@ -107,7 +123,7 @@ const CartPage = () => {
   const lines = quote?.lines ?? [];
   const unavailable = lines.some((l) => !l.available);
   const closed = closedText(site, quote, t);
-  const canCheckout = quote && !unavailable && !closed && quote.paymentMode !== 'indisponible' && !loading;
+  const canCheckout = !indispo && quote && !unavailable && !closed && quote.paymentMode !== 'indisponible' && !loading;
   const max = quote?.maxQuantity ?? 10;
 
   return (
@@ -196,6 +212,7 @@ const CartPage = () => {
         )}
         {unavailable && <p className="alert alert--error">{t('Retirez ou modifiez les œuvres signalées pour continuer.')}</p>}
 
+        <CommandeIndisponible visible={indispo} />
         <button type="button" className="cartcard__cta" disabled={!canCheckout} onClick={() => navigate('/commande')}>
           {t('Passer commande')} <span aria-hidden="true">→</span>
         </button>
