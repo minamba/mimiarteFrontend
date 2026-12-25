@@ -18,10 +18,11 @@ const mentions = {
       id: 'editeur', title: '网站发布者',
       body: (
         <dl className="legal__card">
-          <div><dt>商业名称</dt><dd>{I.brand}</dd></div>
+          <div><dt>商业名称</dt><dd>{I.tradeName}</dd></div>
+          <div><dt>网站名称</dt><dd>{I.siteName}</dd></div>
           <div><dt>经营者</dt><dd><F k="ownerName" />，{I.legalForm}</dd></div>
           <div><dt>SIRET 编号</dt><dd><F k="siret" /></dd></div>
-          <div><dt>注册登记</dt><dd><F k="rcsOrRne" /></dd></div>
+          <div><dt>注册登记</dt><dd>已在法国国家企业登记册（RNE）登记，SIREN 编号 924 291 800，登记日期 20/11/2023</dd></div>
           <div><dt>地址</dt><dd><F k="address" /></dd></div>
           <div><dt>电子邮箱</dt><dd><Mail /></dd></div>
           {I.phone && <div><dt>电话</dt><dd>{I.phone}</dd></div>}
@@ -39,7 +40,7 @@ const mentions = {
         <dl className="legal__card">
           <div><dt>公司</dt><dd><F k="host.name" /></dd></div>
           <div><dt>地址</dt><dd><F k="host.address" /></dd></div>
-          <div><dt>电话</dt><dd><F k="host.phone" /></dd></div>
+          {I.host.phone && (<div><dt>电话</dt><dd><F k="host.phone" /></dd></div>)}
         </dl>
       ),
     },
@@ -90,7 +91,7 @@ const cgv = {
       id: 'vendeur', title: '1. 卖方',
       body: (
         <p>
-          本网站由 <F k="ownerName" />（{I.legalForm}）以商业名称 {I.brand} 发布，SIRET 编号 <F k="siret" />，
+          本网站由 <F k="ownerName" />（{I.legalForm}）以商业名称 {I.tradeName} 发布，SIRET 编号 <F k="siret" />，
           地址：<F k="address" />。联系方式：<Mail />。完整信息载于
           <Link to="/legal/mentions-legales">法律声明</Link>。
         </p>

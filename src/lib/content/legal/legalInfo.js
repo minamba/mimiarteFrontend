@@ -5,34 +5,36 @@ import { tk } from '../../i18n/keys';
 // UN SEUL ENDROIT À REMPLIR : tant qu'une valeur vaut null, la page affiche « [… à compléter] » surligné.
 // Ne rien inventer ici : chaque valeur doit être exacte (Kbis / avis de situation INSEE, contrat d'hébergement…).
 
-export const LEGAL_UPDATED_AT = '2026-12-16';
+export const LEGAL_UPDATED_AT = '2026-12-25';
 
 export const LEGAL_INFO = {
   // --- Éditeur (entreprise individuelle : franchise en base de TVA, art. 293 B du CGI)
   brand: 'Mimiarte',
-  ownerName: null,          // Prénom et nom de l'entrepreneur, ex. « Jean Dupont »
+  tradeName: 'Mins Corp',
+  siteName: 'MimiArte',
+  ownerName: 'Minanba Camara',          // Prénom et nom de l'entrepreneur, ex. « Jean Dupont »
   // Valeurs traduites à l'affichage (pages légales dans les autres langues) : lues dans la langue courante.
   get legalForm() { return translate(tk('Entrepreneur individuel (micro-entreprise)')); },
-  siret: null,              // 14 chiffres
-  rcsOrRne: null,           // ex. « Immatriculé au RNE » ou « RCS Paris 123 456 789 »
-  address: null,            // Adresse postale complète du siège
+  siret: '924 291 800 00010',              // 14 chiffres
+  rcsOrRne: 'RNE, SIREN 924 291 800',           // ex. « Immatriculé au RNE » ou « RCS Paris 123 456 789 »
+  address: '8 rue André Lalande, 91000 Évry-Courcouronnes, France',            // Adresse postale complète du siège
   email: 'support@mimiarte.com',   // boîte « Support » de la messagerie
   phone: null,              // facultatif (sinon laisser null : la ligne n'est pas affichée)
-  publicationDirector: null, // en général l'entrepreneur lui-même
+  publicationDirector: 'Minanba Camara', // en général l'entrepreneur lui-même
   vatNotice: tk('TVA non applicable, art. 293 B du CGI'),   // clé de traduction (panier, commande)
 
   // --- Hébergement du site (art. 6 III LCEN : nom, adresse, téléphone de l'hébergeur)
   host: {
-    name: null,             // ex. « IONOS SE »
-    address: null,
-    phone: null,
+    name: 'IONOS SARL',             // ex. « IONOS SE »
+    address: 'SARL au capital de 100 000 €, 7 place de la Gare, BP 70109, 57200 Sarreguemines Cedex, France, RCS Sarreguemines B 431 303 775, www.ionos.fr',
+    phone: '09 70 80 89 11',
   },
 
   // --- Médiateur de la consommation (obligatoire, art. L612-1 du Code de la consommation)
   mediator: {
-    name: null,             // ex. « CM2C », « Médicys »… (adhésion à faire)
-    address: null,
-    website: null,
+    name: 'CM2C — Centre de Médiation de la Consommation de Conciliateurs de Justice',             // ex. « CM2C », « Médicys »… (adhésion à faire)
+    address: '49 rue de Ponthieu, 75008 Paris, 01 89 47 00 14, litiges@cm2c.net',
+    website: 'https://www.cm2c.net/declarer-un-litige.php',
   },
 
   // --- Délais affichés dans les CGV

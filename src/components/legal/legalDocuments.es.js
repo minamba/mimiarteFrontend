@@ -21,10 +21,11 @@ const mentions = {
       id: 'editeur', title: 'Editor del sitio',
       body: (
         <dl className="legal__card">
-          <div><dt>Nombre comercial</dt><dd>{I.brand}</dd></div>
+          <div><dt>Nombre comercial</dt><dd>{I.tradeName}</dd></div>
+          <div><dt>Nombre del sitio</dt><dd>{I.siteName}</dd></div>
           <div><dt>Titular de la explotación</dt><dd><F k="ownerName" />, {I.legalForm}</dd></div>
           <div><dt>SIRET</dt><dd><F k="siret" /></dd></div>
-          <div><dt>Inscripción registral</dt><dd><F k="rcsOrRne" /></dd></div>
+          <div><dt>Inscripción registral</dt><dd>Inscrito en el Registro Nacional de Empresas francés (RNE) con el número SIREN 924 291 800, desde el 20/11/2023</dd></div>
           <div><dt>Dirección</dt><dd><F k="address" /></dd></div>
           <div><dt>Correo electrónico</dt><dd><Mail /></dd></div>
           {I.phone && <div><dt>Teléfono</dt><dd>{I.phone}</dd></div>}
@@ -42,7 +43,7 @@ const mentions = {
         <dl className="legal__card">
           <div><dt>Sociedad</dt><dd><F k="host.name" /></dd></div>
           <div><dt>Dirección</dt><dd><F k="host.address" /></dd></div>
-          <div><dt>Teléfono</dt><dd><F k="host.phone" /></dd></div>
+          {I.host.phone && (<div><dt>Teléfono</dt><dd><F k="host.phone" /></dd></div>)}
         </dl>
       ),
     },
@@ -96,7 +97,7 @@ const cgv = {
       id: 'vendeur', title: '1. El vendedor',
       body: (
         <p>
-          El sitio es editado por <F k="ownerName" />, {I.legalForm}, con el nombre comercial {I.brand}, SIRET <F k="siret" />,
+          El sitio es editado por <F k="ownerName" />, {I.legalForm}, con el nombre comercial {I.tradeName}, SIRET <F k="siret" />,
           con domicilio en <F k="address" />. Contacto: <Mail />. La información completa figura en
           el <Link to="/legal/mentions-legales">aviso legal</Link>.
         </p>

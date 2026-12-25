@@ -18,10 +18,11 @@ const mentions = {
       id: 'editeur', title: 'Website publisher',
       body: (
         <dl className="legal__card">
-          <div><dt>Trading name</dt><dd>{I.brand}</dd></div>
+          <div><dt>Trading name</dt><dd>{I.tradeName}</dd></div>
+          <div><dt>Website name</dt><dd>{I.siteName}</dd></div>
           <div><dt>Operator</dt><dd><F k="ownerName" />, {I.legalForm}</dd></div>
           <div><dt>SIRET</dt><dd><F k="siret" /></dd></div>
-          <div><dt>Registration</dt><dd><F k="rcsOrRne" /></dd></div>
+          <div><dt>Registration</dt><dd>Registered in the French National Business Register (RNE) under SIREN 924 291 800, since 20/11/2023</dd></div>
           <div><dt>Address</dt><dd><F k="address" /></dd></div>
           <div><dt>Email</dt><dd><Mail /></dd></div>
           {I.phone && <div><dt>Telephone</dt><dd>{I.phone}</dd></div>}
@@ -39,7 +40,7 @@ const mentions = {
         <dl className="legal__card">
           <div><dt>Company</dt><dd><F k="host.name" /></dd></div>
           <div><dt>Address</dt><dd><F k="host.address" /></dd></div>
-          <div><dt>Telephone</dt><dd><F k="host.phone" /></dd></div>
+          {I.host.phone && (<div><dt>Telephone</dt><dd><F k="host.phone" /></dd></div>)}
         </dl>
       ),
     },
@@ -92,7 +93,7 @@ const cgv = {
       id: 'vendeur', title: '1. The seller',
       body: (
         <p>
-          The website is published by <F k="ownerName" />, {I.legalForm}, under the trading name {I.brand}, SIRET <F k="siret" />,
+          The website is published by <F k="ownerName" />, {I.legalForm}, under the trading name {I.tradeName}, SIRET <F k="siret" />,
           whose address is <F k="address" />. Contact: <Mail />. Full details are set out in
           the <Link to="/legal/mentions-legales">legal notice</Link>.
         </p>

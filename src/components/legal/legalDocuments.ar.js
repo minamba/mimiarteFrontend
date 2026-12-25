@@ -18,10 +18,11 @@ const mentions = {
       id: 'editeur', title: 'ناشر الموقع',
       body: (
         <dl className="legal__card">
-          <div><dt>الاسم التجاري</dt><dd>{I.brand}</dd></div>
+          <div><dt>الاسم التجاري</dt><dd>{I.tradeName}</dd></div>
+          <div><dt>اسم الموقع</dt><dd>{I.siteName}</dd></div>
           <div><dt>المستغِل</dt><dd><F k="ownerName" />، {I.legalForm}</dd></div>
           <div><dt>رقم SIRET</dt><dd><F k="siret" /></dd></div>
-          <div><dt>التسجيل</dt><dd><F k="rcsOrRne" /></dd></div>
+          <div><dt>التسجيل</dt><dd>مسجَّل في السجل الوطني الفرنسي للمؤسسات (RNE) تحت رقم SIREN 924 291 800، منذ 20/11/2023</dd></div>
           <div><dt>العنوان</dt><dd><F k="address" /></dd></div>
           <div><dt>البريد الإلكتروني</dt><dd><Mail /></dd></div>
           {I.phone && <div><dt>الهاتف</dt><dd>{I.phone}</dd></div>}
@@ -39,7 +40,7 @@ const mentions = {
         <dl className="legal__card">
           <div><dt>الشركة</dt><dd><F k="host.name" /></dd></div>
           <div><dt>العنوان</dt><dd><F k="host.address" /></dd></div>
-          <div><dt>الهاتف</dt><dd><F k="host.phone" /></dd></div>
+          {I.host.phone && (<div><dt>الهاتف</dt><dd><F k="host.phone" /></dd></div>)}
         </dl>
       ),
     },
@@ -91,7 +92,7 @@ const cgv = {
       id: 'vendeur', title: '1. البائع',
       body: (
         <p>
-          يُنشَر الموقع من قِبَل <F k="ownerName" />، {I.legalForm}، تحت الاسم التجاري {I.brand}، رقم SIRET <F k="siret" />،
+          يُنشَر الموقع من قِبَل <F k="ownerName" />، {I.legalForm}، تحت الاسم التجاري {I.tradeName}، رقم SIRET <F k="siret" />،
           وعنوانه <F k="address" />. للتواصل: <Mail />. وترد المعلومات الكاملة في{' '}
           <Link to="/legal/mentions-legales">الإشعارات القانونية</Link>.
         </p>
