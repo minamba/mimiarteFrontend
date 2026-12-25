@@ -7,6 +7,7 @@ import { isAdmin } from '../../lib/reducers/authReducer';
 import { splitLangPath } from '../../lib/i18n/languages';
 import { useT } from '../../lib/i18n/I18nProvider';
 import logo from '../../assets/logo-header.png';
+import WaitingRoomGate from './WaitingRoomGate';
 
 // Bandeau d'information (vacances, avant-première) ou rappel pour l'équipe quand le site est fermé au public.
 // Le bandeau est fixé tout en haut : sa hauteur réelle est publiée dans --sitebanner-h pour décaler la barre de
@@ -129,7 +130,12 @@ const SiteModeGate = ({ children }) => {
     if (pathname !== '/') return <Navigate to="/" replace />;
     return <MaintenancePage message={site.message} reopenAt={site.reopenAt} />;
   }
-  return children;
+  // Salle d'attente (forte affluence) : jamais pour l'équipe ni pour la page de désinscription.
+  return (
+    <WaitingRoomGate enabled={Boolean(site.waitingRoom)} exempt={admin || ALWAYS_OPEN.includes(pathname)}>
+      {children}
+    </WaitingRoomGate>
+  );
 };
 
 export default SiteModeGate;

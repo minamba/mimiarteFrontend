@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import ReseauxPage, { PostForm } from './ReseauxPage';
 import * as api from '../../../lib/api/socialApi';
 
@@ -32,7 +33,7 @@ beforeEach(() => {
 
 test('sans jeton : « Connexion Instagram à faire », sans erreur, mode essai affiché', async () => {
   api.getInstagramOverview.mockResolvedValue({ data: { configured: false, media: [] } });
-  render(<ReseauxPage />);
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
   expect(await screen.findByText('Connexion Instagram à faire')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.getByText(/Mode essai/)).toBeInTheDocument();
@@ -42,7 +43,7 @@ test('sans jeton : « Connexion Instagram à faire », sans erreur, mode essai a
 
 test('réseau non connecté : même mise en page, « Compte à connecter » et ce qu\'il faut', async () => {
   api.getInstagramOverview.mockResolvedValue({ data: { configured: false, media: [] } });
-  render(<ReseauxPage />);
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
   fireEvent.click(await screen.findByRole('tab', { name: /YouTube/ }));
   expect(screen.getByText('YouTube : compte à connecter')).toBeInTheDocument();
   expect(screen.getByText('Compte Google + clé API')).toBeInTheDocument();
@@ -55,7 +56,7 @@ test('Instagram connecté : en direct, cartes, vues et portée affichées, Actua
     followers: [{ day: '2026-12-01', followers: 1150 }, { day: '2026-12-22', followers: 1200 }], gainedSinceFirst: 50,
     media: [{ id: 'm1', productType: 'REELS', caption: 'Alluvions', permalink: 'https://instagram.com/reel/x', views: 1500, reach: 700, avgWatchTimeMs: 7400 }],
   } });
-  render(<ReseauxPage />);
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
   expect(await screen.findByText('@mimiarteoff')).toBeInTheDocument();
   expect(screen.getByTestId('en-direct')).toHaveTextContent(/En direct · il y a \d+ s/);
   expect(screen.getByText('1 500')).toBeInTheDocument();
@@ -71,7 +72,7 @@ test('planning : calendrier, boutons, publication dans sa case', async () => {
   const now = new Date();
   const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   api.listSocialPosts.mockResolvedValue({ data: [{ id: 3, network: 'instagram', kind: 'Reel', title: 'Reel Alluvions', status: 'AValider', scheduledAtParis: `${key}T12:30` }] });
-  render(<ReseauxPage />);
+  render(<MemoryRouter><ReseauxPage /></MemoryRouter>);
   fireEvent.click(await screen.findByRole('tab', { name: /Planning/ }));
   expect(await screen.findByText(/Reel Alluvions/)).toBeInTheDocument();
   ['Aujourd’hui', '+ Ajouter', 'Mois', 'Semaine', 'Générer les Reels d’une collection'].forEach((n) => expect(screen.getByRole('button', { name: n })).toBeInTheDocument());

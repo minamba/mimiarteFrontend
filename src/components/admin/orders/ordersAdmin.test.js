@@ -88,3 +88,14 @@ test('fiche : un envoi refusé par le fabricant affiche le message lisible', asy
   fireEvent.click(screen.getByRole('button', { name: 'Renvoyer au fabricant' }));
   expect(await screen.findByText('Envoi au fabricant impossible : clé refusée.')).toBeInTheDocument();
 });
+
+test('fiche : code promo de la commande et remise du code sur la ligne', async () => {
+  getOrder.mockResolvedValue({ data: detail('preparation', {
+    promoCode: 'BIENVENUE10', promoCodeDiscount: 32.9, subtotal: 296.1, total: 296.1,
+    items: [{ ...detail().items[0], lineTotal: 296.1, codeDiscountUnit: 32.9 }],
+  }) });
+  renderAt('/admin/orders/12');
+  expect(await screen.findByText('Code promo BIENVENUE10')).toBeInTheDocument();
+  expect(screen.getByText('Code promo BIENVENUE10').nextSibling).toHaveTextContent(/−32,90/);   // eslint-disable-line testing-library/no-node-access
+  expect(screen.getByText(/Code promo BIENVENUE10 : −32,90 .* par exemplaire/)).toBeInTheDocument();
+});

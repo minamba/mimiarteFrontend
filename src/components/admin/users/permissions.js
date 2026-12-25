@@ -53,6 +53,7 @@ const PATHS = [
   ['/admin/pricing', 'tarifs'],
   ['/admin/livraison', 'tarifs'],
   ['/admin/promotions', 'promotions'],
+  ['/admin/codes-promo', 'promotions'],   // Codes promo : même droit que Promotions
   ['/admin/home', 'accueil'],
   ['/admin/expositions', 'expositions'],
   ['/admin/sons', 'expositions'],   // Son d'ambiance : sons des expositions

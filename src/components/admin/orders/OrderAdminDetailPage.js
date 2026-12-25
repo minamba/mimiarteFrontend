@@ -139,6 +139,9 @@ const OrderAdminDetailPage = () => {
                       {' '}prix avant remise {formatMoney(i.promo.originalUnitPrice)}{i.promo.mention ? ` · mention client : ${i.promo.mention}` : ''}
                     </small>
                   )}
+                  {i.codeDiscountUnit > 0 && o.promoCode && (
+                    <small className="oadmin__promo">Code promo {o.promoCode} : −{formatMoney(i.codeDiscountUnit)} par exemplaire</small>
+                  )}
                 </span>
                 <span className="oadmin__qty">× {i.quantity}</span>
                 <span className="oadmin__price">{formatMoney(i.lineTotal)}</span>
@@ -146,6 +149,9 @@ const OrderAdminDetailPage = () => {
             ))}
           </ul>
           <dl className="oadmin__sums">
+            {o.promoCode && (
+              <div><dt>Code promo {o.promoCode}</dt><dd>−{formatMoney(o.promoCodeDiscount ?? 0)}</dd></div>
+            )}
             <div><dt>Sous-total</dt><dd>{formatMoney(o.subtotal)}</dd></div>
             <div><dt>Livraison</dt><dd>{o.shipping ? formatMoney(o.shipping) : 'Offerte'}</dd></div>
             <div className="oadmin__total"><dt>Total payé</dt><dd>{formatMoney(o.total)}</dd></div>

@@ -12,13 +12,13 @@ const store = createStore(rootReducer, applyMiddleware(sagaMiddleware));
 sagaMiddleware.run(rootSaga);
 setupHttp(store);
 
-// Panier enregistré dans le navigateur à chaque changement.
+// Panier (œuvres et code promo) enregistré dans le navigateur à chaque changement.
 let lastCart = store.getState().cart;
 store.subscribe(() => {
   const { cart } = store.getState();
   if (cart === lastCart) return;
   lastCart = cart;
-  try { window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items: cart.items })); } catch { /* stockage indisponible */ }
+  try { window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items: cart.items, promoCode: cart.promoCode ?? null })); } catch { /* stockage indisponible */ }
 });
 
 // Relit la session OIDC existante (sauf sur la page de retour, traitée par AuthCallbackPage).

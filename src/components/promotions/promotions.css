@@ -3,38 +3,157 @@
 .promo-price__ref { color: var(--muted, #8a8580); font-size: .82em; text-decoration-thickness: 1px; }
 .promo-price__now { font-weight: 600; }
 .promo-badge {
-  display: inline-block; padding: .15em .6em; border: 1px solid var(--gold, #b08d57); border-radius: 2px;
-  color: var(--gold-dark, #8a6a3a); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.6;
-  white-space: nowrap; vertical-align: middle;
+  display: inline-block; padding: .2em .75em; border-radius: 999px; background: #f3e4c6;
+  color: #6b4f1d; font-size: .82rem; font-weight: 500; line-height: 1.5; white-space: nowrap; vertical-align: middle;
 }
+.promo-badge__pct { font-weight: 700; }
+.promo-price .promo-badge { align-self: center; }
+/* Le badge garde la police du texte courant, même dans un prix en police de titre (fiche de l'œuvre). */
+.promo-badge { font-family: var(--font-body); letter-spacing: 0; }
+.pdp__price .promo-badge { font-size: 1rem; padding: .3em .9em; }
 /* Cartes des listes : même ligne, badge plus discret. */
 .promo-from .promo-price--card { display: inline-flex; gap: .4em; }
-.promo-from .promo-badge { font-size: .62rem; padding: .05em .45em; }
+.promo-from .promo-badge { font-size: .72rem; padding: .1em .6em; }
 .promo-countdown { margin: .5rem 0 0; font-size: .85rem; color: var(--muted, #6f6a64); }
 
-/* Le visuel garde SES proportions : pas la hauteur minimale du héros normal (.hero), sinon une bande vide sous l'image. */
-.promo-hero.hero { position: relative; display: block; width: 100%; min-height: 0; height: auto; padding: 0; overflow: hidden; background: #111; }
-.promo-hero.hero picture { position: static; inset: auto; display: block; }   /* .hero picture est en absolu pour le héros normal */
-.promo-hero__link { display: block; }
-.promo-hero__media { display: block; width: 100%; height: auto; aspect-ratio: auto; max-height: 88vh; object-fit: cover; }
-.promo-hero__countdown {
-  position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); margin: 0;
-  padding: .45rem .9rem; background: rgba(250, 248, 244, .92); color: #2b2724; border-radius: 2px; white-space: nowrap;
+.cartitem__promo { margin-top: .25rem; align-self: flex-start; }
+
+/* Bandeau des promotions sous la navigation : noir et or, une ligne sobre. Les promotions sont empilées dans la même
+   case de grille (hauteur = la plus longue) et se relaient en fondu. */
+.promobar {
+  position: relative; color: var(--ivory, #f7f4ed);
+  background: linear-gradient(90deg, #0f0d0b, #1b1712 50%, #0f0d0b);
+  border-top: 1px solid rgba(211, 180, 122, .18); border-bottom: 1px solid rgba(211, 180, 122, .38);
+  font-size: .84rem; letter-spacing: .02em; line-height: 1.35;
 }
+.promobar__inner {
+  display: flex; align-items: center; gap: .5rem; max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter, 1.25rem);
+  min-height: 38px;
+}
+.promobar__track { flex: 1 1 auto; display: grid; min-width: 0; }
+.promobar__item {
+  grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; min-width: 0;
+  opacity: 0; visibility: hidden; transform: translateY(4px);
+  transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
+}
+.promobar__item.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .6s ease, transform .6s ease, visibility 0s; }
+.promobar--still .promobar__item { transition: none; transform: none; }
+.promobar__link {
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .15rem .7rem;
+  padding: .5rem 0; color: inherit; text-decoration: none; text-align: center; min-width: 0;
+}
+a.promobar__link:hover .promobar__text, a.promobar__link:focus-visible .promobar__text { color: var(--gold-light, #d3b47a); }
+.promobar__mark {
+  flex: none; width: 6px; height: 6px; background: var(--gold-light, #d3b47a); transform: rotate(45deg); opacity: .9;
+}
+.promobar__text { transition: color .2s ease; overflow-wrap: anywhere; }
+.promobar__code {
+  flex: none; display: inline-flex; align-items: center; gap: .5rem; margin-left: .8rem; padding: .2rem .25rem .2rem .7rem;
+  border: 1px dashed rgba(211, 180, 122, .7); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.promobar__code-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .08em; font-size: .85rem; }
+.promobar__code-action {
+  padding: .1rem .6rem; border-radius: 999px; background: var(--gold-light, #d3b47a); color: #1a1612;
+  font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+}
+.promobar__code:hover .promobar__code-action, .promobar__code:focus-visible .promobar__code-action { background: #e6cc94; }
+.promobar__countdown {
+  color: var(--gold-light, #d3b47a); font-size: .78rem; letter-spacing: .06em; font-variant-numeric: tabular-nums;
+  padding-left: .7rem; border-left: 1px solid rgba(211, 180, 122, .35);
+}
+.promobar__cta {
+  display: inline-flex; align-items: center; gap: .3rem; color: var(--gold-light, #d3b47a);
+  font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+}
+.promobar__cta svg { transition: transform .25s ease; }
+a.promobar__link:hover .promobar__cta svg { transform: translateX(3px); }
+.promobar__controls { display: inline-flex; align-items: center; gap: .15rem; }
+.promobar__btn {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+  color: rgba(247, 244, 237, .7); background: none; border: 1px solid transparent; border-radius: 50%; cursor: pointer;
+  transition: color .2s ease, border-color .2s ease;
+}
+.promobar__btn:hover, .promobar__btn:focus-visible { color: var(--gold-light, #d3b47a); border-color: rgba(211, 180, 122, .45); }
+.promobar__pause { display: block; width: 8px; height: 10px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; }
 @media (max-width: 640px) {
-  .promo-hero__media { max-height: 80vh; }
-  .promo-hero__countdown { bottom: .75rem; font-size: .78rem; }
+  .promobar__item { flex-wrap: wrap; }
+  .promobar__code { margin: 0 0 .4rem; }
+  .promobar { font-size: .78rem; }
+  .promobar__inner { gap: .25rem; padding: 0 .5rem; min-height: 40px; }
+  .promobar__link { gap: .1rem .5rem; padding: .45rem 0; }
+  .promobar__cta { display: none; }                   /* téléphone : tout le texte est le lien, la place va à l'offre */
+  a.promobar__link .promobar__text { text-decoration: underline; text-decoration-color: rgba(211, 180, 122, .5); text-underline-offset: 3px; }
+  .promobar__countdown { font-size: .72rem; padding-left: .5rem; }
+  .promobar__btn { width: 30px; height: 30px; }       /* cible tactile */
+}
+@media (prefers-reduced-motion: reduce) {
+  .promobar__item, .promobar__item.is-active { transition: none; transform: none; }
 }
 
-/* Admin · Promotions */
-.promo-admin__bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
-.promo-admin__thumb { width: 96px; height: 54px; object-fit: cover; display: block; }
-.promo-admin__actions { display: flex; flex-wrap: wrap; gap: .35rem; }
-.promo-admin__form { display: grid; gap: .75rem; max-width: 760px; margin: 1rem 0 2rem; }
-.promo-admin__form label { display: grid; gap: .25rem; }
-.promo-admin__form fieldset { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
-.promo-admin__form fieldset label { display: flex; align-items: center; gap: .35rem; }
-.promo-admin__choices { max-height: 240px; overflow: auto; display: grid; gap: .25rem; padding: .5rem; border: 1px solid #e3ded6; }
-.promo-admin__choices label, .promo-admin__switch { display: flex !important; align-items: center; gap: .4rem; }
-.promo-admin__preview { overflow-x: auto; }
-.cartitem__promo { margin-top: .25rem; align-self: flex-start; }
+/* Code promo (panier et commande) */
+.promocode { display: grid; gap: .45rem; }
+.promocode__label { font-size: .85rem; font-weight: 500; }
+.promocode__row { display: flex; gap: .5rem; }
+.promocode__row input {
+  flex: 1 1 auto; min-width: 0; padding: .6rem .75rem; font: inherit; font-size: 16px; letter-spacing: .06em; text-transform: uppercase;
+  border: 1px solid var(--line, #e3ded6); border-radius: 8px; background: #fff;
+}
+.promocode__row input:focus { outline: none; border-color: var(--gold, #a58a58); box-shadow: 0 0 0 3px rgba(165, 138, 88, .18); }
+.promocode__row input[aria-invalid='true'] { border-color: #c0574b; }
+.promocode__apply {
+  flex: none; padding: .6rem 1rem; font: inherit; font-size: .88rem; color: var(--ivory, #f7f4ed); background: var(--black, #151515);
+  border: 1px solid var(--black, #151515); border-radius: 8px; cursor: pointer;
+}
+.promocode__apply:disabled { opacity: .55; cursor: not-allowed; }
+.promocode__applied {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .75rem;
+  background: #faf6ec; border: 1px dashed var(--gold, #a58a58); border-radius: 8px; font-size: .88rem;
+}
+.promocode__applied strong { letter-spacing: .08em; }
+.promocode__remove { padding: 0; background: none; border: 0; color: var(--muted, #6f6a64); font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
+.promocode__error { margin: 0; font-size: .84rem; color: #9b2c22; }
+.promocode__ok { margin: 0; font-size: .84rem; color: #1f5a2b; }
+.cartcard__sums .promocode__sum dd, .cart__sums .promocode__sum dd, .otrack__totals .promocode__sum dd { color: #1f5a2b; }
+.cartitem__code { display: block; font-size: .8rem; color: #1f5a2b; }
+.cartcard__promocode { margin: 1rem 0 .25rem; }
+.checkout__promocode { margin: .25rem 0; }
+
+/* Admin · Promotions et Codes promo */
+.promo-admin__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.promo-admin__filters select { flex: 0 1 220px; min-width: 0; }
+.promo-admin__filters input { flex: 1 1 220px; min-width: 0; margin: 0; }
+.promo-admin__choices { max-height: 260px; overflow: auto; display: grid; gap: .3rem; padding: .6rem .75rem; background: #fff; border: 1px solid var(--line, #e3ded6); border-radius: 8px; }
+.promo-admin__choices label { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+.promo-admin__chosen { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .6rem; }
+.promo-admin__chosen .tag { display: inline-flex; align-items: center; gap: .35rem; }
+.promo-admin__chosen button { padding: 0; background: none; border: 0; font: inherit; cursor: pointer; color: inherit; }
+.promo-admin__langs { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.promo-admin__preview { overflow-x: auto; margin-bottom: 1.1rem; }
+.promo-admin__barpreview { margin: 0 0 1.1rem; border-radius: 8px; overflow: hidden; }
+.promo-admin__barpreview .promobar__item { opacity: 1; visibility: visible; transform: none; }
+.promo-admin__code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em; font-weight: 600; }
+.promo-admin__formactions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; padding: .5rem 0 1rem; }
+.promo-admin__row { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.promo-admin .switch { margin-bottom: 0; }
+.promo-admin td .switch { align-items: center; }
+.promo-admin__value { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+/* Admin · historique des promotions */
+.promo-history__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .75rem; }
+.promo-history__head .cdetail__title { margin: 0; }
+.promo-history__clear { color: #9b2c22; }
+
+/* Admin · Codes promo : langues où le code paraît dans le bandeau */
+.promo-admin__banner-langs { border: 0; padding: 0; margin: 0 0 1rem; }
+.promo-admin__banner-langs legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+.promo-admin__lang-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.promo-admin__lang-chip {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem;
+  border: 1px solid #e3dccd; border-radius: 999px; background: #fff; cursor: pointer; font-size: .9rem;
+}
+.promo-admin__lang-chip:has(input:checked) { background: #f3e4c6; border-color: #d9c49a; color: #6b4f1d; }
+.promo-admin__row-actions { flex-wrap: nowrap; white-space: nowrap; }
+/* Icônes d'action centrées verticalement dans la ligne (la cellule redevient une vraie cellule de tableau). */
+@media (min-width: 1100px) {
+  .ptable td.ptable__actions--icons { display: table-cell; vertical-align: middle; }
+}

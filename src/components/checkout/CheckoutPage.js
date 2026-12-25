@@ -15,7 +15,9 @@ import useSiteMode, { PAYMENT_MAINTENANCE_TEXT, refreshSiteMode } from '../../li
 import useArtworkNames from '../../lib/hooks/useArtworkNames';
 import { ApproxPrice } from '../common/ApproxPrice';
 import { getAddresses } from '../../lib/api/accountApi';
-import { closedText, useCartQuote } from '../cart/CartPage';
+import { closedText, codeDiscount, useCartQuote } from '../cart/CartPage';
+import PromoCodeField, { promoErrorCodeOf } from '../cart/PromoCodeField';
+import { setCartPromoCode } from '../../lib/actions/cartActions';
 import AddressForm from '../addresses/AddressForm';
 import { COUNTRY_NOT_SERVED_TEXT, DUTIES_TEXT, delayText, shippingErrorText, shippingFee, zoneFor } from '../shipping/shipping';
 import { EMPTY_ADDRESS, addressName, isShippable, isValidPhone, oneLine, toPayload, validateAddress } from '../addresses/addressRules';
@@ -45,12 +47,17 @@ const CheckoutPage = () => {
   const names = useArtworkNames();
   const dispatch = useDispatch();
   const items = useSelector((s) => s.cart.items);
+  const promoCode = useSelector((s) => s.cart.promoCode ?? null);
   const auth = useSelector((s) => s.auth);
   const account = useSelector((s) => s.account);
   const signedIn = isAuthenticated(auth);
   const site = useSiteMode();
-  const { quote, loading, error: quoteError } = useCartQuote(items);
   const [form, setForm] = useState(EMPTY);
+  // E-mail envoyé au devis dès qu'il est valable (contrôles du code promo « une fois par personne » possibles).
+  const quoteEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) ? form.email.trim() : null;
+  const { quote, loading, error: quoteError } = useCartQuote(items, undefined, { promoCode, email: quoteEmail });
+  // Code promo refusé à la commande (400 PROMO_…) : affiché près du champ, pour ce code seulement.
+  const [promoRefusal, setPromoRefusal] = useState(null);
   const [terms, setTerms] = useState(false);
   // « Soft opt-in » (art. L.34-5 CPCE) : un acheteur reçoit les nouveautés sauf s'il coche cette case (décochée par défaut).
   const [refuseOffers, setRefuseOffers] = useState(false);
@@ -100,7 +107,7 @@ const CheckoutPage = () => {
   // Devis du pays de livraison choisi (frais serveur) : hook appelé avant tout retour anticipé.
   const choiceForQuote = chosenShipping ?? initialShippingChoice(book, allowed);
   const countryForQuote = choiceForQuote === NEW ? shipping.country : (book?.shipping ?? []).find((a) => String(a.id) === choiceForQuote)?.country;
-  const { quote: shipQuote } = useCartQuote(items, countryForQuote || undefined);
+  const { quote: shipQuote } = useCartQuote(items, countryForQuote || undefined, { promoCode, email: quoteEmail });
 
   if (!items.length) return <Navigate to="/cart" replace />;
 
@@ -155,6 +162,9 @@ const CheckoutPage = () => {
   };
   const closed = closedText(site, quote, t);
   const unavailable = quote?.lines?.some((l) => !l.available);
+  const refusedCode = promoRefusal && promoRefusal.code === promoCode ? promoRefusal.errorCode : null;
+  const codeInvalid = Boolean(promoCode) && (Boolean(refusedCode) || (quote?.promoCode?.code === promoCode && quote.promoCode.valid === false));
+  const setCode = (c) => { setPromoRefusal(null); setError(null); dispatch(setCartPromoCode(c)); };
   const blocked = Boolean(closed) || quote?.paymentMode === 'indisponible' || unavailable;
 
   // Ce qui manque encore pour payer (null : tout est prêt). Tant qu'il manque quelque chose, le bouton « Payer » est grisé.
@@ -171,6 +181,7 @@ const CheckoutPage = () => {
     }
     const addresses = addressPayload();
     if (addresses.error) return addresses.error;
+    if (codeInvalid) return t('Ce code promo n’est pas valable : retirez-le pour payer.');
     if (!terms) return t('Acceptez les conditions générales de vente pour continuer.');
     return null;
   };
@@ -185,11 +196,17 @@ const CheckoutPage = () => {
     setError(null);
     trackEvent('begin_checkout', { value: quote?.total, slugs: items.map((i) => i.slug), numItems: items.reduce((n, i) => n + (i.quantity || 0), 0) });
     try {
-      const { data } = await createCheckout({ ...form, ...addresses.payload, acceptTerms: terms, refuseOffers, language: lang, lines: items.map(toCheckoutLine) });
+      const { data } = await createCheckout({
+        ...form, ...addresses.payload, acceptTerms: terms, refuseOffers, language: lang, lines: items.map(toCheckoutLine), promoCode: promoCode || null,
+      });
       goTo(data.redirectUrl);
     } catch (err) {
+      const promoError = promoCode ? promoErrorCodeOf(err) : null;
       // Maintenance décidée pendant la saisie : message traduit, et le mode est relu (le bouton « Payer » se grise).
-      if (isPaymentMaintenance(err)) { setError(t(PAYMENT_MAINTENANCE_TEXT)); refreshSiteMode(); } else setError(getErrorMessage(err));
+      if (isPaymentMaintenance(err)) { setError(t(PAYMENT_MAINTENANCE_TEXT)); refreshSiteMode(); }
+      // Code promo refusé (une fois par personne, première commande…) : message près du champ ; le client peut le retirer et payer.
+      else if (promoError) setPromoRefusal({ code: promoCode, errorCode: promoError });
+      else setError(getErrorMessage(err));
       setSending(false);
     }
   };
@@ -340,11 +357,23 @@ const CheckoutPage = () => {
                   <strong>{names(items[l.index]?.slug, { title: l.title ?? items[l.index]?.title }).title}</strong>
                   <small>{l.available ? `${t(l.finishLabel)} · ${l.sizeLabel}${l.quantity > 1 ? ` · × ${l.quantity}` : ''}` : t(l.error)}</small>
                 </span>
-                <span>{l.lineTotal != null ? money(l.lineTotal) : '—'}</span>
+                <span>
+                  {l.lineTotal != null ? money(l.lineTotal) : '—'}
+                  {l.codeDiscountUnit > 0 && quote?.promoCode?.code && (
+                    <small className="cartitem__code">{t('Code {code} : −{amount}', { code: quote.promoCode.code, amount: money(l.codeDiscountUnit * (l.quantity || 1)) })}</small>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
+          <PromoCodeField className="checkout__promocode" code={promoCode} result={quote?.promoCode} errorCode={refusedCode} checking={loading}
+            onApply={setCode} onRemove={() => setCode(null)} />
           <dl className="cart__sums">
+            {codeDiscount(quote, promoCode) != null && !refusedCode && (
+              <div className="promocode__sum">
+                <dt>{t('Code promo {code}', { code: promoCode })}</dt><dd>−{money(codeDiscount(quote, promoCode))}</dd>
+              </div>
+            )}
             <div><dt>{t('Livraison')}</dt><dd className={shipFee ? '' : 'cartcard__free'}>{shipFee == null ? '—' : shipFee > 0 ? money(shipFee) : t('Offerte')}</dd></div>
             <div className="cart__total"><dt>{t('Total')}</dt><dd>{quote ? money(total) : '…'}{quote && <ApproxPrice value={total} />}</dd></div>
           </dl>

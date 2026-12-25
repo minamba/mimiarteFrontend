@@ -13,6 +13,7 @@ import { useT } from '../lib/i18n/I18nProvider';
 import { tk } from '../lib/i18n/keys';
 import { useOverlayNavRequested } from '../lib/hooks/useOverlayNav';
 import useBestSellers, { hasSales } from '../lib/hooks/useBestSellers';
+import PromoBanner from './promotions/PromoBanner';
 
 const links = [
   { to: '/expositions', label: tk('Expositions') },
@@ -138,6 +139,9 @@ const Navbar = () => {
           </button>
         </div>
       </div>
+      {/* Bandeau des promotions : dans la barre (fixe sur l'accueil, collante ailleurs), il la suit au défilement et
+          ne passe jamais dessous ; le menu du téléphone s'ouvre par-dessus. */}
+      <PromoBanner />
     </header>
   );
 };

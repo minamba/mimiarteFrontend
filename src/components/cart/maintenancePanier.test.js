@@ -174,11 +174,11 @@ test('carte : sans fromPrice (rien de vendable), aucun « À partir de »', () =
   expect(screen.queryByText(/À partir de/)).not.toBeInTheDocument();
 });
 
-test('page collection : « À partir de » de la collection = fromPrice du serveur (69 €)', () => {
+test('page collection : pas de prix dans l’en-tête, « À partir de » sur les cartes des œuvres', () => {
   setSiteMode(OPEN);
   renderAt('/collections/confluences', '/collections/:slug', <CollectionPage />);
   const froms = screen.getAllByText(/À partir de/).map((n) => n.textContent);
-  expect(froms.some((x) => /69/.test(x))).toBe(true);    // en-tête : minimum de la collection
+  expect(froms.some((x) => /69/.test(x))).toBe(false);   // en-tête : plus de prix (choix de l'artiste)
   expect(froms.some((x) => /109/.test(x))).toBe(true);   // carte de Confluence
   expect(froms.some((x) => /139/.test(x))).toBe(false);
 });

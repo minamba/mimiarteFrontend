@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from '../../lib/i18n/router';
-import { removeFromCart, setCartQuantity } from '../../lib/actions/cartActions';
+import { removeFromCart, setCartPromoCode, setCartQuantity } from '../../lib/actions/cartActions';
 import { quoteCart } from '../../lib/api/orderApi';
 import { getErrorMessage } from '../../lib/api/errors';
 import { mediaUrl } from '../../lib/images/media';
@@ -12,21 +12,30 @@ import useArtworkNames from '../../lib/hooks/useArtworkNames';
 import '../promotions/promotions.css';
 import { ApproxPrice, CurrencyNote } from '../common/ApproxPrice';
 import DeliveryTimes from '../common/DeliveryTimes';
+import PromoCodeField from './PromoCodeField';
 import useSiteMode, { MODE_TEXTS, PAYMENT_MAINTENANCE_TEXT, isMaintenance, reopenText } from '../../lib/hooks/useSiteMode';
 
 // Panier recalculé par le serveur à chaque changement : les prix affichés sont ceux de l'offre réelle,
-// jamais un prix gardé dans le navigateur.
-export const useCartQuote = (items, country) => {
+// jamais un prix gardé dans le navigateur. promoCode / email : code promo du panier et e-mail connu (24/12/2026).
+// Trop d'essais de codes (429) : le devis est redemandé sans le code (le panier continue de marcher) et le code est
+// marqué refusé (PROMO_TOO_MANY).
+export const useCartQuote = (items, country, { promoCode = null, email = null } = {}) => {
   const lang = useLang();
   const [state, setState] = useState({ quote: null, loading: items.length > 0, error: null });
-  const signature = JSON.stringify([country ?? '', lang, items.map((i) => [i.key, i.quantity, i.artworkId])]);
+  const signature = JSON.stringify([country ?? '', lang, promoCode ?? '', email ?? '', items.map((i) => [i.key, i.quantity, i.artworkId])]);
 
   useEffect(() => {
     if (!items.length) { setState({ quote: null, loading: false, error: null }); return undefined; }
     let alive = true;
     setState((s) => ({ ...s, loading: true, error: null }));
     const t = setTimeout(() => {
-      quoteCart(items, country, lang)
+      quoteCart(items, country, lang, { promoCode, email })
+        .catch((e) => {
+          if (!promoCode || e?.response?.status !== 429) throw e;
+          return quoteCart(items, country, lang, { email }).then(({ data }) => ({
+            data: { ...data, promoCode: { code: promoCode, valid: false, discount: 0, stackable: false, errorCode: 'PROMO_TOO_MANY', error: null } },
+          }));
+        })
         .then(({ data }) => alive && setState({ quote: data, loading: false, error: null }))
         .catch((e) => alive && setState({ quote: null, loading: false, error: getErrorMessage(e) }));
     }, 150);
@@ -35,6 +44,10 @@ export const useCartQuote = (items, country) => {
 
   return state;
 };
+
+// Remise du code promo à afficher (null : aucun code valable sur ce devis).
+export const codeDiscount = (quote, code) => (quote?.promoCode?.valid && quote.promoCode.code === code && quote.promoCode.discount > 0
+  ? quote.promoCode.discount : null);
 
 // Message à afficher quand la boutique n'accepte pas de commande (mode du site).
 // t (facultatif) : traduction des textes par défaut (le message saisi dans l'admin reste tel quel).
@@ -69,8 +82,10 @@ const CartPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const items = useSelector((s) => s.cart.items);
+  const promoCode = useSelector((s) => s.cart.promoCode ?? null);
+  const email = useSelector((s) => s.auth?.user?.email ?? null);
   const site = useSiteMode();
-  const { quote, loading, error } = useCartQuote(items);
+  const { quote, loading, error } = useCartQuote(items, undefined, { promoCode, email });
   const names = useArtworkNames();
 
   useEffect(() => { document.title = `${t('Panier')} · Mimiarte`; }, [t]);
@@ -123,6 +138,11 @@ const CartPage = () => {
                   {line?.sizeLabel && <span className="cartitem__muted">{line.sizeLabel}</span>}
                   {line && !line.available && <span className="cartitem__warn" role="alert">{t(line.error)}</span>}
                   {line?.promoMention && <span className="promo-badge cartitem__promo">{line.promoMention}</span>}
+                  {line?.codeDiscountUnit > 0 && quote?.promoCode?.code && (
+                    <span className="cartitem__code">
+                      {t('Code {code} : −{amount}', { code: quote.promoCode.code, amount: money(line.codeDiscountUnit * item.quantity) })}
+                    </span>
+                  )}
                 </div>
                 <div className="cartitem__side">
                   <QtyInput value={item.quantity} max={max} label={t('Quantité de {title}', { title })}
@@ -144,7 +164,15 @@ const CartPage = () => {
           })}
         </ul>
 
+        <PromoCodeField className="cartcard__promocode" code={promoCode} result={quote?.promoCode} checking={loading}
+          onApply={(c) => dispatch(setCartPromoCode(c))} onRemove={() => dispatch(setCartPromoCode(null))} />
+
         <dl className="cartcard__sums">
+          {codeDiscount(quote, promoCode) != null && (
+            <div className="promocode__sum">
+              <dt>{t('Code promo {code}', { code: promoCode })}</dt><dd>−{money(codeDiscount(quote, promoCode))}</dd>
+            </div>
+          )}
           <div><dt>{t('Sous-total')}</dt><dd>{quote ? money(quote.subtotal) : '…'}</dd></div>
           <div><dt>{t('Livraison')}</dt>
             <dd className={quote && quote.shipping > 0 ? '' : 'cartcard__free'}>{quote && quote.shipping > 0 ? money(quote.shipping) : t('Offerte')}</dd>

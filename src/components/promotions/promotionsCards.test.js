@@ -6,7 +6,7 @@ import { resetPromotionsCache } from '../../lib/hooks/usePromotions';
 import { offerBody } from '../admin/promotions/PromotionsPage';
 
 // Cartes des listes : nouveau prix + badge sobre, prix barré SEULEMENT s'il vient du serveur (règle des 30 jours).
-jest.mock('../../lib/api/promotionApi', () => ({ getPromotionsHome: jest.fn(), getArtworkPromotion: jest.fn(), getCardPromotions: jest.fn() }));
+jest.mock('../../lib/api/promotionApi', () => ({ getPromoBanner: jest.fn(), getArtworkPromotion: jest.fn(), getCardPromotions: jest.fn() }));
 const api = require('../../lib/api/promotionApi');
 const euros = (v) => `${Number(v).toFixed(2).replace('.', ',')} €`;
 
@@ -22,13 +22,13 @@ test('carte remisée sans 30 jours d’historique : nouveau prix + mention, AUCU
   const { container } = render(<FromPrice from={89} promo={{ id: 7, price: 71.2, reference: null, mention: 'Offre d’hiver' }} format={euros} />);
   expect(container.textContent).toBe('À partir de 71,20 €Offre d’hiver');
   expect(screen.getByText('Offre d’hiver')).toHaveClass('promo-badge');
-  expect(container.querySelector('del')).toBeNull();   // eslint-disable-line testing-library/no-node-access
+  expect(document.querySelector('del')).toBeNull();   // eslint-disable-line testing-library/no-node-access
   expect(screen.queryByText('89,00 €')).toBeNull();
 });
 
 test('carte remisée avec prix de référence légal : prix barré + nouveau prix', () => {
-  const { container } = render(<FromPrice from={89} promo={{ id: 7, price: 71.2, reference: 89, mention: 'Offre d’hiver' }} format={euros} />);
-  expect(container.querySelector('del')).toHaveTextContent('89,00 €');   // eslint-disable-line testing-library/no-node-access
+  render(<FromPrice from={89} promo={{ id: 7, price: 71.2, reference: 89, mention: 'Offre d’hiver' }} format={euros} />);
+  expect(document.querySelector('del')).toHaveTextContent('89,00 €');   // eslint-disable-line testing-library/no-node-access
   expect(screen.getByText('71,20 €')).toHaveClass('promo-price__now');
 });
 
@@ -53,9 +53,9 @@ test('Api des cartes muette : prix normaux, jamais de blocage', async () => {
   expect(screen.queryByText('Offre d’hiver')).toBeNull();
 });
 
-test('admin : mentions EN/DE envoyées, vides gardées vides (= français côté serveur)', () => {
+test('admin : mentions par langue envoyées, vides gardées vides (= français côté serveur)', () => {
   const body = offerBody({ name: 'Hiver', mention: 'Offre d’hiver', mentions: { en: 'Winter offer', de: '' }, kind: 'percent', value: '20',
-    target: 'site', targetKeys: [], startsAt: '', endsAt: '', enabled: true, showCountdown: false });
-  expect(body.mentions).toEqual({ en: 'Winter offer', de: '' });
-  expect(offerBody({ name: 'x', mention: 'y', kind: 'percent', value: '1', target: 'site', targetKeys: [] }).mentions).toEqual({ en: '', de: '' });
+    target: 'collections', targetKeys: ['2'], startsAt: '', endsAt: '', enabled: true, showCountdown: false });
+  expect(body.mentions).toEqual({ en: 'Winter offer', de: '', es: '', it: '', ar: '', zh: '' });
+  expect(offerBody({ name: 'x', mention: 'y', kind: 'percent', value: '1', target: 'artworks', targetKeys: [] }).mentions.en).toBe('');
 });

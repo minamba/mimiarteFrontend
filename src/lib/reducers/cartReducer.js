@@ -1,23 +1,29 @@
-import { CART_ADD, CART_REMOVE, CART_SET_QUANTITY, CART_CLEAR } from '../actions/cartActions';
+import { CART_ADD, CART_REMOVE, CART_SET_QUANTITY, CART_CLEAR, CART_SET_PROMO_CODE } from '../actions/cartActions';
 
 // Panier du visiteur, gardé dans le navigateur (localStorage) : il survit à un rechargement.
 // Les prix sont indicatifs : le serveur les recalcule au moment du paiement.
 export const CART_STORAGE_KEY = 'mimiarte.panier';
 const MAX_QUANTITY = 10;
 
+// Code promo : majuscules, lettres, chiffres, « - » et « _ » (3 à 30 caractères, comme le serveur).
+export const normalizePromoCode = (code) => {
+  const c = String(code ?? '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9_-]/g, '').slice(0, 30);
+  return c.length >= 3 ? c : null;
+};
+
 const load = () => {
   try {
     const saved = JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY));
-    return Array.isArray(saved?.items) ? saved.items : [];
+    return { items: Array.isArray(saved?.items) ? saved.items : [], promoCode: normalizePromoCode(saved?.promoCode) };
   } catch {
-    return [];
+    return { items: [], promoCode: null };
   }
 };
 
 // Même œuvre avec les mêmes options = même ligne du panier.
 export const cartKey = (slug, o) => `${slug}|${o.support}|${o.size}|${o.frame}|${o.mat ?? 'sans'}`;
 
-export const initialState = { items: typeof window === 'undefined' ? [] : load() };
+export const initialState = typeof window === 'undefined' ? { items: [], promoCode: null } : load();
 
 const clampQty = (n) => Math.max(1, Math.min(MAX_QUANTITY, Math.round(n) || 1));
 
@@ -39,7 +45,9 @@ export default function cartReducer(state = initialState, action) {
     case CART_REMOVE:
       return { ...state, items: state.items.filter((i) => i.key !== action.payload) };
     case CART_CLEAR:
-      return { ...state, items: [] };
+      return { ...state, items: [], promoCode: null };
+    case CART_SET_PROMO_CODE:
+      return { ...state, promoCode: normalizePromoCode(action.payload) };
     default:
       return state;
   }

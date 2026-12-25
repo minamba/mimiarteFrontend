@@ -52,6 +52,11 @@ const OrderTracking = ({ order, children }) => {
               <span className="otrack__line">{i.sizeLabel}</span>
               <span className="otrack__line">{t(i.finishLabel)}</span>
               {i.quantity > 1 && <span className="otrack__line">{t('Quantité : {count}', { count: i.quantity })}</span>}
+              {i.codeDiscountUnit > 0 && order.promoCode && (
+                <span className="otrack__line cartitem__code">
+                  {t('Code {code} : −{amount}', { code: order.promoCode, amount: money(i.codeDiscountUnit * (i.quantity || 1)) })}
+                </span>
+              )}
             </div>
             <strong className="otrack__price">{money(i.lineTotal)}</strong>
           </li>
@@ -59,6 +64,10 @@ const OrderTracking = ({ order, children }) => {
       </ul>
 
       <dl className="otrack__totals">
+        {/* Code promo de la commande (24/12/2026) : « Code promo BIENVENUE10 : −12,50 € » */}
+        {order.promoCode && order.promoCodeDiscount > 0 && (
+          <div className="promocode__sum"><dt>{t('Code promo {code}', { code: order.promoCode })}</dt><dd>−{money(order.promoCodeDiscount)}</dd></div>
+        )}
         <div><dt>{t('Livraison')}</dt><dd>{order.shipping ? money(order.shipping) : t('Offerte')}</dd></div>
         <div className="otrack__total"><dt>{t('Total')}</dt><dd>{money(order.total)}</dd></div>
         {order.vatNotice && <p className="otrack__vat">{t(order.vatNotice)}</p>}

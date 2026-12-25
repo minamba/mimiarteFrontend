@@ -43,11 +43,12 @@ const press = (key) => fireEvent.keyDown(document, { key });
 
 beforeEach(() => { window.localStorage.clear(); window.scrollTo = jest.fn(); Element.prototype.scrollIntoView = jest.fn(); });
 
-test('haut de page : nom, accroche, texte de l’admin, « À partir de » de la collection, exposition et compteur', () => {
+test('haut de page : nom, accroche, texte de l’admin, nombre d’œuvres (sans prix), exposition et compteur', () => {
   renderPage();
   expect(screen.getByRole('heading', { level: 1, name: 'Alluvions' })).toBeInTheDocument();
   expect(screen.getByText('Alluvions raconte ce que l’eau laisse derrière elle.')).toBeInTheDocument();
-  expect(document.querySelector('.chero__meta')).toHaveTextContent('À partir de 39 €');
+  expect(document.querySelector('.chero__meta')).toHaveTextContent('3 œuvres');
+  expect(document.querySelector('.chero__meta')).not.toHaveTextContent(/À partir de|Tirages/);
   screen.getAllByRole('link', { name: /Entrer dans l’exposition/ }).forEach((a) => expect(a).toHaveAttribute('href', '/expositions/alluvions'));   // haut de page + bas de page
   expect(screen.getAllByRole('button', { name: /Les 3 œuvres/ }).length).toBeGreaterThan(0);
   const count = document.querySelector('.chero__count');

@@ -35,6 +35,7 @@ import SecurityPage from '../../components/account/SecurityPage';
 import ReviewsPage from '../../components/reviews/ReviewsPage';
 import ReviewOrderPage from '../../components/reviews/ReviewOrderPage';
 import TokenRouteGate from '../../components/analytics/TokenRouteGate';
+import AdminDockGate from '../../components/AdminDockGate';
 
 // Administration et exposition 3D chargées à part (audit conversion du 23/12/2026) : le visiteur mobile d'une fiche
 // ne télécharge plus le code de l'admin. Un seul <Suspense> autour des routes (fallback vide le temps du chargement).
@@ -56,6 +57,7 @@ const SiteModePage = lazy(() => import('../../components/admin/SiteModePage'));
 const ExhibitionsAdminPage = lazy(() => import('../../components/admin/exhibitions/ExhibitionsAdminPage'));
 const ReseauxPage = lazy(() => import('../../components/admin/social/ReseauxPage'));
 const PromotionsPage = lazy(() => import('../../components/admin/promotions/PromotionsPage'));
+const PromoCodesPage = lazy(() => import('../../components/admin/promotions/PromoCodesPage'));
 const AmbientSoundsPage = lazy(() => import('../../components/admin/ambience/AmbientSoundsPage'));
 const ExhibitionFormPage = lazy(() => import('../../components/admin/exhibitions/ExhibitionFormPage'));
 const CollectionExhibitionSettingsPage = lazy(() => import('../../components/admin/exhibitions/CollectionExhibitionSettingsPage'));
@@ -186,6 +188,7 @@ const publicRoutes = (key) => [
 ];
 
 export const BaseApp = () => (
+  <>
   <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
   <Routes>
     {/* Administration : connexion obligatoire avec le rôle Admin */}
@@ -214,6 +217,7 @@ export const BaseApp = () => (
       <Route path="expositions" element={<ExhibitionsAdminPage />} />
       <Route path="reseaux" element={<ReseauxPage />} />
       <Route path="promotions" element={<PromotionsPage />} />
+      <Route path="codes-promo" element={<PromoCodesPage />} />
       <Route path="expositions/collections/:id" element={<CollectionExhibitionSettingsPage />} />
       <Route path="expositions/:id" element={<ExhibitionFormPage />} />
       <Route path="sons" element={<AmbientSoundsPage />} />
@@ -236,6 +240,9 @@ export const BaseApp = () => (
     {PREFIXED.map((lang) => <Route key={lang} path={`/${lang}`}>{publicRoutes(lang)}</Route>)}
   </Routes>
   </Suspense>
+  {/* Raccourcis du super-admin et des administrateurs (boîte mail, admin, planning), sur tout le site. */}
+  <AdminDockGate />
+  </>
 );
 
 export default BaseApp;

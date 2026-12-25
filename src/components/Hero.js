@@ -8,22 +8,14 @@ import { hero, reassurance } from '../lib/content/homeContent';
 import { useT } from '../lib/i18n/I18nProvider';
 import heroJpg from '../assets/hero5.jpg';
 import heroWebp from '../assets/hero5.webp';
-import PromoHero from './promotions/PromoHero';
-import { usePromotionsHome } from '../lib/hooks/usePromotions';
 
 // Hero plein écran. Image modifiable dans l'admin (Page d'accueil) ; sinon visuel « salon » par défaut.
 // Tant que l'on ne sait pas quelle image afficher (réponse de l'Api attendue), AUCUNE image : le visuel par défaut
 // n'apparaît plus une seconde avant l'image choisie dans l'admin (signalement de l'utilisateur, 20/12/2026).
 // Le visuel par défaut ne sert que si aucune image n'a été choisie, ou si l'Api ne répond pas.
-// Visuel promo (Admin · Promotions, « Afficher à la place ») : remplace le héros tant qu'il est affiché et dans ses dates ;
-// sans réponse de l'Api des promotions, AUCUNE image (pas d'éclair du héros normal avant le visuel promo).
+// 24/12/2026 : le visuel promo à la place du héros est abandonné (promotions dans le bandeau sous la navigation) :
+// le héros normal s'affiche toujours.
 const Hero = () => {
-  const promo = usePromotionsHome();
-  if (promo.known && promo.visual) return <PromoHero visual={promo.visual} countdown={promo.countdown} />;
-  return <StandardHero promoKnown={promo.known} />;
-};
-
-const StandardHero = ({ promoKnown = true }) => {
   const t = useT();
   const custom = useSelector((s) => s.media.homeImages.hero);
   const known = useSelector((s) => s.media.loaded || Boolean(s.media.error));
@@ -31,7 +23,7 @@ const StandardHero = ({ promoKnown = true }) => {
   const customSrc = preview?.src ?? mediaUrl(custom?.imagePath);
   const framing = preview?.framing ?? custom?.framing;
   const alt = preview?.alt || custom?.altText || t(hero.alt);
-  const showImage = promoKnown && (Boolean(customSrc) || known);
+  const showImage = Boolean(customSrc) || known;
   const [shown, setShown] = useState(null);   // image déjà chargée : apparition en fondu, jamais à moitié dessinée
 
   return (

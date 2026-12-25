@@ -17,14 +17,19 @@ export const toCheckoutLine = (item) => ({
 
 // country : pays de livraison choisi (frais et délai de ce pays ; absent = France).
 // lang : langue du site (mention des offres dans cette langue ; absente = français).
-export const quoteCart = (items, country, lang) => axios.post(`${API_BASE_URL}/api/checkout/quote`, { lines: items.map(toCheckoutLine), ...(country ? { country } : {}), language: lang });
+// promoCode / email (24/12/2026) : code promo du panier et e-mail s'il est déjà connu (contrôles possibles au panier) ;
+// la réponse porte alors promoCode { code, valid, discount, stackable, errorCode, error } et, par ligne, codeDiscountUnit.
+export const quoteCart = (items, country, lang, { promoCode = null, email = null } = {}) => axios.post(`${API_BASE_URL}/api/checkout/quote`, {
+  lines: items.map(toCheckoutLine), ...(country ? { country } : {}), language: lang, promoCode: promoCode || null, email: email || null,
+});
 
 // Zones de livraison (pays, frais, délais, mention douane) : page « Livraison internationale ».
 export const getShippingZones = () => axios.get(`${API_BASE_URL}/api/checkout/shipping`);
 
 // data : { lines, email, firstName, lastName, phone, acceptTerms,
 //          shippingAddressId | shippingAddress { label, firstName, lastName, company, line1, line2, postalCode, city, country, phone }, saveShippingAddress,
-//          billingSameAsShipping, useAccountBilling, billingAddress, saveBillingAddress }
+//          billingSameAsShipping, useAccountBilling, billingAddress, saveBillingAddress, promoCode }
+// Code promo refusé à la commande : 400 { code: 'PROMO_…', message }.
 export const createCheckout = (data) => axios.post(`${API_BASE_URL}/api/checkout`, data);
 
 // Paiement de test (développement sans clé Stripe uniquement).

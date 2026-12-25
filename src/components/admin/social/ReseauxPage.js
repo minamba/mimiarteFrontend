@@ -5,6 +5,7 @@ import {
   createBulkIdeas, getSocialLabels, createSocialLabel, deleteSocialLabel,
 } from '../../../lib/api/socialApi';
 import { getCollections } from '../../../lib/api/collectionApi';
+import { useLocation } from 'react-router-dom';
 import NetworkIcon from './NetworkIcon';
 import Icon from '../../Icons';
 import { getArtworks } from '../../../lib/api/artworkApi';
@@ -23,7 +24,10 @@ const Pill = ({ color, children }) => (
 // Admin · Réseaux : barre d'icônes (Facebook, Instagram, X, YouTube, TikTok, Planning), un sous-onglet par icône.
 export default function ReseauxPage() {
   const [info, setInfo] = useState(null);
-  const [tab, setTab] = useState('instagram');
+  // ?tab=planning : ouverture directe du planning (raccourci du menu flottant des admins).
+  const { search } = useLocation();
+  const [tab, setTab] = useState(() => (new URLSearchParams(search).get('tab') === 'planning' ? 'planning' : 'instagram'));
+  useEffect(() => { if (new URLSearchParams(search).get('tab') === 'planning') setTab('planning'); }, [search]);
   const [error, setError] = useState(null);
   useEffect(() => { getSocialNetworks().then((r) => setInfo(r.data)).catch((e) => setError(apiError(e))); }, []);
   const networks = (info && info.networks) || NETWORKS.map((n) => ({ ...n, connected: false, canPublish: false, kinds: [] }));

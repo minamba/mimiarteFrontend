@@ -1,32 +1,43 @@
 import { useEffect, useState } from 'react';
-import { getArtworkPromotion, getCardPromotions, getPromotionsHome } from '../api/promotionApi';
+import { getArtworkPromotion, getCardPromotions, getPromoBanner } from '../api/promotionApi';
 import { useLang } from '../i18n/I18nProvider';
 
-// Promotions en vigueur de l'accueil, lues une fois par langue et gardées 60 s.
-const homeCache = new Map();
+// Bandeau des promotions (sous la navigation) : lu une fois par langue et gardé 60 s, comme les cartes.
+// La dernière réponse est aussi gardée dans le navigateur : au chargement suivant, le bandeau s'affiche tout de suite
+// (pas de saut de la page quand la réponse arrive), puis il est remplacé par la réponse fraîche.
 const TTL = 60 * 1000;
-const loadHome = (lang) => {
-  const hit = homeCache.get(lang);
+const bannerCache = new Map();
+export const BANNER_STORAGE_KEY = 'mimiarte.bandeau';
+const readStoredBanner = (lang) => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(`${BANNER_STORAGE_KEY}.${lang}`));
+    return Array.isArray(saved?.items) ? saved.items : null;
+  } catch { return null; }
+};
+const storeBanner = (lang, items) => {
+  try { window.localStorage.setItem(`${BANNER_STORAGE_KEY}.${lang}`, JSON.stringify({ items })); } catch { /* stockage indisponible */ }
+};
+const loadBanner = (lang) => {
+  const hit = bannerCache.get(lang);
   if (hit && Date.now() - hit.at < TTL) return hit.promise;
-  const promise = getPromotionsHome(lang).then(({ data }) => data);
-  homeCache.set(lang, { at: Date.now(), promise });
-  promise.catch(() => homeCache.delete(lang));
+  const promise = getPromoBanner(lang).then(({ data }) => (Array.isArray(data?.items) ? data.items.filter((i) => i?.text) : []));
+  bannerCache.set(lang, { at: Date.now(), promise });
+  promise.then((items) => storeBanner(lang, items), () => bannerCache.delete(lang));
   return promise;
 };
-export const resetPromotionsCache = () => { homeCache.clear(); artworkCache.clear(); cardsCache.clear(); };
+export const resetPromotionsCache = () => { bannerCache.clear(); artworkCache.clear(); cardsCache.clear(); };
 
-// { known, visual, countdown } : known = réponse reçue (ou en échec : héros normal, jamais de blocage).
-export function usePromotionsHome() {
+// Promotions du bandeau (tableau, vide = pas de bandeau). Api muette : la dernière réponse connue, sinon rien.
+export function usePromoBanner() {
   const lang = useLang();
-  const [state, setState] = useState({ known: false, visual: null, countdown: null });
+  const [items, setItems] = useState(() => readStoredBanner(lang) ?? []);
   useEffect(() => {
     let alive = true;
-    loadHome(lang)
-      .then((d) => alive && setState({ known: true, visual: d?.visual ?? null, countdown: d?.countdown ?? null }))
-      .catch(() => alive && setState({ known: true, visual: null, countdown: null }));
+    setItems(readStoredBanner(lang) ?? []);
+    loadBanner(lang).then((list) => alive && setItems(list)).catch(() => {});
     return () => { alive = false; };
   }, [lang]);
-  return state;
+  return items;
 }
 
 const artworkCache = new Map();

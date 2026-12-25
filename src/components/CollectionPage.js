@@ -167,8 +167,6 @@ const CollectionPage = () => {
   }
 
   const loadingWorks = !artworks.loaded;
-  // « À partir de » de la collection : calculé par le serveur (minimum des œuvres publiées) ; absent = rien affiché.
-  const from = raw?.fromPrice ?? null;
   const allWorks = count > 1 ? t('Les {n} œuvres', { n: count }) : t('L’œuvre');
   const slide = slides[current] ?? null;
   const zoomed = zoom != null ? works[zoom] : null;
@@ -200,11 +198,10 @@ const CollectionPage = () => {
           <h1 id="collection-title" className="chero__title">{ex.name}</h1>
           <p className="chero__tagline">{t(ex.tagline)}</p>
           {raw?.description && <p className="chero__story">{raw.description}</p>}
-          {(count > 0 || from != null) && (
+          {/* En-tête de collection : nombre d'œuvres seulement (ni prix, ni « Tirages d'art »). */}
+          {count > 0 && (
             <p className="chero__meta">
-              {count > 0 && <span>{count > 1 ? t('{n} œuvres', { n: count }) : t('{n} œuvre', { n: count })}</span>}
-              {from != null && <FromPrice from={from} promo={raw?.id != null ? promos.collections.get(raw.id) : undefined} format={price} />}
-              <span>{t('Tirages d’art')}</span>
+              <span>{count > 1 ? t('{n} œuvres', { n: count }) : t('{n} œuvre', { n: count })}</span>
             </p>
           )}
           <div className="chero__actions">

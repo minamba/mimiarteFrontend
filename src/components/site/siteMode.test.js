@@ -5,9 +5,11 @@ import { createStore } from 'redux';
 import SiteModeGate, { SiteModeBanner } from './SiteModeGate';
 import SiteModePage from '../admin/SiteModePage';
 import { setSiteMode } from '../../lib/hooks/useSiteMode';
-import { getAdminSiteMode, getSiteMode, updateSiteMode } from '../../lib/api/siteModeApi';
+import { getAdminSiteMode, getSiteMode, postPresence, updateSiteMode } from '../../lib/api/siteModeApi';
 
-jest.mock('../../lib/api/siteModeApi', () => ({ getSiteMode: jest.fn(), getAdminSiteMode: jest.fn(), updateSiteMode: jest.fn() }));
+jest.mock('../../lib/api/siteModeApi', () => ({
+  getSiteMode: jest.fn(), getAdminSiteMode: jest.fn(), updateSiteMode: jest.fn(), postPresence: jest.fn(), updateWaitingRoom: jest.fn(),
+}));
 
 const future = new Date(Date.now() + 3600 * 1000).toISOString();
 const store = (admin, initialized = true) => createStore(() => ({ auth: admin
@@ -21,7 +23,33 @@ const renderSite = (admin = false, initialized = true) => render(
   </Provider>,
 );
 
-beforeEach(() => { jest.clearAllMocks(); getSiteMode.mockResolvedValue({ data: { mode: 'ouvert', canBuy: true } }); });
+beforeEach(() => {
+  jest.clearAllMocks();
+  getSiteMode.mockResolvedValue({ data: { mode: 'ouvert', canBuy: true } });
+  postPresence.mockResolvedValue({ data: { admitted: true, position: 0, waiting: 0, enabled: false } });
+});
+
+test('salle d’attente pleine : le visiteur voit son rang, pas le site', async () => {
+  setSiteMode({ mode: 'ouvert', canBuy: true, waitingRoom: true });
+  postPresence.mockResolvedValue({ data: { admitted: false, position: 12, waiting: 40, enabled: true } });
+  renderSite(false);
+  expect(await screen.findByRole('heading', { name: /Vous êtes dans la file d’attente/ })).toBeInTheDocument();
+  expect(screen.getByText('12')).toBeInTheDocument();
+  expect(screen.getByText('Personnes en attente : 40')).toBeInTheDocument();
+  expect(screen.queryByText('Contenu du site')).not.toBeInTheDocument();
+});
+
+test('salle d’attente : place libre ou API en panne, le visiteur entre ; l’équipe n’attend jamais', async () => {
+  setSiteMode({ mode: 'ouvert', canBuy: true, waitingRoom: true });
+  postPresence.mockRejectedValue(new Error('réseau'));
+  const { unmount } = renderSite(false);
+  expect(await screen.findByText('Contenu du site')).toBeInTheDocument();
+  unmount();
+  postPresence.mockClear();
+  renderSite(true);
+  expect(screen.getByText('Contenu du site')).toBeInTheDocument();
+  expect(postPresence).not.toHaveBeenCalled();
+});
 
 test('maintenance : le public voit « Bientôt de retour », pas le site', async () => {
   setSiteMode({ mode: 'maintenance', message: 'Nouvelle collection en préparation.', canBuy: false });

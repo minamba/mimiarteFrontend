@@ -3,18 +3,28 @@ import { useT } from '../../lib/i18n/I18nProvider';
 import { remaining } from '../../lib/hooks/usePromotions';
 import './promotions.css';
 
-// Prix remisé : prix barré SEULEMENT si le serveur a donné le prix de référence légal (le plus bas des 30 jours avant
-// la remise, art. L112-1-1 du Code de la consommation) ; sinon la mention seule. Badge sobre, jamais « soldes ».
+// Pourcentage de remise arrondi (« −10 % ») ; null si rien à afficher.
+export const discountPercent = (reference, price) => {
+  if (reference == null || price == null || !(reference > price)) return null;
+  const pct = Math.round((1 - price / reference) * 100);
+  return pct > 0 ? pct : null;
+};
+
+// Prix remisé : prix normal barré (donné par le serveur), nouveau prix, pourcentage de remise et mention de l'offre.
 export const PromoPrice = ({ promo, format, className = '' }) => {
-  const t = useT();
   if (!promo) return null;
+  const pct = discountPercent(promo.reference, promo.price);
   return (
     <span className={`promo-price ${className}`}>
-      {promo.reference != null && (
-        <del className="promo-price__ref" title={t('Prix le plus bas des 30 jours précédant l’offre')}>{format(promo.reference)}</del>
-      )}
+      {promo.reference != null && <del className="promo-price__ref">{format(promo.reference)}</del>}
       <span className="promo-price__now">{format(promo.price)}</span>
-      {promo.mention && <span className="promo-badge">{promo.mention}</span>}
+      {(pct != null || promo.mention) && (
+        <span className="promo-badge">
+          {pct != null && <span className="promo-badge__pct">−{pct}&nbsp;%</span>}
+          {pct != null && promo.mention && <span aria-hidden="true"> · </span>}
+          {promo.mention}
+        </span>
+      )}
     </span>
   );
 };

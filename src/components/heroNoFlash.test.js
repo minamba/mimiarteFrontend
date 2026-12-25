@@ -5,8 +5,6 @@ import { createStore } from 'redux';
 import Hero from './Hero';
 import FeaturedCollection from './FeaturedCollection';
 
-// Promotions : aucune en vigueur (réponse reçue) — le visuel promo a ses propres tests (promotions/promoHero.test.js).
-jest.mock('../lib/hooks/usePromotions', () => ({ usePromotionsHome: () => ({ known: true, visual: null, countdown: null }) }));
 
 // Signalement de l'utilisateur (20/12/2026) : au rechargement, l'image par défaut apparaissait ~1 s avant celle de
 // l'admin. Désormais : aucune image tant que l'on ne sait pas laquelle afficher ; le visuel par défaut ne sert que
@@ -50,4 +48,10 @@ test('collection à la une : rien tant que l’image ou la vitrine ne sont pas c
   renderWith(<FeaturedCollection />, { loaded: true },
     { items: [{ id: 2, name: 'Horizons', slug: 'horizons', description: 'Des paysages.', isShowcase: true }], loaded: true });
   expect(screen.getByRole('heading', { name: 'Horizons' })).toBeInTheDocument();
+});
+
+// 24/12/2026 : plus de visuel promo à la place du héros : le héros ne lit plus aucune promotion.
+test('hero : aucune lecture des promotions, le héros normal s’affiche toujours', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, 'Hero.js'), 'utf8');
+  expect(src).not.toMatch(/PromoHero|usePromotions/);
 });
