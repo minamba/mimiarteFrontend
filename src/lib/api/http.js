@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { logout } from '../actions/authActions';
+import { addMetaHeadersToCheckout } from '../analytics/metaServerEvents';
 
 // Ajoute le jeton d'accès aux appels de l'Api et déconnecte si l'Api répond 401
 // (jeton expiré, révoqué ou invalide). Branché une seule fois dans store.js.
@@ -9,6 +10,9 @@ export const setupHttp = (store) => {
     if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`;
     return config;
   });
+
+  // Création du paiement : consentement publicité et page, pour l'API Conversions de Meta (rien sans accord).
+  axios.interceptors.request.use(addMetaHeadersToCheckout);
 
   axios.interceptors.response.use(
     (response) => response,

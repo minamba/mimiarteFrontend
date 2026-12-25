@@ -1,6 +1,7 @@
 import { splitLangPath } from '../i18n/languages';
 import { isExcludedPath, isStaffDevice, pageInfo } from './tracker';
 import { hasPrivateParam, hasPrivateReferrer, isTokenPath } from './privatePage';
+import { canSendToServer, newMetaEventId, sendServerEvent } from './metaServerEvents';
 
 // PIXEL META (Facebook, Instagram) — chargé UNIQUEMENT après la case « Publicité (Meta) » du bandeau (consentement
 // « marketing »), jamais pour l'équipe ni dans l'admin. Aucune donnée personnelle : pas d'Advanced Matching (init sans
@@ -148,6 +149,13 @@ export const pixelEvent = (name, data = {}) => {
   if (value !== undefined) params.value = value;   // prix inconnu : pas de value (jamais 0)
   params.currency = 'EUR';
   const orderNumber = data.orderNumber != null ? String(data.orderNumber) : '';
+  // Doublé par notre serveur (API Conversions) : même eventID des deux côtés. Purchase : jamais ici, le serveur l'envoie seul.
+  if (name !== 'purchase' && canSendToServer()) {
+    const eventID = newMetaEventId(fbName);
+    window.fbq('track', fbName, params, { eventID });
+    sendServerEvent(fbName, eventID, params);
+    return true;
+  }
   if (name === 'purchase' && ORDER_NUMBER.test(orderNumber)) {
     window.fbq('track', fbName, params, { eventID: orderNumber });
   } else {
