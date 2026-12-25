@@ -8,6 +8,7 @@ import { getErrorMessage, isPaymentMaintenance } from '../../lib/api/errors';
 import { prixIndisponibles } from '../../lib/checkout/commandeDisponible';
 import { useDevisIndisponible } from '../../lib/checkout/devisIndisponible';
 import CommandeIndisponible from './CommandeIndisponible';
+import '../cart/promoCodeLayout.css';
 import { trackEvent } from '../../lib/analytics/tracker';
 import { mediaUrl } from '../../lib/images/media';
 import { useLang, useT } from '../../lib/i18n/I18nProvider';

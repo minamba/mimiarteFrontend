@@ -1,0 +1,14 @@
+/* B020 (25/12/2026) : le champ « Code promo » tient dans sa carte, du mobile à l'ordinateur.
+   Ajout seul : les règles d'origine du code promo ne sont pas modifiées (R075).
+   Sélecteurs doublés pour passer après elles quel que soit l'ordre des fichiers. */
+.promocode.promocode { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.promocode .promocode__row { min-width: 0; }
+/* Un champ en largeur 100 % ne réclame plus sa largeur naturelle (≈ 20 caractères). */
+.promocode .promocode__row input { width: 100%; }
+.promocode .promocode__applied { min-width: 0; flex-wrap: wrap; }
+.promocode .promocode__applied > span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  /* Mobile : « Appliquer » passe sous le champ, en pleine largeur. */
+  .promocode .promocode__row { flex-wrap: wrap; }
+  .promocode .promocode__apply { flex: 1 1 100%; }
+}

@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../lib/api/errors';
 import { prixIndisponibles } from '../../lib/checkout/commandeDisponible';
 import { signalerDevis, useDevisIndisponible } from '../../lib/checkout/devisIndisponible';
 import CommandeIndisponible from '../checkout/CommandeIndisponible';
+import './promoCodeLayout.css';
 import { mediaUrl } from '../../lib/images/media';
 import { useLang, useT } from '../../lib/i18n/I18nProvider';
 import { useFormat } from '../../lib/i18n/format';
