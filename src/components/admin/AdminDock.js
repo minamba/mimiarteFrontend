@@ -102,7 +102,7 @@ const AdminDock = () => {
 
   if (!allowed || dockHiddenOn(pathname)) return null;
   return (
-    <nav ref={navRef} className={`admin-dock ${collapsed ? 'is-collapsed' : ''} ${pos ? 'is-moved' : ''}`} aria-label="Raccourcis administration"
+    <nav ref={navRef} dir="ltr" className={`admin-dock ${collapsed ? 'is-collapsed' : ''} ${pos ? 'is-moved' : ''}`} aria-label="Raccourcis administration"
       style={pos ? { left: pos.x, top: pos.y } : undefined}>
       <span className="admin-dock__grip" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp} onDoubleClick={recenter} title="Déplacer (double-clic : recentrer)" aria-hidden="true">

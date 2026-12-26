@@ -4989,6 +4989,10 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 /* Héros : la photo garde le tableau à droite ; le texte arabe reste sur la zone sombre de gauche. */
 [dir='rtl'] .hero__content { align-items: flex-end; padding-right: var(--gutter); padding-left: calc(var(--gutter) + clamp(0rem, 2.5vw, 2.5rem)); }
 [dir='rtl'] .langmenu__list { right: auto; left: 0; }
+/* Menu du compte : ouvert vers la droite en arabe (calé à droite, il dépassait à gauche de l'écran, même fermé, et faisait
+   glisser toute la page de côté) ; sur mobile, centré sous l'icône pour tenir dans l'écran. */
+[dir='rtl'] .account__menu { right: auto; left: 0; transform-origin: top left; }
+@media (max-width: 750px) { [dir='rtl'] .account__menu { left: calc(50% - 115px); transform-origin: top center; } }
 [dir='rtl'] .btn__arrow, [dir='rtl'] .link-underline svg, [dir='rtl'] .cartcard__cta span { transform: scaleX(-1); }
 /* Chinois : police chinoise de qualité en relais des polices latines */
 html[lang='zh-Hans'] body { font-family: var(--font-body), 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
