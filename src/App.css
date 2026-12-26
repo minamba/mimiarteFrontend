@@ -6888,3 +6888,10 @@ a.sel__category:hover, .sel__legend h3 a:hover, .sel__line:hover { text-decorati
 .waitroom-admin__stats { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin: .75rem 0 1rem; }
 .waitroom-admin__stats strong { font-size: 1.4rem; margin-right: .25rem; }
 .waitroom-admin .field--check { display: flex; align-items: center; gap: .6rem; flex-direction: row; }
+
+/* Paiement : une seule adresse de facturation, avec « Utiliser une autre adresse pour cette commande ». */
+.addr__billing { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.addr__billing .addr__oneline { margin: 0; }
+.addr__switch { border: 0; background: none; padding: 0; color: var(--text); font: inherit; font-size: .9rem; text-align: left;
+  text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+.addr__switch:hover, .addr__switch:focus-visible { color: var(--gold); }

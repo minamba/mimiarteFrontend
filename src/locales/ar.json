@@ -1150,5 +1150,7 @@
   "Vous avez déjà utilisé ce code promo : il ne sert qu’une fois par personne.": "لقد استخدمت هذا الرمز الترويجي من قبل: لا يمكن استخدامه إلا مرة واحدة لكل شخص.",
   "Vous êtes dans la file d’attente": "أنت في قائمة الانتظار",
   "Vérification du code…": "جارٍ التحقق من الرمز…",
-  "carrousel": "عرض متتابع"
+  "carrousel": "عرض متتابع",
+  "Utiliser une autre adresse pour cette commande": "استخدام عنوان آخر لهذا الطلب",
+  "Utiliser mon adresse de facturation": "استخدام عنوان الفوترة الخاص بي"
 }

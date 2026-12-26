@@ -1150,5 +1150,7 @@
   "Vous avez déjà utilisé ce code promo : il ne sert qu’une fois par personne.": "您已使用过该优惠码：每人仅限使用一次。",
   "Vous êtes dans la file d’attente": "您正在排队",
   "Vérification du code…": "正在验证优惠码…",
-  "carrousel": "轮播"
+  "carrousel": "轮播",
+  "Utiliser une autre adresse pour cette commande": "此订单使用其他地址",
+  "Utiliser mon adresse de facturation": "使用我的账单地址"
 }

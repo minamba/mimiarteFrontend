@@ -1150,5 +1150,7 @@
   "Vous avez déjà utilisé ce code promo : il ne sert qu’une fois par personne.": "You have already used this promo code: it can only be used once per person.",
   "Vous êtes dans la file d’attente": "You are in the queue",
   "Vérification du code…": "Checking the code…",
-  "carrousel": "carousel"
+  "carrousel": "carousel",
+  "Utiliser une autre adresse pour cette commande": "Use another address for this order",
+  "Utiliser mon adresse de facturation": "Use my billing address"
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createStore } from 'redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -44,8 +44,7 @@ test('begin_checkout : value, slugs du panier et num_items', async () => {
   store.dispatch({ type: ACCOUNT_FETCH_SUCCESS, payload: profile });
   render(<Provider store={store}><MemoryRouter><CheckoutPage /></MemoryRouter></Provider>);
 
-  const group = await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de facturation' });
-  await waitFor(() => expect(within(group).getByRole('radio', { name: /^Maison/ })).toBeChecked());
+  await screen.findByRole('button', { name: 'Utiliser une autre adresse pour cette commande' });
   fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
   const button = await screen.findByRole('button', { name: /Payer/ });
   await waitFor(() => expect(button).toBeEnabled());

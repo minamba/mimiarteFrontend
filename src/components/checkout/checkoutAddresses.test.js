@@ -65,29 +65,39 @@ test('choix initial : la favorite livrable, sinon la première livrable, sinon u
   expect(initialShippingChoice(null, ['FR'])).toBe('new');
 });
 
-test('client connecté : facturation d’abord (favorite présélectionnée), livraison identique par défaut, la commande part avec son id', async () => {
+test('client connecté : une seule adresse de facturation (celle du compte), livraison identique par défaut, puis au choix dans le carnet', async () => {
   getAddresses.mockResolvedValue({ data: { shipping: [maison, bureau, lisbonne], billing: null, billingSameAsShipping: true } });
   renderCheckout(true);
 
-  const group = await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de facturation' });
-  await waitFor(() => expect(within(group).getByRole('radio', { name: /^Maison/ })).toBeChecked());
-  expect(screen.queryByLabelText('Adresse')).not.toBeInTheDocument();   // pas de saisie : adresse du carnet
+  const billingBlock = screen.getByRole('group', { name: 'Adresse de facturation' });
+  expect(await within(billingBlock).findByRole('button', { name: 'Utiliser une autre adresse pour cette commande' })).toBeInTheDocument();
+  expect(within(billingBlock).queryByRole('radio')).not.toBeInTheDocument();   // pas de carnet pour la facturation
+  expect(screen.queryByLabelText('Adresse')).not.toBeInTheDocument();
   const same = screen.getByRole('checkbox', { name: 'Identique à l’adresse de facturation' });
   expect(same).toBeChecked();
   expect(screen.queryByRole('radiogroup', { name: 'Choisir l’adresse de livraison' })).not.toBeInTheDocument();
 
-  // Livraison à part : l'adresse hors zone y est grisée.
+  // Livraison à part : carnet, adresse hors zone grisée.
   fireEvent.click(same);
   const shipGroup = screen.getByRole('radiogroup', { name: 'Choisir l’adresse de livraison' });
   await waitFor(() => expect(within(shipGroup).getByRole('radio', { name: /^Amis/ })).toBeDisabled());
   expect(within(shipGroup).getByText('Nous ne livrons pas encore dans ce pays.')).toBeInTheDocument();
-  fireEvent.click(same);
-
-  fireEvent.click(within(group).getByRole('radio', { name: /^Bureau/ }));
+  fireEvent.click(within(shipGroup).getByRole('radio', { name: /^Bureau/ }));
   await pay();
   await waitFor(() => expect(createCheckout).toHaveBeenCalled());
   const body = createCheckout.mock.calls[0][0];
-  expect(body).toEqual(expect.objectContaining({ shippingAddressId: 2, billingSameAsShipping: true, email: 'camille@example.com', acceptTerms: true }));
+  expect(body).toEqual(expect.objectContaining({ shippingAddressId: 2, billingSameAsShipping: false, email: 'camille@example.com', acceptTerms: true }));
+  expect(body.billingAddress).toEqual(expect.objectContaining({ line1: maison.line1, city: maison.city }));   // facturation = favorite
+});
+
+test('client connecté : livraison identique, la commande part avec l’id de l’adresse du compte', async () => {
+  getAddresses.mockResolvedValue({ data: { shipping: [maison, bureau], billing: null, billingSameAsShipping: true } });
+  renderCheckout(true);
+  await screen.findByRole('button', { name: 'Utiliser une autre adresse pour cette commande' });
+  await pay();
+  await waitFor(() => expect(createCheckout).toHaveBeenCalled());
+  const body = createCheckout.mock.calls[0][0];
+  expect(body).toEqual(expect.objectContaining({ shippingAddressId: 1, billingSameAsShipping: true }));
   expect(body.shippingAddress).toBeUndefined();
   expect(body.billingAddress).toBeUndefined();
 });
@@ -96,7 +106,7 @@ test('client connecté : nouvelle adresse enregistrée dans le carnet et factura
   getAddresses.mockResolvedValue({ data: { shipping: [maison], billing: null, billingSameAsShipping: true } });
   renderCheckout(true);
 
-  await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de facturation' });
+  await screen.findByRole('button', { name: 'Utiliser une autre adresse pour cette commande' });
   fireEvent.click(screen.getByRole('checkbox', { name: 'Identique à l’adresse de facturation' }));
   const shippingBlock = screen.getByRole('group', { name: 'Adresse de livraison' });
   fireEvent.click(within(shippingBlock).getByRole('radio', { name: 'Nouvelle adresse' }));
@@ -108,7 +118,7 @@ test('client connecté : nouvelle adresse enregistrée dans le carnet et factura
   fireEvent.click(within(shippingBlock).getByRole('checkbox', { name: 'Enregistrer dans mes adresses' }));
 
   const billingBlock = screen.getByRole('group', { name: 'Adresse de facturation' });
-  fireEvent.click(within(billingBlock).getByRole('radio', { name: 'Nouvelle adresse' }));
+  fireEvent.click(within(billingBlock).getByRole('button', { name: 'Utiliser une autre adresse pour cette commande' }));
   expect(within(billingBlock).getByLabelText('Nom')).toHaveValue('Essai');   // nom des coordonnées proposé
   // Société et complément repliés au paiement (audit conversion du 23/12/2026) : un clic les ouvre.
   expect(within(billingBlock).queryByLabelText(/Société/)).toBeNull();
@@ -220,7 +230,7 @@ test('le bouton « Payer » reste grisé tant que les conditions générales de 
   getAddresses.mockResolvedValue({ data: { shipping: [maison], billing: null, billingSameAsShipping: true } });
   renderCheckout(true);
   const button = await screen.findByRole('button', { name: /Payer/ });
-  await screen.findByRole('radio', { name: /^Maison/ });
+  await screen.findByRole('button', { name: 'Utiliser une autre adresse pour cette commande' });
   expect(button).toBeDisabled();
   expect(screen.getByText('Acceptez les conditions générales de vente pour continuer.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
