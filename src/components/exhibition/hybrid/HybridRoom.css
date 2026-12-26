@@ -75,16 +75,17 @@
   --frame-highlight: #a77a54;
   --frame-fibre: #eac099;
 }
+/* Chêne, chêne fumé et graphite : teintes Printumo du cadre flottant (jetons --fl-* de App.css), comme sur la fiche. */
 .hybrid[data-frame-finish="graphite"] {
   --frame-edge: #151617;
-  --frame-face: #373737;
-  --frame-highlight: #676662;
+  --frame-face: var(--fl-noir);
+  --frame-highlight: var(--fl-noir-arete);
   --frame-fibre: #c8c0b4;
 }
 .hybrid[data-frame-finish="chene-clair"] {
   --frame-edge: #584738;
-  --frame-face: #a48565;
-  --frame-highlight: #d7ba92;
+  --frame-face: var(--fl-chene);
+  --frame-highlight: var(--fl-chene-arete);
   --frame-fibre: #fff0d6;
 }
 .hybrid[data-frame-finish="acajou"] {
@@ -95,8 +96,8 @@
 }
 .hybrid[data-frame-finish="chene-miel"] {
   --frame-edge: #46301d;
-  --frame-face: #85603b;
-  --frame-highlight: #c19860;
+  --frame-face: var(--fl-chene);
+  --frame-highlight: var(--fl-chene-arete);
   --frame-fibre: #f9dbac;
 }
 
@@ -195,8 +196,8 @@
 
 .hybrid[data-frame-finish="chene-fume"] {
   --frame-edge: #382d23;
-  --frame-face: #68523c;
-  --frame-highlight: #a08564;
+  --frame-face: var(--fl-fonce);
+  --frame-highlight: var(--fl-fonce-arete);
   --frame-fibre: #e5cbaa;
 }
 

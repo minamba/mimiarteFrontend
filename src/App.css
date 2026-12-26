@@ -4156,8 +4156,8 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
   transition: box-shadow 0.3s var(--ease);
 }
 .pdp__frame .pdp__art { position: absolute; inset: 0; }
-.pdp__frame--black { border: 9px solid #17130f; }
-.pdp__frame--wood { border: 9px solid #c79a62; border-image: linear-gradient(135deg, #d8ad74, #b5844c 50%, #cfa067) 1; }
+.pdp__frame--black { border: 9px solid var(--fl-noir); }
+.pdp__frame--wood { border: 9px solid var(--fl-chene); border-image: linear-gradient(135deg, var(--fl-chene-1), var(--fl-chene) 50%, var(--fl-chene-3)) 1; }
 .pdp__frame--none { box-shadow: 8px 14px 22px rgba(50, 35, 20, 0.22); }
 .pdp__frame.has-mat { background: #f6f2ea; }
 .pdp__frame.has-mat .pdp__art { inset: var(--my, 7%) var(--mx, 7%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
@@ -4177,8 +4177,8 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
   background: #f4f1ea;
   box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.12);
 }
-.pdp__swatch--black { border: 7px solid #17130f; border-right-width: 3px; border-bottom-width: 3px; }
-.pdp__swatch--wood { border: 7px solid #d1a46b; border-right-width: 3px; border-bottom-width: 3px; }
+.pdp__swatch--black { border: 7px solid var(--fl-noir); border-right-width: 3px; border-bottom-width: 3px; }
+.pdp__swatch--wood { border: 7px solid var(--fl-chene); border-right-width: 3px; border-bottom-width: 3px; }
 .pdp__swatch--none { background: linear-gradient(135deg, #ffffff, #e9e5dc); }
 .pdp__added {
   display: flex;
@@ -4244,15 +4244,34 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 
 /* Fiche œuvre : options venues du serveur (cadres supplémentaires, passe-partout, recadrage) */
 .pdp__frame--white { border: 9px solid #f3f0ea; box-shadow: 14px 22px 30px rgba(50, 35, 20, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.08); }
-.pdp__frame--darkwood { border: 9px solid #4a3324; border-image: linear-gradient(135deg, #5d4230, #3b281c 50%, #553b2a) 1; }
+.pdp__frame--darkwood { border: 9px solid var(--fl-fonce); border-image: linear-gradient(135deg, var(--fl-fonce-1), var(--fl-fonce) 50%, var(--fl-fonce-3)) 1; }
 .pdp__swatch--white { border: 7px solid #f3f0ea; border-right-width: 3px; border-bottom-width: 3px; box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.12), 0 0 0 1px #e2dccf; }
-.pdp__swatch--darkwood { border: 7px solid #4f3726; border-right-width: 3px; border-bottom-width: 3px; }
+.pdp__swatch--darkwood { border: 7px solid var(--fl-fonce); border-right-width: 3px; border-bottom-width: 3px; }
+/* Teintes des cadres, relevées sur Printumo : UNE définition par couleur, reprise partout (fiche toile et papier, pastilles,
+   pièces, « Ma pièce », galerie des expositions). -1 et -3 : bords du dégradé ; sans suffixe : milieu, couleur unie ;
+   -joint : fond du joint creux de la toile. */
+:root {
+  --fl-chene-1: #d4b596;
+  --fl-chene: #c8a888;
+  --fl-chene-3: #d0b192;
+  --fl-chene-arete: #e0cbb3;
+  --fl-chene-joint: #4a3324;
+  --fl-fonce-1: #624b3a;
+  --fl-fonce: #564232;
+  --fl-fonce-3: #5e4837;
+  --fl-fonce-arete: #6e5644;
+  --fl-fonce-joint: #1e130b;
+  --fl-noir: #2d2d2d;
+  --fl-noir-arete: #3c3c3c;
+  --fl-noir-joint: #121212;
+  --fl-blanc-joint: #e9e5dd;
+}
 /* Toile en cadre flottant (fiche œuvre) : baguette, joint creux, puis la toile, à l'échelle (FLOAT_FRAME).
    --fl-gap : fond du joint, de la couleur du cadre dans l'ombre (relevé sur les photos Printumo).
    --jx/--jy : bord intérieur de la baguette, --cx/--cy : bord de la toile, en % du cadre entier. */
 .pdp__frame.is-floating {
   border: 0;
-  background: var(--fl-bag, #17130f);
+  background: var(--fl-bag, var(--fl-noir));
   box-shadow: 14px 22px 30px rgba(50, 35, 20, 0.28), 2px 3px 6px rgba(50, 35, 20, 0.2),
     inset 1px 1px 0 rgba(255, 255, 255, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.25);
 }
@@ -4265,12 +4284,12 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
   box-shadow: 0 0 0 1px var(--fl-lip, rgba(255, 255, 255, 0.1)), inset 1px 2px 4px var(--fl-gap-ombre, rgba(0, 0, 0, 0.35));
 }
 .pdp__frame.is-floating .pdp__art { inset: var(--cy) var(--cx); z-index: 1; box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.55); }
-.pdp__frame.is-floating.pdp__frame--black { --fl-bag: #17130f; --fl-lip: #2e2822; --fl-gap: #121212; }
-.pdp__frame.is-floating.pdp__frame--wood { --fl-bag: linear-gradient(135deg, #d8ad74, #b5844c 50%, #cfa067); --fl-lip: #e3bb86; --fl-gap: #634a32; }
-.pdp__frame.is-floating.pdp__frame--white { --fl-bag: #f3f0ea; --fl-lip: #ffffff; --fl-gap: #e9e5dd; --fl-gap-ombre: rgba(0, 0, 0, 0.12);
+.pdp__frame.is-floating.pdp__frame--black { --fl-bag: var(--fl-noir); --fl-lip: var(--fl-noir-arete); --fl-gap: var(--fl-noir-joint); }
+.pdp__frame.is-floating.pdp__frame--wood { --fl-bag: linear-gradient(135deg, var(--fl-chene-1), var(--fl-chene) 50%, var(--fl-chene-3)); --fl-lip: var(--fl-chene-arete); --fl-gap: var(--fl-chene-joint); }
+.pdp__frame.is-floating.pdp__frame--white { --fl-bag: #f3f0ea; --fl-lip: #ffffff; --fl-gap: var(--fl-blanc-joint); --fl-gap-ombre: rgba(0, 0, 0, 0.12);
   box-shadow: 14px 22px 30px rgba(50, 35, 20, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08), inset -1px -1px 0 rgba(0, 0, 0, 0.08); }
 .pdp__frame.is-floating.pdp__frame--white .pdp__art { box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.25); }
-.pdp__frame.is-floating.pdp__frame--darkwood { --fl-bag: linear-gradient(135deg, #5d4230, #3b281c 50%, #553b2a); --fl-lip: #6e503a; --fl-gap: #2c1b10; }
+.pdp__frame.is-floating.pdp__frame--darkwood { --fl-bag: linear-gradient(135deg, var(--fl-fonce-1), var(--fl-fonce) 50%, var(--fl-fonce-3)); --fl-lip: var(--fl-fonce-arete); --fl-gap: var(--fl-fonce-joint); }
 .pdp__mat {
   display: flex;
   align-items: flex-start;
@@ -4351,9 +4370,10 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 @media (max-width: 600px) { .padv__suggestions { grid-template-columns: 1fr; } }
 
 /* Pièce type : cadre et passe-partout choisis sur la fiche œuvre (l'exposition garde le cadre noir + passe-partout) */
-.situ__art--frame-wood { --frame: #c69a63; }
-.situ__art--frame-darkwood { --frame: #4a3324; }
-.situ__art--frame-white { --frame: #f1ede5; }
+.situ__art--frame-black { --frame: var(--fl-noir); }
+.situ__art--frame-wood { --frame: var(--fl-chene); }
+.situ__art--frame-darkwood { --frame: var(--fl-fonce); }
+.situ__art--frame-white { --frame: #f3f0ea; }
 .situ__art--frame-none { --frame-w: 0; }
 /* Sans passe-partout : l'image occupe tout le cadre */
 .situ__art--photo.situ__art--nomat .situ__canvas { inset: 0; left: 0; top: 0; width: 100%; height: 100%; transform: none; aspect-ratio: auto; }
@@ -4371,9 +4391,10 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 }
 /* La toile, plus avancée que le fond du joint, y projette une ombre légère */
 .situ__art--float .situ__canvas { box-shadow: calc(var(--cm) * 0.15cqw) calc(var(--cm) * 0.25cqw) calc(var(--cm) * 0.35cqw) rgba(0, 0, 0, 0.6); }
-.situ__art--float.situ__art--frame-wood { --frame-lip: #ddb47e; --fl-gap: #634a32; }
-.situ__art--float.situ__art--frame-darkwood { --frame-lip: #6a4c37; --fl-gap: #2c1b10; }
-.situ__art--float.situ__art--frame-white { --frame-lip: #ffffff; --fl-gap: #e9e5dd; }
+.situ__art--float.situ__art--frame-black { --frame-lip: var(--fl-noir-arete); --fl-gap: var(--fl-noir-joint); }
+.situ__art--float.situ__art--frame-wood { --frame-lip: var(--fl-chene-arete); --fl-gap: var(--fl-chene-joint); }
+.situ__art--float.situ__art--frame-darkwood { --frame-lip: var(--fl-fonce-arete); --fl-gap: var(--fl-fonce-joint); }
+.situ__art--float.situ__art--frame-white { --frame-lip: #ffffff; --fl-gap: var(--fl-blanc-joint); }
 .situ__art--float.situ__art--frame-white .situ__canvas { box-shadow: calc(var(--cm) * 0.15cqw) calc(var(--cm) * 0.25cqw) calc(var(--cm) * 0.35cqw) rgba(0, 0, 0, 0.25); }
 
 /* Admin œuvre : fichier d'impression HD */
@@ -4475,9 +4496,10 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .situ__check input { accent-color: var(--gold-light); width: 16px; height: 16px; margin: 0; }
 .situ__check.is-disabled { opacity: 0.55; cursor: not-allowed; }
 .situ__check small { color: rgba(247, 244, 237, 0.6); }
-.myroom__art--frame-wood { --frame: #c69a63; }
-.myroom__art--frame-darkwood { --frame: #4a3324; }
-.myroom__art--frame-white { --frame: #f1ede5; }
+.myroom__art--frame-black { --frame: var(--fl-noir); }
+.myroom__art--frame-wood { --frame: var(--fl-chene); }
+.myroom__art--frame-darkwood { --frame: var(--fl-fonce); }
+.myroom__art--frame-white { --frame: #f3f0ea; }
 .myroom__art--nomat { padding: 0; }
 .myroom__art--nomat .myroom__canvas { inset: calc(var(--aw) * 0.004cqw); }
 .myroom__art--frame-none {
