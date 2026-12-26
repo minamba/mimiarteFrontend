@@ -195,7 +195,9 @@ const CollectionPage = () => {
 
         <div className="chero__cover-text">
           <p className="ceyebrow ceyebrow--lines">{t('Collection')}</p>
-          <h1 id="collection-title" className="chero__title">{ex.name}</h1>
+          {/* Mobile : la taille suit le mot le plus long (« Gewächshaus », « Invernadero ») pour qu'aucun mot ne dépasse l'écran. */}
+          <h1 id="collection-title" className="chero__title"
+            style={{ '--chero-longest': Math.max(6, ...String(ex.name ?? '').split(/\s+/).map((w) => w.length)) }}>{ex.name}</h1>
           <p className="chero__tagline">{t(ex.tagline)}</p>
           {raw?.description && <p className="chero__story">{raw.description}</p>}
           {/* En-tête de collection : nombre d'œuvres seulement (ni prix, ni « Tirages d'art »). */}

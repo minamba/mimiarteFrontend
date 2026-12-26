@@ -13,6 +13,8 @@
 }
 .admin-dock__btn:hover, .admin-dock__btn:focus-visible { transform: translateY(-2px) scale(1.05); box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .25), 0 6px 14px rgba(0, 0, 0, .4); }
 .admin-dock__btn:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
+.admin-dock__btn--home { background: radial-gradient(circle at 35% 30%, #8fd6a4, #2e8b57 70%); }
+.admin-dock__btn--account { background: radial-gradient(circle at 35% 30%, #c9a7f0, #6a3fb5 70%); }
 .admin-dock__btn--mail { background: radial-gradient(circle at 35% 30%, #7cc4ff, #2f7fd9 70%); }
 .admin-dock__btn--admin { background: radial-gradient(circle at 35% 30%, #5b7bd6, #22316e 70%); border-color: #e7c35a; }
 .admin-dock__btn--planning { background: radial-gradient(circle at 35% 30%, #ffb36b, #e0661f 70%); }

@@ -117,6 +117,12 @@ const AdminDock = () => {
         {collapsed && unread > 0 && <span className="admin-dock__dot" aria-hidden="true" />}
       </button>
       {!collapsed && (<>
+      <Link to="/" className="admin-dock__btn admin-dock__btn--home" aria-label="Accueil du site" title="Accueil du site">
+        <Glyph><path d="M3.5 11 12 4l8.5 7" /><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" /></Glyph>
+      </Link>
+      <Link to="/account" className="admin-dock__btn admin-dock__btn--account" aria-label="Mon compte" title="Mon compte">
+        <Glyph><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c1.1-3.7 4-5.6 7.5-5.6s6.4 1.9 7.5 5.6" /></Glyph>
+      </Link>
       <Link to="/admin/emails/messagerie" className="admin-dock__btn admin-dock__btn--mail"
         aria-label={unread ? `Ma boîte mail, ${unread} non lu${unread > 1 ? 's' : ''}` : 'Ma boîte mail'} title="Ma boîte mail">
         <Glyph><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></Glyph>
