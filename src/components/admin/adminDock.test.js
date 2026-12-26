@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createStore } from 'redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -15,7 +15,7 @@ const renderAt = (state, path = '/') => render(
 );
 
 beforeEach(() => {
-  getMyAccess.mockReset(); getMailboxCounters.mockReset();
+  getMyAccess.mockReset(); getMailboxCounters.mockReset(); window.localStorage.clear();
   getMailboxCounters.mockResolvedValue({ data: { unread: 6 } });
 });
 
@@ -41,4 +41,15 @@ test('visiteur ou client : aucun menu, aucun appel', () => {
   renderAt({ auth: { accessToken: null, user: null } });
   expect(screen.queryByRole('navigation', { name: 'Raccourcis administration' })).toBeNull();
   expect(getMyAccess).not.toHaveBeenCalled();
+});
+
+test('le menu se réduit et se rouvre ; le choix est gardé dans le navigateur', async () => {
+  getMyAccess.mockResolvedValue({ data: { isSuperAdmin: true } });
+  const { unmount } = renderAt(auth(['Admin']));
+  fireEvent.click(await screen.findByRole('button', { name: 'Réduire les raccourcis' }));
+  expect(screen.queryByRole('link', { name: 'Administration' })).not.toBeInTheDocument();
+  unmount();
+  renderAt(auth(['Admin']));
+  fireEvent.click(await screen.findByRole('button', { name: 'Afficher les raccourcis' }));
+  expect(screen.getByRole('link', { name: 'Administration' })).toBeInTheDocument();
 });
