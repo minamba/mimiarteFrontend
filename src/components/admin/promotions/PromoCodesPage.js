@@ -110,6 +110,8 @@ export const CodeForm = ({ initial, catalog, busy, error, onSave, onCancel }) =>
             hint={f.stackable ? 'Le code s’ajoute au prix déjà réduit par une promotion.' : 'Sur un tableau en promotion, seule la plus forte des deux réductions s’applique.'} />
           <Switch checked={f.firstOrderOnly} onChange={(v) => set({ firstOrderOnly: v })} label="Réservé à une première commande"
             hint="Seuls les nouveaux clients peuvent l’utiliser : refusé si la personne (compte, e-mail ou adresse) a déjà payé une commande." />
+          <Switch checked={f.unlimitedPerPerson} onChange={(v) => set({ unlimitedPerPerson: v })} label="Utilisable plusieurs fois par la même personne"
+            hint={f.unlimitedPerPerson ? 'Une même personne peut s’en servir à chaque commande, sans limite.' : 'Décoché : chaque personne (compte, e-mail ou adresse) ne peut l’utiliser qu’une seule fois.'} />
           {f.scope !== 'customers' && (
             <Switch checked={f.showInBanner} onChange={(v) => set({ showInBanner: v })} label="Afficher dans le bandeau"
               hint={f.showInBanner
@@ -141,7 +143,7 @@ export const CodeForm = ({ initial, catalog, busy, error, onSave, onCancel }) =>
             <input inputMode="numeric" value={f.maxUses} onChange={(e) => set({ maxUses: e.target.value.replace(/\D/g, '') })} placeholder="Illimité"
               style={{ maxWidth: '10rem' }} />
             <small>Nombre de commandes, tous clients confondus, après lequel le code s’arrête (ex. 50 = les 50 premiers).
-              Dans tous les cas, chaque personne ne peut l’utiliser qu’une seule fois.</small>
+              {f.unlimitedPerPerson ? 'Chaque personne peut l’utiliser autant de fois qu’elle veut.' : 'Chaque personne ne peut l’utiliser qu’une seule fois.'}</small>
           </label>
         </fieldset>
       </div>
@@ -274,7 +276,7 @@ const PromoCodesPage = () => {
           <h1 className="apage__title">Codes promo</h1>
           <p className="apage__sub">
             Codes saisis au panier (ex. BIENVENUE10), sur tout le site, des collections, des tableaux ou des clients précis.
-            Chaque personne ne peut utiliser un même code qu’une seule fois.
+            Par défaut, chaque personne ne peut utiliser un même code qu’une seule fois (sauf option « plusieurs fois »).
           </p>
         </div>
         {!editing && (
@@ -322,6 +324,7 @@ const PromoCodesPage = () => {
                           <span className="promo-admin__code">{c.code}</span>
                           {c.description && <span className="ptable__note">{c.description}</span>}
                           {c.firstOrderOnly && <span className="ptable__note">Première commande seulement</span>}
+                          {c.unlimitedPerPerson && <span className="ptable__note">Plusieurs fois par personne</span>}
                           {c.showInBanner && <span className="ptable__note">Affiché dans le bandeau</span>}
                         </td>
                         <td>{discountLabel(c.kind, c.value)}</td>

@@ -127,14 +127,14 @@ export const normalizeCode = (v) => String(v ?? '').toUpperCase().normalize('NFD
 
 export const emptyCode = () => ({
   id: null, code: '', description: '', kind: 'percent', value: '', scope: 'site', targetKeys: [], stackable: false,
-  firstOrderOnly: false, maxUses: '', startsAt: '', endsAt: '', enabled: true, showInBanner: false, bannerLangs: [],
+  firstOrderOnly: false, maxUses: '', startsAt: '', endsAt: '', enabled: true, showInBanner: false, bannerLangs: [], unlimitedPerPerson: false,
 });
 
 export const codeToForm = (c) => ({
   id: c.id, code: c.code ?? '', description: c.description ?? '', kind: c.kind ?? 'percent', value: c.value == null ? '' : String(c.value),
   scope: c.scope ?? 'site', targetKeys: (c.targetKeys ?? []).map(String), stackable: Boolean(c.stackable), firstOrderOnly: Boolean(c.firstOrderOnly),
   maxUses: c.maxUses == null ? '' : String(c.maxUses), startsAt: toInput(c.startsAt), endsAt: toInput(c.endsAt), enabled: Boolean(c.enabled),
-  showInBanner: Boolean(c.showInBanner), bannerLangs: [...(c.bannerLangs ?? [])],
+  showInBanner: Boolean(c.showInBanner), bannerLangs: [...(c.bannerLangs ?? [])], unlimitedPerPerson: Boolean(c.unlimitedPerPerson),
 });
 
 // Corps envoyé à POST / PUT api/admin/promo-codes (mêmes noms que la liste du contrat).
@@ -147,6 +147,7 @@ export const codeBody = (f) => {
     startsAt: toUtc(f.startsAt), endsAt: toUtc(f.endsAt), enabled: Boolean(f.enabled),
     showInBanner: f.scope !== 'customers' && Boolean(f.showInBanner),   // jamais un code réservé à des clients
     bannerLangs: SITE_LANGS.map(([l]) => l).filter((l) => (f.bannerLangs ?? []).includes(l)),   // vide = toutes
+    unlimitedPerPerson: Boolean(f.unlimitedPerPerson),
   };
 };
 

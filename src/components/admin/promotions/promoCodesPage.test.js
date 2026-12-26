@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { createStore } from 'redux';
 import PromoCodesPage from './PromoCodesPage';
-import { autoCodeBannerText, codeBody, codeProblem, normalizeCode } from './promoFormat';
+import { autoCodeBannerText, codeBody, codeProblem, codeToForm, emptyCode, normalizeCode } from './promoFormat';
 
 jest.mock('../../../lib/api/promotionApi', () => ({
   getPromoCodes: jest.fn(), createPromoCode: jest.fn(), updatePromoCode: jest.fn(), deletePromoCode: jest.fn(),
@@ -46,7 +46,7 @@ test('code : majuscules, sans accents ni espaces ; corps envoyé (illimité = nu
   const body = codeBody({ code: 'noel', description: ' x ', kind: 'amount', value: '12,50', scope: 'site', targetKeys: ['3'], stackable: true,
     firstOrderOnly: false, maxUses: '', startsAt: '', endsAt: '', enabled: true });
   expect(body).toEqual({ code: 'NOEL', description: 'x', kind: 'amount', value: 12.5, scope: 'site', targetKeys: [], stackable: true,
-    firstOrderOnly: false, maxUses: null, startsAt: null, endsAt: null, enabled: true, showInBanner: false, bannerLangs: [] });
+    firstOrderOnly: false, maxUses: null, startsAt: null, endsAt: null, enabled: true, showInBanner: false, bannerLangs: [], unlimitedPerPerson: false });
   expect(codeBody({ ...body, maxUses: '25' }).maxUses).toBe(25);
   expect(codeProblem({ ...body, code: 'AB' })).toMatch(/3 caractères/);
   expect(codeProblem({ ...body, scope: 'customers', targetKeys: [] })).toMatch(/au moins un client/);
@@ -142,6 +142,12 @@ test('langues du bandeau : seulement les cases cochées, dans l’ordre du site 
   const base = { code: 'WELCOME10', kind: 'percent', value: '10', scope: 'site', showInBanner: true };
   expect(codeBody({ ...base, bannerLangs: ['de', 'en', 'xx'] }).bannerLangs).toEqual(['en', 'de']);
   expect(codeBody(base).bannerLangs).toEqual([]);
+});
+
+test('plusieurs fois par personne : décoché par défaut, envoyé et relu', () => {
+  expect(emptyCode().unlimitedPerPerson).toBe(false);
+  expect(codeBody({ ...emptyCode(), code: 'X', value: '10', unlimitedPerPerson: true }).unlimitedPerPerson).toBe(true);
+  expect(codeToForm({ code: 'X', unlimitedPerPerson: true }).unlimitedPerPerson).toBe(true);
 });
 
 test('dupliquer : nouveau code avec les réglages de l’original, seul le code est à saisir', async () => {
