@@ -117,7 +117,7 @@ export const CustomerPicker = ({ value, onChange }) => {
     let alive = true;
     const t = setTimeout(() => {
       setSearching(true);
-      searchCustomers({ q: term, segment: 'clients', page: 1, pageSize: 8 })
+      searchCustomers({ q: term, page: 1, pageSize: 8 })   // tous les comptes, équipe comprise (un admin peut se faire un code)
         .then(({ data }) => { if (alive) setResults(data?.items ?? []); })
         .catch(() => { if (alive) setResults([]); })
         .finally(() => { if (alive) setSearching(false); });

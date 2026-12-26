@@ -50,7 +50,7 @@ test('code : majuscules, sans accents ni espaces ; corps envoyé (illimité = nu
   expect(codeBody({ ...body, maxUses: '25' }).maxUses).toBe(25);
   expect(codeProblem({ ...body, code: 'AB' })).toMatch(/3 caractères/);
   expect(codeProblem({ ...body, scope: 'customers', targetKeys: [] })).toMatch(/au moins un client/);
-  expect(codeProblem({ ...body, kind: 'percent', value: '91' })).toMatch(/90 %/);
+  expect(codeProblem({ ...body, kind: 'percent', value: '101' })).toMatch(/100 %/);
 });
 
 test('liste : code, réduction, portée, cumulable, utilisations X / max, statut', async () => {

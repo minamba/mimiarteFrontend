@@ -164,7 +164,7 @@ export const codeProblem = (f) => {
   if (String(f.description ?? '').length > 200) return 'Description : 200 caractères au plus.';
   const v = parseNumber(f.value);
   if (v <= 0) return 'Indiquez une réduction supérieure à zéro.';
-  if (f.kind === 'percent' && v > 90) return 'La réduction ne peut pas dépasser 90 %.';
+  if (f.kind === 'percent' && v > 100) return 'La réduction ne peut pas dépasser 100 %.';
   if (f.scope !== 'site' && !f.targetKeys?.length) {
     return { collections: 'Choisissez au moins une collection.', artworks: 'Choisissez au moins un tableau.', customers: 'Choisissez au moins un client.' }[f.scope];
   }

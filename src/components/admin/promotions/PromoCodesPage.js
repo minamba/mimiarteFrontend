@@ -76,7 +76,7 @@ export const CodeForm = ({ initial, catalog, busy, error, onSave, onCancel }) =>
               <input aria-label="Valeur de la réduction" inputMode="decimal" value={f.value} style={{ maxWidth: '8rem' }}
                 onChange={(e) => set({ value: e.target.value })} placeholder={f.kind === 'percent' ? '10' : '15,00'} />
             </div>
-            <small>{f.kind === 'percent' ? 'Sur chaque tableau concerné (90 % au plus).' : 'Montant réparti sur les tableaux concernés du panier.'} Prix jamais sous 1,00 €.</small>
+            <small>{f.kind === 'percent' ? 'Sur chaque tableau concerné (100 % = tableau offert).' : 'Montant réparti sur les tableaux concernés du panier.'} Le total payé ne descend jamais sous 0 €.</small>
           </div>
           <div className="promo-admin__row">
             <label className="field">
