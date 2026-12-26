@@ -6289,10 +6289,10 @@ button.rv-summary__bar:focus-visible { outline: 2px solid var(--gold-light); out
 .pdp__corner { position: relative; display: block; width: 36px; height: 32px; filter: drop-shadow(1px 2px 1px rgba(53, 32, 13, 0.22)); }
 .pdp__corner::before, .pdp__corner::after { content: ''; position: absolute; inset: 0; background: var(--wood); clip-path: polygon(0 0, 100% 0, 100% 32%, 30% 32%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.33), inset 0 -1px 1px rgba(0, 0, 0, 0.33); }
 .pdp__corner::after { height: 36px; transform: scale(-1, 1) rotate(90deg); filter: brightness(0.91); }
-.pdp__corner--black { --wood: #211e1a; }
-.pdp__corner--wood { --wood: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.03)), #c9995e; }
-.pdp__corner--white { --wood: #fffefa; }
-.pdp__corner--darkwood { --wood: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.03)), #613b26; }
+.pdp__corner--black { --wood: var(--fl-noir); }
+.pdp__corner--wood { --wood: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.03)), var(--fl-chene); }
+.pdp__corner--white { --wood: #f3f0ea; }
+.pdp__corner--darkwood { --wood: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.03)), var(--fl-fonce); }
 .pdp__corner--none { border: 1px dashed #aa9d86; filter: none; }
 .pdp__corner--none::before, .pdp__corner--none::after { display: none; }
 .pdp__mat { margin-top: 18px; }
