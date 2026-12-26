@@ -1,6 +1,6 @@
 import { FLOAT_FRAME, floatingGeometry, isFloatingFrame } from './printOptions';
 
-// Cadre flottant de la toile (remarque d'Omar du 23/12) : baguette, joint creux sombre, puis la toile, à l'échelle.
+// Cadre flottant de la toile (remarque d'Omar du 23/12) : baguette, joint creux, puis la toile, à l'échelle.
 
 test('seule la toile encadrée, sans passe-partout, a un cadre flottant', () => {
   ['black', 'wood', 'white', 'darkwood'].forEach((tone) => expect(isFloatingFrame('toile', tone)).toBe(true));
@@ -10,10 +10,9 @@ test('seule la toile encadrée, sans passe-partout, a un cadre flottant', () => 
   expect(isFloatingFrame(undefined, 'black')).toBe(false);
 });
 
-test('joint de 5 à 10 mm, baguette visible', () => {
-  expect(FLOAT_FRAME.jointCm).toBeGreaterThanOrEqual(0.5);
-  expect(FLOAT_FRAME.jointCm).toBeLessThanOrEqual(1);
-  expect(FLOAT_FRAME.baguetteCm).toBeGreaterThan(0);
+test('joint de 5 mm (photos Printumo), baguette de 12 mm', () => {
+  expect(FLOAT_FRAME.jointCm).toBe(0.5);
+  expect(FLOAT_FRAME.baguetteCm).toBe(1.2);
 });
 
 const pct = (v) => Number(v.replace('%', '')) / 100;

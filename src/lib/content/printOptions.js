@@ -9,9 +9,9 @@ import { TECHNIQUE_LABEL } from '../i18n/renamed';
 // Teinte du cadre dessiné sur la fiche œuvre, selon nos codes de cadre.
 export const FRAME_TONES = { noir: 'black', chene: 'wood', blanc: 'white', 'chene-fonce': 'darkwood', aucun: 'none' };
 
-// Cadre flottant (toile) : la toile ne touche pas la baguette, un joint creux sombre les sépare.
-// Dessin à l'échelle, en cm réels : face visible de la baguette et largeur du joint (≈ 5-10 mm chez Printumo).
-export const FLOAT_FRAME = { baguetteCm: 1.2, jointCm: 0.7 };
+// Cadre flottant (toile) : la toile ne touche pas la baguette, un joint creux de la couleur du cadre les sépare.
+// Dessin à l'échelle, en cm réels : face visible de la baguette et largeur du joint (≈ 5 mm chez Printumo).
+export const FLOAT_FRAME = { baguetteCm: 1.2, jointCm: 0.5 };
 // Seule la toile encadrée (sans passe-partout) a un cadre flottant ; le papier garde le cadre classique.
 export const isFloatingFrame = (support, tone, mat = false) => support === 'toile' && tone !== 'none' && !mat;
 // Géométrie du cadre flottant pour une toile de w × h cm : proportions du tout, retraits (en % du tout)

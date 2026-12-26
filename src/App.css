@@ -4247,7 +4247,8 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .pdp__frame--darkwood { border: 9px solid #4a3324; border-image: linear-gradient(135deg, #5d4230, #3b281c 50%, #553b2a) 1; }
 .pdp__swatch--white { border: 7px solid #f3f0ea; border-right-width: 3px; border-bottom-width: 3px; box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.12), 0 0 0 1px #e2dccf; }
 .pdp__swatch--darkwood { border: 7px solid #4f3726; border-right-width: 3px; border-bottom-width: 3px; }
-/* Toile en cadre flottant (fiche œuvre) : baguette, joint creux sombre, puis la toile, à l'échelle (FLOAT_FRAME).
+/* Toile en cadre flottant (fiche œuvre) : baguette, joint creux, puis la toile, à l'échelle (FLOAT_FRAME).
+   --fl-gap : fond du joint, de la couleur du cadre dans l'ombre (relevé sur les photos Printumo).
    --jx/--jy : bord intérieur de la baguette, --cx/--cy : bord de la toile, en % du cadre entier. */
 .pdp__frame.is-floating {
   border: 0;
@@ -4259,16 +4260,17 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
   content: '';
   position: absolute;
   inset: var(--jy) var(--jx);
-  background: #0d0b09;
+  background: var(--fl-gap, #121212);
   /* arête intérieure de la baguette éclairée, fond du joint dans l'ombre */
-  box-shadow: 0 0 0 1px var(--fl-lip, rgba(255, 255, 255, 0.1)), inset 1px 2px 4px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 0 1px var(--fl-lip, rgba(255, 255, 255, 0.1)), inset 1px 2px 4px var(--fl-gap-ombre, rgba(0, 0, 0, 0.35));
 }
 .pdp__frame.is-floating .pdp__art { inset: var(--cy) var(--cx); z-index: 1; box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.55); }
-.pdp__frame.is-floating.pdp__frame--black { --fl-bag: #17130f; --fl-lip: #2e2822; }
-.pdp__frame.is-floating.pdp__frame--wood { --fl-bag: linear-gradient(135deg, #d8ad74, #b5844c 50%, #cfa067); --fl-lip: #e3bb86; }
-.pdp__frame.is-floating.pdp__frame--white { --fl-bag: #f3f0ea; --fl-lip: #ffffff;
+.pdp__frame.is-floating.pdp__frame--black { --fl-bag: #17130f; --fl-lip: #2e2822; --fl-gap: #121212; }
+.pdp__frame.is-floating.pdp__frame--wood { --fl-bag: linear-gradient(135deg, #d8ad74, #b5844c 50%, #cfa067); --fl-lip: #e3bb86; --fl-gap: #634a32; }
+.pdp__frame.is-floating.pdp__frame--white { --fl-bag: #f3f0ea; --fl-lip: #ffffff; --fl-gap: #e9e5dd; --fl-gap-ombre: rgba(0, 0, 0, 0.12);
   box-shadow: 14px 22px 30px rgba(50, 35, 20, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08), inset -1px -1px 0 rgba(0, 0, 0, 0.08); }
-.pdp__frame.is-floating.pdp__frame--darkwood { --fl-bag: linear-gradient(135deg, #5d4230, #3b281c 50%, #553b2a); --fl-lip: #6e503a; }
+.pdp__frame.is-floating.pdp__frame--white .pdp__art { box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.25); }
+.pdp__frame.is-floating.pdp__frame--darkwood { --fl-bag: linear-gradient(135deg, #5d4230, #3b281c 50%, #553b2a); --fl-lip: #6e503a; --fl-gap: #2c1b10; }
 .pdp__mat {
   display: flex;
   align-items: flex-start;
@@ -4358,10 +4360,10 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 /* Toile sans cadre : épaisseur du châssis suggérée par une ombre plus marquée */
 .situ__art--photo.situ__art--frame-none { box-shadow: calc(var(--cm) * 0.6cqw) calc(var(--cm) * 0.9cqw) 0 rgba(0, 0, 0, 0.18), calc(var(--cm) * 1.5cqw) calc(var(--cm) * 4cqw) calc(var(--cm) * 7cqw) rgba(0, 0, 0, 0.28); }
 /* Pièce type : toile en cadre flottant. Anneaux dessinés à l'échelle (--fj joint, --fb baguette, en cm) :
-   joint sombre, arête claire de la baguette, baguette, puis les ombres portées du cadre entier. */
+   joint de la couleur du cadre (--fl-gap), arête claire de la baguette, baguette, puis les ombres portées du cadre entier. */
 .situ__art--photo.situ__art--float {
   box-shadow:
-    0 0 0 calc(var(--cm) * var(--fj) * 1cqw) #0d0b09,
+    0 0 0 calc(var(--cm) * var(--fj) * 1cqw) var(--fl-gap, #121212),
     0 0 0 calc(var(--cm) * (var(--fj) + 0.1) * 1cqw) var(--frame-lip, #2e2822),
     0 0 0 calc(var(--cm) * (var(--fj) + var(--fb)) * 1cqw) var(--frame, #1b1714),
     calc(var(--cm) * 1.5cqw) calc(var(--cm) * 4cqw) calc(var(--cm) * 7cqw) calc(var(--cm) * (var(--fj) + var(--fb)) * 1cqw) rgba(0, 0, 0, 0.28),
@@ -4369,9 +4371,10 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 }
 /* La toile, plus avancée que le fond du joint, y projette une ombre légère */
 .situ__art--float .situ__canvas { box-shadow: calc(var(--cm) * 0.15cqw) calc(var(--cm) * 0.25cqw) calc(var(--cm) * 0.35cqw) rgba(0, 0, 0, 0.6); }
-.situ__art--float.situ__art--frame-wood { --frame-lip: #ddb47e; }
-.situ__art--float.situ__art--frame-darkwood { --frame-lip: #6a4c37; }
-.situ__art--float.situ__art--frame-white { --frame-lip: #ffffff; }
+.situ__art--float.situ__art--frame-wood { --frame-lip: #ddb47e; --fl-gap: #634a32; }
+.situ__art--float.situ__art--frame-darkwood { --frame-lip: #6a4c37; --fl-gap: #2c1b10; }
+.situ__art--float.situ__art--frame-white { --frame-lip: #ffffff; --fl-gap: #e9e5dd; }
+.situ__art--float.situ__art--frame-white .situ__canvas { box-shadow: calc(var(--cm) * 0.15cqw) calc(var(--cm) * 0.25cqw) calc(var(--cm) * 0.35cqw) rgba(0, 0, 0, 0.25); }
 
 /* Admin œuvre : fichier d'impression HD */
 .printfile { margin-top: 1.1rem; padding: 0.95rem 1.05rem; border: 1px solid var(--line); border-left: 3px solid #2f7a3e; border-radius: 8px; background: #fbfaf6; }
