@@ -65,16 +65,23 @@ test('choix initial : la favorite livrable, sinon la première livrable, sinon u
   expect(initialShippingChoice(null, ['FR'])).toBe('new');
 });
 
-test('client connecté : la favorite est présélectionnée, l’adresse hors zone est grisée, la commande part avec son id', async () => {
+test('client connecté : facturation d’abord (favorite présélectionnée), livraison identique par défaut, la commande part avec son id', async () => {
   getAddresses.mockResolvedValue({ data: { shipping: [maison, bureau, lisbonne], billing: null, billingSameAsShipping: true } });
   renderCheckout(true);
 
-  const group = await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de livraison' });
+  const group = await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de facturation' });
   await waitFor(() => expect(within(group).getByRole('radio', { name: /^Maison/ })).toBeChecked());
-  await waitFor(() => expect(within(group).getByRole('radio', { name: /^Amis/ })).toBeDisabled());
-  expect(within(group).getByText('Nous ne livrons pas encore dans ce pays.')).toBeInTheDocument();
   expect(screen.queryByLabelText('Adresse')).not.toBeInTheDocument();   // pas de saisie : adresse du carnet
-  expect(screen.getByRole('checkbox', { name: 'Identique à l’adresse de livraison' })).toBeChecked();
+  const same = screen.getByRole('checkbox', { name: 'Identique à l’adresse de facturation' });
+  expect(same).toBeChecked();
+  expect(screen.queryByRole('radiogroup', { name: 'Choisir l’adresse de livraison' })).not.toBeInTheDocument();
+
+  // Livraison à part : l'adresse hors zone y est grisée.
+  fireEvent.click(same);
+  const shipGroup = screen.getByRole('radiogroup', { name: 'Choisir l’adresse de livraison' });
+  await waitFor(() => expect(within(shipGroup).getByRole('radio', { name: /^Amis/ })).toBeDisabled());
+  expect(within(shipGroup).getByText('Nous ne livrons pas encore dans ce pays.')).toBeInTheDocument();
+  fireEvent.click(same);
 
   fireEvent.click(within(group).getByRole('radio', { name: /^Bureau/ }));
   await pay();
@@ -89,16 +96,19 @@ test('client connecté : nouvelle adresse enregistrée dans le carnet et factura
   getAddresses.mockResolvedValue({ data: { shipping: [maison], billing: null, billingSameAsShipping: true } });
   renderCheckout(true);
 
-  fireEvent.click(await screen.findByRole('radio', { name: 'Nouvelle adresse' }));
-  fireEvent.change(screen.getByLabelText('Adresse'), { target: { value: '3 place Flagey' } });
-  fireEvent.change(screen.getByLabelText('Code postal'), { target: { value: '1050' } });
-  fireEvent.change(screen.getByLabelText('Ville'), { target: { value: 'Ixelles' } });
-  await waitFor(() => expect(within(screen.getByLabelText('Pays')).getByRole('option', { name: 'Belgique' })).toBeInTheDocument());
-  fireEvent.change(screen.getByLabelText('Pays'), { target: { value: 'BE' } });
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Enregistrer dans mes adresses' }));
+  await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de facturation' });
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Identique à l’adresse de facturation' }));
+  const shippingBlock = screen.getByRole('group', { name: 'Adresse de livraison' });
+  fireEvent.click(within(shippingBlock).getByRole('radio', { name: 'Nouvelle adresse' }));
+  fireEvent.change(within(shippingBlock).getByLabelText('Adresse'), { target: { value: '3 place Flagey' } });
+  fireEvent.change(within(shippingBlock).getByLabelText('Code postal'), { target: { value: '1050' } });
+  fireEvent.change(within(shippingBlock).getByLabelText('Ville'), { target: { value: 'Ixelles' } });
+  await waitFor(() => expect(within(within(shippingBlock).getByLabelText('Pays')).getByRole('option', { name: 'Belgique' })).toBeInTheDocument());
+  fireEvent.change(within(shippingBlock).getByLabelText('Pays'), { target: { value: 'BE' } });
+  fireEvent.click(within(shippingBlock).getByRole('checkbox', { name: 'Enregistrer dans mes adresses' }));
 
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Identique à l’adresse de livraison' }));
   const billingBlock = screen.getByRole('group', { name: 'Adresse de facturation' });
+  fireEvent.click(within(billingBlock).getByRole('radio', { name: 'Nouvelle adresse' }));
   expect(within(billingBlock).getByLabelText('Nom')).toHaveValue('Essai');   // nom des coordonnées proposé
   // Société et complément repliés au paiement (audit conversion du 23/12/2026) : un clic les ouvre.
   expect(within(billingBlock).queryByLabelText(/Société/)).toBeNull();
@@ -138,7 +148,7 @@ test('invité : saisie de l’adresse, refus d’un code postal français invali
   expect(screen.getByLabelText('Ville')).toHaveAttribute('autocomplete', 'address-level2');
 
   fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
-  expect(await screen.findByText('Adresse de livraison : code postal invalide (5 chiffres en France).')).toBeInTheDocument();
+  expect(await screen.findByText('Adresse de facturation : code postal invalide (5 chiffres en France).')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Payer/ })).toBeDisabled();
   expect(createCheckout).not.toHaveBeenCalled();
 
@@ -219,7 +229,8 @@ test('le bouton « Payer » reste grisé tant que les conditions générales de 
 
 test('paiement : « Société » et « Complément » repliés s’ouvrent d’un clic et partent avec l’adresse', async () => {
   renderCheckout(false);
-  const shippingBlock = screen.getByRole('group', { name: 'Adresse de livraison' });
+  // Invité : l'adresse saisie est dans le bloc facturation (livraison identique par défaut).
+  const shippingBlock = screen.getByRole('group', { name: 'Adresse de facturation' });
   fireEvent.click(within(shippingBlock).getByRole('button', { name: '+ Ajouter une société ou un complément d’adresse' }));
   expect(within(shippingBlock).getByLabelText(/Société/)).toHaveAttribute('autocomplete', 'organization');
   fireEvent.change(within(shippingBlock).getByLabelText(/Complément/), { target: { value: 'Bât. B' } });

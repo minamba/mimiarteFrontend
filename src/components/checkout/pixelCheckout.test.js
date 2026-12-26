@@ -44,7 +44,7 @@ test('begin_checkout : value, slugs du panier et num_items', async () => {
   store.dispatch({ type: ACCOUNT_FETCH_SUCCESS, payload: profile });
   render(<Provider store={store}><MemoryRouter><CheckoutPage /></MemoryRouter></Provider>);
 
-  const group = await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de livraison' });
+  const group = await screen.findByRole('radiogroup', { name: 'Choisir l’adresse de facturation' });
   await waitFor(() => expect(within(group).getByRole('radio', { name: /^Maison/ })).toBeChecked());
   fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
   const button = await screen.findByRole('button', { name: /Payer/ });
