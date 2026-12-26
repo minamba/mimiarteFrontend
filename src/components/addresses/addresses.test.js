@@ -104,7 +104,7 @@ test('carnet : favorite en premier avec son étoile, hors zone signalé, « Déf
   expect(within(cards[0]).queryByRole('button', { name: /Définir comme favorite/ })).not.toBeInTheDocument();
   expect(within(cards[2]).getByText(/Hors de notre zone de livraison/)).toBeInTheDocument();
   // Pas encore d'adresse de facturation : la livraison favorite en tient lieu (ancien réglage), signalé tel quel.
-  expect(screen.getByText('Reprend l’adresse de livraison favorite')).toBeInTheDocument();
+  expect(screen.queryByText('Reprend l’adresse de livraison favorite')).not.toBeInTheDocument();   // la facturation est la référence
 
   fireEvent.click(within(cards[1]).getByRole('button', { name: /Définir comme favorite/ }));
   await waitFor(() => expect(setFavoriteAddress).toHaveBeenCalledWith(2));

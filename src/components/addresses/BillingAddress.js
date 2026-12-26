@@ -15,6 +15,7 @@ import { tk } from '../../lib/i18n/keys';
 // api : { billing({ sameAsShipping, address }) } → renvoie le carnet à jour ; onSaved(carnet, message).
 const BillingAddress = ({
   book, api, onSaved, defaults, title = tk('Adresse de facturation'), titleClassName = 'cdetail__title', titleLevel = 2,
+  compact = false,   // paiement : pas de titre (la légende du bloc le donne), crayon à droite de l'adresse
 }) => {
   const t = useT();
   const [editing, setEditing] = useState(null);   // { form }
@@ -48,22 +49,31 @@ const BillingAddress = ({
     }
   };
 
+  const pencil = (
+    <button type="button" className="iconbtn" title={t('Modifier')} aria-label={t('Modifier l’adresse de facturation')} onClick={open}>
+      <Icon name="pencil" size={17} />
+    </button>
+  );
+  // L'adresse de facturation est LA référence : affichée seule, sans mention de la livraison (ancien réglage « identique
+  // à la livraison favorite » : son adresse est montrée comme adresse de facturation, jusqu'au premier enregistrement).
+  const lines = same
+    ? (favorite ? <AddressLines address={favorite} withPhone={false} />
+      : <p className="muted">{t('Pas encore d’adresse : elle sera demandée à la première commande.')}</p>)
+    : <AddressLines address={book.billing} withPhone={false} />;
+
   return (
     <div className="addr">
-      <div className="addr__top">
-        <Title className={titleClassName}>{t(title)}</Title>
-        <button type="button" className="iconbtn" title={t('Modifier')} aria-label={t('Modifier l’adresse de facturation')} onClick={open}>
-          <Icon name="pencil" size={17} />
-        </button>
-      </div>
-
-      {same ? (
+      {compact ? (
+        <div className="addr__top addr__top--compact"><div>{lines}</div>{pencil}</div>
+      ) : (
         <>
-          {favorite && <p className="addr__same"><span className="tag tag--draft">{t('Reprend l’adresse de livraison favorite')}</span></p>}
-          {favorite ? <AddressLines address={favorite} withPhone={false} />
-            : <p className="muted">{t('Pas encore d’adresse : elle sera demandée à la première commande.')}</p>}
+          <div className="addr__top">
+            <Title className={titleClassName}>{t(title)}</Title>
+            {pencil}
+          </div>
+          {lines}
         </>
-      ) : <AddressLines address={book.billing} withPhone={false} />}
+      )}
 
       <AdminModal
         open={Boolean(editing)}

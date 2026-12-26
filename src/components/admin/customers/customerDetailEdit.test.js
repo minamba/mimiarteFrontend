@@ -66,7 +66,7 @@ test('les cartes ont un crayon accessible, la facturation et le carnet de livrai
   expect(screen.getByRole('button', { name: 'Modifier l’adresse de facturation' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Modifier l’adresse Maison' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Supprimer l’adresse Bureau' })).toBeInTheDocument();
-  expect(screen.getByText('Reprend l’adresse de livraison favorite')).toBeInTheDocument();
+  expect(screen.queryByText('Reprend l’adresse de livraison favorite')).not.toBeInTheDocument();   // la facturation est la référence
 });
 
 test('contact : la fenêtre enregistre prénom, nom et téléphone, puis la fiche est relue avec un message', async () => {

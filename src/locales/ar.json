@@ -739,7 +739,6 @@
   "Réouverture le {date}.": "إعادة الافتتاح في {date}.",
   "Répartition des notes": "توزيع التقييمات",
   "Réponse de Mimiarte": "ردّ Mimiarte",
-  "Reprend l’adresse de livraison favorite": "يستخدم عنوان التوصيل المفضّل",
   "Reprendre": "استئناف",
   "Reprendre la visite guidée": "استئناف الجولة المصحوبة بمرشد",
   "République centrafricaine": "جمهورية أفريقيا الوسطى",
@@ -1150,7 +1149,5 @@
   "Vous avez déjà utilisé ce code promo : il ne sert qu’une fois par personne.": "لقد استخدمت هذا الرمز الترويجي من قبل: لا يمكن استخدامه إلا مرة واحدة لكل شخص.",
   "Vous êtes dans la file d’attente": "أنت في قائمة الانتظار",
   "Vérification du code…": "جارٍ التحقق من الرمز…",
-  "carrousel": "عرض متتابع",
-  "Utiliser une autre adresse pour cette commande": "استخدام عنوان آخر لهذا الطلب",
-  "Utiliser mon adresse de facturation": "استخدام عنوان الفوترة الخاص بي"
+  "carrousel": "عرض متتابع"
 }

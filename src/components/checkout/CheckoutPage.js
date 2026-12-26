@@ -18,7 +18,8 @@ import { countryName } from '../../lib/content/residenceCountries';
 import useSiteMode, { PAYMENT_MAINTENANCE_TEXT, refreshSiteMode } from '../../lib/hooks/useSiteMode';
 import useArtworkNames from '../../lib/hooks/useArtworkNames';
 import { ApproxPrice } from '../common/ApproxPrice';
-import { getAddresses } from '../../lib/api/accountApi';
+import { accountAddressApi, getAddresses } from '../../lib/api/accountApi';
+import BillingAddress from '../addresses/BillingAddress';
 import { closedText, codeDiscount, useCartQuote } from '../cart/CartPage';
 import PromoCodeField, { promoErrorCodeOf } from '../cart/PromoCodeField';
 import { setCartPromoCode } from '../../lib/actions/cartActions';
@@ -71,11 +72,11 @@ const CheckoutPage = () => {
   // Commande refusée 503 PRIX_INDISPONIBLES : « Payer » désactivé jusqu'au prochain devis réussi.
   const [orderIndispo, setOrderIndispo] = useState(false);
 
-  // Adresses (demande de Min's, 26/12/2026) : d'abord la FACTURATION — UNE seule adresse, celle du compte (ou une autre
-  // saisie pour cette commande) —, puis la LIVRAISON, « identique » par défaut ; décochée : choix dans le carnet ou saisie.
+  // Adresses (demande de Min's, 26/12/2026) : d'abord la FACTURATION — UNE seule adresse, celle du compte, modifiable ici
+  // comme dans « Mes adresses » (jamais d'adresse de facturation en plus) —, puis la LIVRAISON, « identique » par défaut ;
+  // décochée : choix dans le carnet des adresses de livraison ou saisie. Invité (ou compte sans adresse) : adresse saisie.
   const [book, setBook] = useState(null);
   // null : pas encore choisi par le client → choix par défaut calculé (favorite livrable), sans course entre chargements.
-  const [chosenBilling, setChosenBilling] = useState(null);
   const [billing, setBilling] = useState(EMPTY_ADDRESS);
   const [saveBilling, setSaveBilling] = useState(false);
   const [shippingSame, setShippingSame] = useState(true);
@@ -117,7 +118,7 @@ const CheckoutPage = () => {
   // L'adresse de facturation du compte : la sienne si elle est à part, sinon l'adresse de livraison favorite.
   const favorite = carnet.find((a) => a.isDefault) ?? carnet[0] ?? null;
   const accountBilling = book ? (book.billingSameAsShipping ? favorite : book.billing) : null;
-  const billingChoice = chosenBilling ?? (accountBilling ? ACCOUNT : NEW);
+  const billingChoice = accountBilling ? ACCOUNT : NEW;
   const shippingChoice = chosenShipping ?? initialShippingChoice(book, allowed);
   const billingCountry = billingChoice === NEW ? billing.country : accountBilling?.country;
   // Pays de livraison : celui de la facturation tant que « identique » est coché.
@@ -138,7 +139,7 @@ const CheckoutPage = () => {
     && (!form.firstName.trim() || !form.lastName.trim() || !form.phone.trim() || !account.profile?.country);
   // Le client tape une adresse : ce choix est gardé, même si le carnet arrive ensuite.
   const typeShipping = (value) => { setChosenShipping(NEW); setShipping(value); };
-  const typeBilling = (value) => { setChosenBilling(NEW); setBilling(value); };
+  const typeBilling = setBilling;
   const contactName = { firstName: form.firstName, lastName: form.lastName };
   // Frais calculés par le serveur pour le pays choisi (tarifs par pays et format de l'admin « Livraison ») ;
   // à défaut (réponse ancienne), miroir des zones.
@@ -299,22 +300,15 @@ const CheckoutPage = () => {
 
           <fieldset className="checkout__block">
             <legend>{t('Adresse de facturation')}</legend>
-            {billingChoice === ACCOUNT && accountBilling && (
-              <div className="checkout__field--full addr__billing">
-                <p className="addr__oneline">{oneLine({ ...accountBilling, label: null }, t)}</p>
-                <button type="button" className="addr__switch" onClick={() => {
-                  setChosenBilling(NEW);
-                  setBilling((b) => (b.lastName ? b : { ...b, ...contactName }));   // nom des coordonnées proposé
-                }}>{t('Utiliser une autre adresse pour cette commande')}</button>
+            {billingChoice === ACCOUNT && (
+              <div className="checkout__field--full">
+                {/* Le même bloc que « Mes adresses » : crayon → modification de L'adresse de facturation du compte. */}
+                <BillingAddress book={book} api={accountAddressApi} onSaved={(data) => data && setBook(data)}
+                  defaults={contactName} compact />
               </div>
             )}
             {billingChoice === NEW && (
               <>
-                {accountBilling && (
-                  <button type="button" className="addr__switch checkout__field--full" onClick={() => setChosenBilling(ACCOUNT)}>
-                    {t('Utiliser mon adresse de facturation')}
-                  </button>
-                )}
                 {/* Adresse aussi utilisée pour la livraison : seulement les pays livrés. */}
                 <AddressForm variant="checkout" value={billing} onChange={typeBilling} withPhone={false} collapseOptional
                   countries={shippingSame ? countries : undefined} withName={!shippingSame} />

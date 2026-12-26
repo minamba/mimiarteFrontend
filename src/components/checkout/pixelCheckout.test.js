@@ -13,7 +13,7 @@ import { trackEvent } from '../../lib/analytics/tracker';
 // begin_checkout : le suivi central reçoit les identifiants des œuvres du panier et le nombre d'articles
 // (InitiateCheckout du pixel Meta), en plus du montant. Rien d'autre (ni e-mail, ni nom, ni adresse).
 jest.mock('../../lib/api/orderApi', () => ({ ...jest.requireActual('../../lib/api/orderApi'), quoteCart: jest.fn(), createCheckout: jest.fn() }));
-jest.mock('../../lib/api/accountApi', () => ({ getAddresses: jest.fn() }));
+jest.mock('../../lib/api/accountApi', () => ({ getAddresses: jest.fn(), accountAddressApi: { billing: jest.fn() } }));
 jest.mock('../../lib/api/siteModeApi', () => ({ getSiteMode: () => Promise.resolve({ data: { mode: 'ouvert', canBuy: true } }) }));
 jest.mock('../../lib/analytics/tracker', () => ({ trackEvent: jest.fn() }));
 
@@ -44,7 +44,7 @@ test('begin_checkout : value, slugs du panier et num_items', async () => {
   store.dispatch({ type: ACCOUNT_FETCH_SUCCESS, payload: profile });
   render(<Provider store={store}><MemoryRouter><CheckoutPage /></MemoryRouter></Provider>);
 
-  await screen.findByRole('button', { name: 'Utiliser une autre adresse pour cette commande' });
+  await screen.findByRole('button', { name: 'Modifier l’adresse de facturation' });
   fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte les/ }));
   const button = await screen.findByRole('button', { name: /Payer/ });
   await waitFor(() => expect(button).toBeEnabled());

@@ -739,7 +739,6 @@
   "Réouverture le {date}.": "Wiedereröffnung am {date}.",
   "Répartition des notes": "Verteilung der Bewertungen",
   "Réponse de Mimiarte": "Antwort von Mimiarte",
-  "Reprend l’adresse de livraison favorite": "Übernimmt die bevorzugte Lieferadresse",
   "Reprendre": "Fortsetzen",
   "Reprendre la visite guidée": "Geführten Rundgang fortsetzen",
   "République centrafricaine": "Zentralafrikanische Republik",
@@ -1150,7 +1149,5 @@
   "Vous avez déjà utilisé ce code promo : il ne sert qu’une fois par personne.": "Sie haben diesen Gutscheincode bereits eingelöst: Er gilt nur einmal pro Person.",
   "Vous êtes dans la file d’attente": "Sie sind in der Warteschlange",
   "Vérification du code…": "Code wird geprüft…",
-  "carrousel": "Karussell",
-  "Utiliser une autre adresse pour cette commande": "Eine andere Adresse für diese Bestellung verwenden",
-  "Utiliser mon adresse de facturation": "Meine Rechnungsadresse verwenden"
+  "carrousel": "Karussell"
 }

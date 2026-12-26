@@ -739,7 +739,6 @@
   "Réouverture le {date}.": "将于 {date} 重新开放。",
   "Répartition des notes": "评分分布",
   "Réponse de Mimiarte": "Mimiarte 的回复",
-  "Reprend l’adresse de livraison favorite": "沿用首选收货地址",
   "Reprendre": "继续",
   "Reprendre la visite guidée": "继续导览",
   "République centrafricaine": "中非共和国",
@@ -1150,7 +1149,5 @@
   "Vous avez déjà utilisé ce code promo : il ne sert qu’une fois par personne.": "您已使用过该优惠码：每人仅限使用一次。",
   "Vous êtes dans la file d’attente": "您正在排队",
   "Vérification du code…": "正在验证优惠码…",
-  "carrousel": "轮播",
-  "Utiliser une autre adresse pour cette commande": "此订单使用其他地址",
-  "Utiliser mon adresse de facturation": "使用我的账单地址"
+  "carrousel": "轮播"
 }

@@ -739,7 +739,6 @@
   "Réouverture le {date}.": "Reopening on {date}.",
   "Répartition des notes": "Rating breakdown",
   "Réponse de Mimiarte": "Mimiarte’s reply",
-  "Reprend l’adresse de livraison favorite": "Uses your favourite delivery address",
   "Reprendre": "Resume",
   "Reprendre la visite guidée": "Resume the guided tour",
   "République centrafricaine": "Central African Republic",
@@ -1150,7 +1149,5 @@
   "Vous avez déjà utilisé ce code promo : il ne sert qu’une fois par personne.": "You have already used this promo code: it can only be used once per person.",
   "Vous êtes dans la file d’attente": "You are in the queue",
   "Vérification du code…": "Checking the code…",
-  "carrousel": "carousel",
-  "Utiliser une autre adresse pour cette commande": "Use another address for this order",
-  "Utiliser mon adresse de facturation": "Use my billing address"
+  "carrousel": "carousel"
 }
