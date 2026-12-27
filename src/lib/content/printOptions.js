@@ -57,11 +57,16 @@ export const sizeLabel = (size, locale) => (size ? `${num(size.widthCm, locale)}
 export const findPrice = (offer, sel) => offer?.prices?.find((p) => p.support === sel.support && p.size === sel.size
   && p.frame === sel.frame && (p.mat ?? null) === (sel.mat ?? null))?.price ?? null;
 
-// Choix par défaut : la version de base (celle qui porte le prix de l'œuvre).
+// Choix par défaut : la combinaison la moins chère de l'offre, celle du prix « À partir de » des cartes.
+// À prix égal : la première dans l'ordre des supports, puis des formats, puis des cadres de l'offre.
 export const defaultSelection = (offer) => {
-  const ref = offer?.reference;
-  if (ref) return { support: ref.support, size: ref.size, frame: ref.frame, mat: ref.mat ?? null };
-  const s = offer?.supports?.[0];
+  const supports = offer?.supports ?? [];
+  const prices = offer?.prices ?? [];
+  const sold = supports.flatMap((s) => s.sizes.flatMap((z) => s.frames.flatMap((f) => prices.filter(
+    (p) => p.support === s.code && p.size === z.code && p.frame === f.code))));
+  const best = sold.reduce((min, p) => (min && min.price <= p.price ? min : p), null);
+  if (best) return { support: best.support, size: best.size, frame: best.frame, mat: best.mat ?? null };
+  const s = supports[0];
   return s ? { support: s.code, size: s.sizes[0]?.code, frame: s.frames[0]?.code, mat: null } : null;
 };
 

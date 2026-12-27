@@ -79,7 +79,7 @@ const renderPage = (slug = 'confluence') => {
   const store = createStore((s = state, a) => { if (a.type === 'CART_ADD') actions.push(a); return s; });
   return render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[`/artworks/${slug}`]}><Routes><Route path="/artworks/:slug" element={<ArtworkPage />} /></Routes></MemoryRouter>
+      <MemoryRouter initialEntries={[`/artworks/${slug}?support=papier&size=30x40&frame=noir`]}><Routes><Route path="/artworks/:slug" element={<ArtworkPage />} /></Routes></MemoryRouter>
     </Provider>,
   );
 };
