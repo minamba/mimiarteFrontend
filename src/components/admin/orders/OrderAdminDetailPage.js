@@ -313,15 +313,16 @@ const OrderAdminDetailPage = () => {
           </div>
           <div className="oadmin__simulate">
             <label className="switch">
-              <input type="checkbox" role="switch" checked={Boolean(o.autoUpdateLocked)} disabled={busy === 'lock'}
-                onChange={(e) => run('lock', () => setOrderAutoUpdate(o.id, e.target.checked),
-                  e.target.checked ? 'Mise à jour automatique bloquée.' : 'Mise à jour automatique réactivée.')} />
+              {/* Allumé = automatique (fabricant et transporteur font avancer la commande) ; éteint = gérée à la main. */}
+              <input type="checkbox" role="switch" checked={!o.autoUpdateLocked} disabled={busy === 'lock'}
+                onChange={(e) => run('lock', () => setOrderAutoUpdate(o.id, !e.target.checked),
+                  e.target.checked ? 'Mise à jour automatique réactivée.' : 'Mise à jour automatique bloquée.')} />
               <span className="switch__track" aria-hidden="true" />
               <span className="switch__text">
-                <strong>{o.autoUpdateLocked ? 'Gérée à la main' : 'Mise à jour automatique'}</strong>
+                <strong>Mise à jour automatique</strong>
                 <small>{o.autoUpdateLocked
-                  ? 'Ni le fabricant ni le transporteur ne changent plus le statut de cette commande.'
-                  : 'Le fabricant et le transporteur font avancer la commande. Activez pour la gérer vous-même.'}</small>
+                  ? 'Désactivée : gérée à la main, ni le fabricant ni le transporteur ne changent plus le statut. Activez pour les laisser faire.'
+                  : 'Activée : le fabricant et le transporteur font avancer la commande. Désactivez pour la gérer vous-même.'}</small>
               </span>
             </label>
           </div>
