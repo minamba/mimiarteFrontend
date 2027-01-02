@@ -1,5 +1,6 @@
 import { findRoute, nearestReachable, refineRoute, densify } from './navGraph';
 import { segmentClearance } from './solids';
+import { FREE, isWalking, slideStep } from './freeWalk';
 import { planMotion, sampleMotion, pointAt, WALK } from './motion';
 
 // Contrôleur UNIQUE de la caméra (classe pure, sans React ni three : testable image par image).
@@ -73,6 +74,7 @@ export class NavController {
     if (target.view === undefined) throw new Error('NavController : cible sans vue');
     this.target = target;
     this.mouseLook = false;
+    this.free = null;
     this.position = target.position.slice();
     const a = anglesOf(target.position, target.lookAt);
     this.yaw = a.yaw; this.pitch = a.pitch; this.fov = target.fov ?? this.fov;
@@ -101,6 +103,7 @@ export class NavController {
     }
     const smooth = route.prefix ? this.joinPrefix(route) : this.graph ? refineRoute(route.points, this.graph, route.ids) : { points: densify(route.points), nodes: [0], smoothed: false };
     this.mouseLook = false;
+    this.free = null;
     this.routes += 1;
     this.target = target;
     this.route = { ...route, smoothed: smooth.smoothed, points: smooth.points };
@@ -143,6 +146,46 @@ export class NavController {
     const tail = refineRoute(route.rest.points, this.graph, route.rest.ids);
     const points = [...route.prefix, ...tail.points.slice(1)];
     return { points, nodes: [0, ...tail.nodes.map((k) => k + route.prefix.length - 1)], smoothed: tail.smoothed, joined: true };
+  }
+
+  // ------------------------------------------------------------ marche libre (clavier)
+
+  /**
+   * Touches de marche (walkInput) ; eyeHeight et zone : réglages du décor. Le premier pas reprend la main sur un trajet
+   * en cours. Le visiteur n'est alors plus « devant une œuvre » : la même œuvre redevient une destination.
+   */
+  walkFree(input, { eyeHeight = null, zone = null } = {}) {
+    if (!this.position || !this.graph) return false;
+    this.walkKeys = input;
+    this.walkSetup = { eyeHeight, zone };
+    if (!isWalking(input)) return Boolean(this.free);
+    if (!this.free) {
+      this.free = { vx: 0, vz: 0, turn: 0 };
+      this.dragStart('mouse');   // le regard courant devient le regard de base, plus aucun recentrage
+      this.dragging = false;
+      this.motion = null; this.speed = 0; this.state = 'arret'; this.hold = 0;
+      this.pendingArrival = null; this.arrivedView = undefined;
+    }
+    return true;
+  }
+
+  stepFree(dt) {
+    const k = 1 - Math.exp(-FREE.response * dt);
+    const { forward = 0, side = 0, turn = 0, run = false } = this.walkKeys ?? {};
+    const f = this.free;
+    f.turn += (turn * FREE.turn - f.turn) * k;
+    this.yaw = wrap(this.yaw + f.turn * dt);
+    const speed = (FREE.speed * (run ? FREE.runFactor : 1)) / Math.max(1, Math.hypot(forward, side));
+    const sin = Math.sin(this.yaw); const cos = Math.cos(this.yaw);
+    f.vx += ((-sin * forward + cos * side) * speed - f.vx) * k;
+    f.vz += ((-cos * forward - sin * side) * speed - f.vz) * k;
+    const from = [this.position[0], this.position[2]];
+    const to = slideStep(this.graph, from, [f.vx * dt, f.vz * dt], this.walkSetup.zone);
+    const eye = this.walkSetup.eyeHeight ?? this.position[1];
+    this.position = [to[0], this.position[1] + (eye - this.position[1]) * Math.min(1, 4 * dt), to[1]];
+    const d = directionOf(this.yaw, this.pitch);
+    this.target = { view: 'libre', position: this.position, lookAt: this.position.map((v, i) => v + d[i]), fov: this.fov };
+    if (!isWalking(this.walkKeys) && Math.hypot(f.vx, f.vz) < 0.01 && Math.abs(f.turn) < 0.005) this.free = null;
   }
 
   // ------------------------------------------------------------ regard libre (souris, doigt)
@@ -250,6 +293,7 @@ export class NavController {
   update(dt) {
     if (!this.position || !this.target) return null;
     const L = this.look;
+    if (this.free) for (let left = dt; left > 1e-9 && this.free; left -= 1 / 60) this.stepFree(Math.min(left, 1 / 60));
     let arrived;
     const final = anglesOf(this.target.position, this.target.lookAt);
     const n = Math.max(1, Math.ceil(dt / L.step - 1e-9)); const h = dt / n;
@@ -303,7 +347,7 @@ export class NavController {
       position: this.position.slice(), yaw, pitch, fov: this.fov, direction: directionOf(yaw, pitch),
       arrived, moving: this.state === 'marche',
       progress: this.state === 'marche' && this.motion ? Math.min(1, this.time / Math.max(this.motion.duration, 1e-6)) : 1,
-      busy: this.state === 'marche' || this.pendingArrival !== null || (this.dragging && !this.mouseLook)
+      busy: Boolean(this.free) || this.state === 'marche' || this.pendingArrival !== null || (this.dragging && !this.mouseLook)
         || Math.abs(this.offset.yaw - this.offsetGoal.yaw) > 1e-4 || Math.abs(this.offset.pitch - this.offsetGoal.pitch) > 1e-4
         || (!this.dragging && this.sinceGesture < L.recenterAfter + 0.05 && (this.offset.yaw !== 0 || this.offset.pitch !== 0)),
     };

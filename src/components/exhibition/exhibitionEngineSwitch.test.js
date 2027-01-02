@@ -32,9 +32,9 @@ jest.mock('../ZoomViewer', () => () => null);
 const COLLECTIONS = [{ id: 9, slug: 'abstrait', name: 'Abstrait' }];
 const state = { collection: { items: COLLECTIONS, loaded: true }, artwork: { items: [], loaded: true } };
 
-const renderPage = () => render(
+const renderPage = (visite = '?visite=libre') => render(
   <Provider store={createStore((s = state) => s)}>
-    <MemoryRouter initialEntries={['/expositions/abstrait?visite=libre']}>
+    <MemoryRouter initialEntries={[`/expositions/abstrait${visite}`]}>
       <Routes><Route path="/expositions/:slug" element={<ExhibitionPage />} /></Routes>
     </MemoryRouter>
   </Provider>,
@@ -84,6 +84,25 @@ test('200 mais une seule œuvre → ancienne salle (pas de salle 3D à une œuvr
   renderPage();
   expect(await screen.findByTestId('ancienne-salle')).toBeInTheDocument();
   expect(screen.queryByTestId('moteur')).toBeNull();
+});
+
+describe('salle 3D par défaut', () => {
+  const { matchMedia } = window;
+  const pointer = (coarse) => { window.matchMedia = (query) => ({ matches: coarse && /coarse/.test(query), addEventListener() {}, removeEventListener() {} }); };
+  afterEach(() => { window.matchMedia = matchMedia; });
+
+  test.each([
+    ['ordinateur', false, '', 'moteur'],
+    ['ordinateur, ?visite=photo', false, '?visite=photo', 'photos'],
+    ['téléphone', true, '', 'photos'],
+    ['téléphone, ?visite=realiste', true, '?visite=realiste', 'moteur'],
+  ])('%s', async (_, coarse, visite, room) => {
+    pointer(coarse);
+    getCollectionExhibition.mockReturnValue(ok(published(6)));
+    renderPage(visite);
+    expect(await screen.findByText(/6 œuvres/)).toBeInTheDocument();
+    expect(Boolean(screen.queryByTestId('moteur'))).toBe(room === 'moteur');
+  });
 });
 
 test('réponse attendue → ni ancienne salle ni moteur, seulement l’ouverture de la salle', async () => {

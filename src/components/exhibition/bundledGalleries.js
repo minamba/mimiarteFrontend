@@ -1,5 +1,15 @@
 // JSON-only imports can use a bundled building until the curator supplies a GLB.
 const buildings = new Map([
+  ['EXPO-DCA-01', {
+    url: (process.env.PUBLIC_URL || '') + '/exhibitions/du-crepuscule-a-l-aube/du-crepuscule-a-l-aube.glb',
+    bytes: 2790200,
+    sha256: '230abe13aae8cd7ded6764e6f7ad157b53cedc25e450a955f71e6219a4439678',
+  }],
+  ['EXPO-GDL-01', {
+    url: (process.env.PUBLIC_URL || '') + '/exhibitions/les-grottes-de-lumiere/les-grottes-de-lumiere.glb',
+    bytes: 138824,
+    sha256: '59e4d19785be6b9ff3d7a7018138ec7eed5c262f6e0955b13d428320efcb2641',
+  }],
   ['EXPO-JPN-01', {
     url: (process.env.PUBLIC_URL || '') + '/exhibitions/la-feuille-retournee/la-feuille-retournee.glb',
     bytes: 126380,

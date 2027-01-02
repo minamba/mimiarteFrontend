@@ -104,6 +104,13 @@ html:has(.expo), body:has(.expo) {
   .expo .expo__side { grid-column:1 / -1; justify-self:center; }
 }
 
+/* Grand écran : au-delà d'une dizaine d'œuvres, la bande défile au lieu de passer sous « Visite guidée ». */
+@media (min-width: 1101px) {
+  .expo .expo__nav .expo__thumbs {
+    max-width:calc(100vw - 2 * (var(--gutter) + 320px) - 120px); overflow-x:auto; scrollbar-width:none; padding-block:5px;
+  }
+}
+
 /* =====================================================================
    TÉLÉPHONE EN PORTRAIT — maquette du 21/12/2026 : œuvre zoomée, flèches sur les côtés à mi-hauteur, cartel compact
    (titre · n / total · ⓘ · loupe ; Acheter + Chez moi ; Toutes les œuvres | Visite guidée), sans bandeau de vignettes.

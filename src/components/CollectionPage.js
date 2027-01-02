@@ -208,9 +208,9 @@ const CollectionPage = () => {
           )}
           <div className="chero__actions">
             {count > 0 && (
-              <a href="#oeuvres" className="cbtn cbtn--light" onClick={(e) => { e.preventDefault(); goTo(0); }}>{t('Découvrir la collection')}</a>
+              <a href="#oeuvres" className="cbtn cbtn--ghost" onClick={(e) => { e.preventDefault(); goTo(0); }}>{t('Découvrir la collection')}</a>
             )}
-            <Link to={`/expositions/${ex.slug}`} className="cbtn cbtn--ghost"><Icon name="cube" size={18} /> {t('Entrer dans l’exposition')}</Link>
+            <Link to={`/expositions/${ex.slug}`} className="cbtn cbtn--expo"><Icon name="cube" size={20} /> {t('Entrer dans l’exposition')}</Link>
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import { settleView } from '../collision';
  * l'arrivée par elle). Point de vue calculé (sans caméra nommée) recalé par les collisions du décor GLB.
  */
 export const viewTarget = (view, config, layout, collider = null) => {
+  if (view === 'libre') return null;   // marche au clavier : le visiteur est où il veut, aucune destination
   const raw = cameraForView(view, config, layout);
   if (!raw) return null;
   const t = collider && raw.computed

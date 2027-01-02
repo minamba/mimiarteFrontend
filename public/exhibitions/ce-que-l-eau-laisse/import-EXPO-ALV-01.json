@@ -1,0 +1,1830 @@
+{
+  "exhibitionId": "EXPO-ALV-01",
+  "collectionId": {
+    "internalRef": "alluvions",
+    "siteCollectionId": 8,
+    "mode": "exposition dédiée de la collection alluvions"
+  },
+  "version": "0.2.0-blockout+glb-v7",
+  "title": {
+    "fr": "Ce que l'eau laisse",
+    "en": "What the water leaves"
+  },
+  "artisticConcept": {
+    "name": "Le Lit du fleuve",
+    "family": "hybride",
+    "baseArchitecture": "base minerale (cahier des charges, p. 3 et 9)",
+    "idea": "Un batiment en Y, comme une confluence. Murs en pise stratifie ; une laisse de crue court dans la matiere et descend au fil de la visite, de 4,20 m (Crues) a 0,35 m (Laisses) : on traverse le temps de la decrue.",
+    "signatureMoves": [
+      "plan en Y = confluence",
+      "laisse qui descend au fil du parcours",
+      "deux terres (grise et ocre) qui se rencontrent sur le bec de Confluence",
+      "Y de lumiere au sol du hall",
+      "bras mort en cul-de-sac pour Bras mort",
+      "bandeau vitre au ras du sol sur une plaine seche"
+    ]
+  },
+  "coordinateSystem": {
+    "software": "Blender",
+    "unit": "m",
+    "up": "Z",
+    "x": "largeur (est positif)",
+    "y": "profondeur (nord positif)",
+    "origin": "centre du hall de la Confluence, sol fini (z = 0)",
+    "rotationUnit": "deg",
+    "rotationConvention": "rotZ = angle dont tourne l'axe +Y local (face avant des toiles), sens trigonometrique ; 0 = regarde le nord, 180 = regarde le sud",
+    "gltfConversion": "export glTF Y-up standard de Blender (+Y up), a verifier sur un cube temoin avant tout",
+    "northNote": "nord conventionnel du monde virtuel ; le soleil est place au nord du plan"
+  },
+  "dimensions": {
+    "overall_m": {
+      "xMin": -16.0,
+      "xMax": 18.5,
+      "yMin": -16.6,
+      "yMax": 22.6
+    },
+    "interiorArea_m2_approx": 505,
+    "patioArea_m2_approx": 89,
+    "rooms": 6,
+    "artworks": 8,
+    "visitDuration_min": "6 a 9 (guidee), 10 a 15 (libre)",
+    "wallThickness_m": 0.6,
+    "evolution": "le Y accepte un 3e bras au nord de la Plaine pour une extension (10 a 12 oeuvres)"
+  },
+  "rooms": [
+    {
+      "id": "R0_SEUIL",
+      "name": "Le Seuil",
+      "type": "couloir de compression",
+      "footprint_m": {
+        "xMin": -1.5,
+        "xMax": 1.5,
+        "yMin": -16.0,
+        "yMax": -6.0
+      },
+      "length_m": 10.0,
+      "width_m": 3.0,
+      "ceilingHeight_m": 3.2,
+      "laisseHeight_m": 2.4,
+      "artworks": []
+    },
+    {
+      "id": "R1_HALL",
+      "name": "Hall de la Confluence",
+      "type": "salle ovale tronquee",
+      "geometry": "ellipse centre (0,0), demi-axes 7,6 (X) et 6,0 (Y), coupee au nord par la face du bec (y = 5,5) et ouverte au NO et au NE sur les galeries",
+      "ceilingHeight_m": 7.2,
+      "laisseHeight_m": {
+        "haute": 4.2,
+        "basse": 0.35
+      },
+      "artworks": [
+        "ALV-002"
+      ]
+    },
+    {
+      "id": "R2_CRUES",
+      "name": "Galerie des Crues",
+      "type": "bras ouest, axe a -30 deg du nord",
+      "axisStart_m": [
+        -5.0,
+        4.0
+      ],
+      "axisDirection": [
+        -0.5,
+        0.866
+      ],
+      "axisLength_m": 13.86,
+      "width_m": 6.0,
+      "ceilingHeight_m": 5.4,
+      "laisseHeight_m": 4.2,
+      "innerWall_m": [
+        [
+          -2.402,
+          5.5
+        ],
+        [
+          -8.462,
+          15.996
+        ]
+      ],
+      "outerWall_m": [
+        [
+          -7.598,
+          2.5
+        ],
+        [
+          -15.393,
+          16.001
+        ]
+      ],
+      "artworks": [
+        "ALV-001",
+        "ALV-004"
+      ]
+    },
+    {
+      "id": "R3_PLAINE",
+      "name": "La Plaine",
+      "type": "galerie transversale",
+      "footprint_m": {
+        "xMin": -15.4,
+        "xMax": 15.4,
+        "yMin": 16.0,
+        "yMax": 22.0
+      },
+      "length_m": 30.8,
+      "width_m": 6.0,
+      "ceilingHeight_m": 4.6,
+      "laisseHeight_m": {
+        "x=-15.4": 4.2,
+        "x=15.4": 1.1,
+        "profil": "descente continue, irreguliere +/- 6 cm"
+      },
+      "artworks": [
+        "ALV-003",
+        "ALV-007"
+      ]
+    },
+    {
+      "id": "R4_LAISSES",
+      "name": "Galerie des Laisses",
+      "type": "bras est, axe a +30 deg du nord",
+      "axisStart_m": [
+        5.0,
+        4.0
+      ],
+      "axisDirection": [
+        0.5,
+        0.866
+      ],
+      "axisLength_m": 13.86,
+      "width_m": 6.0,
+      "ceilingHeight_m": 4.2,
+      "laisseHeight_m": {
+        "cote Plaine": 1.1,
+        "cote Hall": 0.35
+      },
+      "innerWall_m": [
+        [
+          2.402,
+          5.5
+        ],
+        [
+          8.462,
+          15.996
+        ]
+      ],
+      "outerWall_m": [
+        [
+          7.598,
+          2.5
+        ],
+        [
+          15.393,
+          16.001
+        ]
+      ],
+      "artworks": [
+        "ALV-005",
+        "ALV-008"
+      ]
+    },
+    {
+      "id": "R5_BRAS_MORT",
+      "name": "Le Bras mort",
+      "type": "alcove en croissant, cul-de-sac",
+      "geometry": "cercle de rayon 2,8 m centre (15.082, 6.262), relie au mur est des Laisses (t = 7 m) par un col de 1,8 m de long, 2,4 m de large, 3,0 m de haut",
+      "ceilingHeight_m": 3.6,
+      "laisseHeight_m": 0.6,
+      "artworks": [
+        "ALV-006"
+      ]
+    },
+    {
+      "id": "Z_PATIO",
+      "name": "Le Lit sec (patio, non accessible)",
+      "type": "patio a ciel ouvert entre les deux bras",
+      "geometry": "trapeze (-2,40 ; 5,5) / (2,40 ; 5,5) / (8,46 ; 16,0) / (-8,46 ; 16,0) moins les murs et le massif plein du bec (Y 5,5 -> 7,0) ; ciel ouvert, vu par les fentes basses",
+      "artworks": []
+    }
+  ],
+  "architecture": [
+    {
+      "id": "WALL_BEC_FACE",
+      "type": "face du bec (mur de la signature)",
+      "function": "support de Confluence",
+      "geometry": "plan vertical",
+      "position_m": {
+        "x": 0,
+        "y": 5.5,
+        "z": 0,
+        "origin": "milieu du pied de mur"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 180
+      },
+      "dimensions_m": {
+        "width": 4.8,
+        "height": 7.2,
+        "thickness": "massif (bec plein)"
+      },
+      "material": "MAT_PISE_BEC",
+      "inset": "MAT_CIMAISE_CHAUX, zone lissee organique 2,8 x 3,2 m centree sur l'oeuvre",
+      "priority": "A",
+      "flexibility": 1
+    },
+    {
+      "id": "WALL_CRUES_OUT",
+      "type": "falaise de strates",
+      "function": "mur rase par la lumiere, sans oeuvre",
+      "points_m": [
+        [
+          -7.598,
+          2.5
+        ],
+        [
+          -15.393,
+          16.001
+        ]
+      ],
+      "height_m": 5.4,
+      "thickness_m": 0.6,
+      "material": "MAT_PISE_CRUES",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_CRUES_IN",
+      "type": "mur d'accrochage",
+      "points_m": [
+        [
+          -2.402,
+          5.5
+        ],
+        [
+          -8.462,
+          15.996
+        ]
+      ],
+      "height_m": 5.4,
+      "thickness_m": 0.6,
+      "material": "MAT_PISE_CRUES",
+      "insets": "cimaises lissees ALV-001, ALV-004",
+      "openings": [
+        {
+          "id": "SLOT_PATIO_W",
+          "type": "fente basse vitree sur le patio",
+          "alongAxis_m": [
+            1.5,
+            2.9
+          ],
+          "z_m": [
+            0.0,
+            0.55
+          ],
+          "note": "entre l'entree et ALV-001 ; vitrage sans montant visible"
+        }
+      ],
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_LAISSES_OUT",
+      "type": "falaise de strates",
+      "points_m": [
+        [
+          7.598,
+          2.5
+        ],
+        [
+          15.393,
+          16.001
+        ]
+      ],
+      "height_m": 4.2,
+      "thickness_m": 0.6,
+      "material": "MAT_PISE_LAISSES",
+      "openings": [
+        {
+          "id": "OPEN_BRAS_MORT",
+          "alongAxis_m": [
+            5.8,
+            8.2
+          ],
+          "z_m": [
+            0,
+            3.0
+          ],
+          "note": "bouche du bras mort, aretes erodees (rayon 4 a 12 cm irregulier)"
+        }
+      ],
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_LAISSES_IN",
+      "type": "mur d'accrochage",
+      "points_m": [
+        [
+          2.402,
+          5.5
+        ],
+        [
+          8.462,
+          15.996
+        ]
+      ],
+      "height_m": 4.2,
+      "thickness_m": 0.6,
+      "material": "MAT_PISE_LAISSES",
+      "insets": "cimaises lissees ALV-005, ALV-008",
+      "openings": [
+        {
+          "id": "SLOT_PATIO_E",
+          "alongAxis_m": [
+            6.5,
+            8.5
+          ],
+          "z_m": [
+            0.0,
+            0.45
+          ]
+        }
+      ],
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_PLAINE_N",
+      "type": "mur nord de la Plaine",
+      "points_m": [
+        [
+          -15.4,
+          22.0
+        ],
+        [
+          15.4,
+          22.0
+        ]
+      ],
+      "height_m": 4.6,
+      "thickness_m": 0.6,
+      "material": "MAT_PISE_GRADIENT (Crues a l'ouest vers Laisses a l'est)",
+      "openings": [
+        {
+          "id": "WIN_PLAINE",
+          "type": "bandeau vitre horizontal sans montant",
+          "x_m": [
+            -9.0,
+            9.0
+          ],
+          "z_m": [
+            0.0,
+            0.9
+          ],
+          "view": "plaine seche exterieure, horizon tres bas"
+        }
+      ],
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_PLAINE_S",
+      "type": "mur sud de la Plaine (cote patio)",
+      "points_m": [
+        [
+          -8.46,
+          16.0
+        ],
+        [
+          8.46,
+          16.0
+        ]
+      ],
+      "height_m": 4.6,
+      "thickness_m": 0.6,
+      "material": "MAT_PISE_GRADIENT",
+      "insets": "cimaises lissees ALV-003, ALV-007",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "WALL_SEUIL",
+      "type": "couloir d'entree (2 murs)",
+      "x_m": [
+        -1.5,
+        1.5
+      ],
+      "y_m": [
+        -16.0,
+        -6.0
+      ],
+      "height_m": 3.2,
+      "thickness_m": 0.6,
+      "material": "MAT_PISE_BEC",
+      "openings": [
+        {
+          "id": "DOOR_ENTREE",
+          "position_m": {
+            "x": 0,
+            "y": -16.0
+          },
+          "width_m": 2.2,
+          "height_m": 2.9
+        }
+      ],
+      "priority": "B",
+      "flexibility": 2
+    },
+    {
+      "id": "CEIL_HALL_Y",
+      "type": "plafond du hall avec verriere en Y",
+      "height_m": 7.2,
+      "material": "MAT_PLAFOND_CHAUX",
+      "skylight": {
+        "id": "SKY_Y",
+        "width_m": 0.7,
+        "depth_m": 0.9,
+        "branches_m": [
+          [
+            [
+              -3.6,
+              5.2
+            ],
+            [
+              0,
+              2.5
+            ]
+          ],
+          [
+            [
+              3.6,
+              5.2
+            ],
+            [
+              0,
+              2.5
+            ]
+          ],
+          [
+            [
+              0,
+              2.5
+            ],
+            [
+              0,
+              -3.5
+            ]
+          ]
+        ],
+        "edges": "joues de 0,9 m en enduit, sans vitrage visible"
+      },
+      "goal": "tache de soleil en Y au sol, centree vers (0 ; -2,0), qui ne touche jamais Confluence",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "CEIL_ARMS_SLOT",
+      "type": "fentes zenithales le long des falaises",
+      "width_m": 0.9,
+      "distanceFromOuterWall_m": 0.4,
+      "rooms": [
+        "R2_CRUES",
+        "R4_LAISSES"
+      ],
+      "goal": "lumiere rasante sur les strates des falaises",
+      "priority": "A",
+      "flexibility": 2
+    },
+    {
+      "id": "CEIL_BRAS_MORT_OCULUS",
+      "type": "oculus",
+      "diameter_m": 1.2,
+      "height_m": 3.6,
+      "goal": "tache de soleil au sol a 1 m au moins de l'oeuvre (position ajustable)",
+      "priority": "B",
+      "flexibility": 2
+    },
+    {
+      "id": "FLOOR_ALL",
+      "type": "sol continu",
+      "z_m": 0.0,
+      "material": "MAT_SOL_TERRAZZO_ALLUVIAL",
+      "joints": "dalles 2,40 x 1,20 m, joints 6 mm meme teinte, calepinage dans l'axe de chaque salle",
+      "priority": "B",
+      "flexibility": 2
+    }
+  ],
+  "materials": "voir 02-dossier-architectural.md section Materiaux (identifiants MAT_*) ; valeurs PBR de depart dans materialsPbr",
+  "materialsPbr": {
+    "MAT_PISE_CRUES": {
+      "baseColor": [
+        "#8E8A80",
+        "#6F7A72",
+        "#A89A84",
+        "#C2B49A"
+      ],
+      "roughness": [
+        0.85,
+        0.95
+      ],
+      "metallic": 0,
+      "normalStrength": 0.6,
+      "height_mm": 6,
+      "texelDensity_px_m": {
+        "desktop": 512,
+        "mobile": 256
+      }
+    },
+    "MAT_PISE_LAISSES": {
+      "baseColor": [
+        "#C9A57A",
+        "#B07A4A",
+        "#D8C6A4",
+        "#8A5A3A"
+      ],
+      "roughness": [
+        0.85,
+        0.95
+      ],
+      "metallic": 0,
+      "normalStrength": 0.6,
+      "height_mm": 6,
+      "texelDensity_px_m": {
+        "desktop": 512,
+        "mobile": 256
+      }
+    },
+    "MAT_PISE_BEC": {
+      "mix": "strates alternees CRUES / LAISSES, interpenetrees (biseaux de 20 a 60 cm)",
+      "roughness": [
+        0.85,
+        0.95
+      ],
+      "metallic": 0
+    },
+    "MAT_PISE_GRADIENT": {
+      "mix": "CRUES a l'ouest vers LAISSES a l'est sur toute la Plaine",
+      "roughness": [
+        0.85,
+        0.95
+      ],
+      "metallic": 0
+    },
+    "MAT_LAISSE": {
+      "type": "masque dans le materiau de pise (pas un objet)",
+      "bandHeight_cm": [
+        4,
+        14
+      ],
+      "darkening_L": -10,
+      "roughness": 0.95,
+      "grain": "depot granuleux de limon, bord superieur dechiquete",
+      "forbidden": [
+        "or",
+        "metal",
+        "brillance",
+        "ligne reguliere",
+        "couleur hors palette"
+      ]
+    },
+    "MAT_CIMAISE_CHAUX": {
+      "baseColor": "#E7DECF",
+      "roughness": 0.72,
+      "metallic": 0,
+      "normalStrength": 0.15,
+      "edge": "fondu irregulier de 3 a 6 cm dans le pise, contour organique"
+    },
+    "MAT_SOL_TERRAZZO_ALLUVIAL": {
+      "baseColor": "#BDB2A0",
+      "aggregate": {
+        "colors": [
+          "#26406B",
+          "#4A3328",
+          "#C9963B",
+          "#A0612E",
+          "#EDE4D3",
+          "#5E8C7C"
+        ],
+        "size_mm": [
+          3,
+          25
+        ],
+        "coverage": 0.35
+      },
+      "roughness": [
+        0.55,
+        0.65
+      ],
+      "metallic": 0,
+      "ior": 1.5,
+      "tileSize_m": 2.0,
+      "antiRepeat": "macro-variation 8 m + lightmap"
+    },
+    "MAT_PLAFOND_CHAUX": {
+      "baseColor": "#D9CDB8",
+      "roughness": 0.9,
+      "metallic": 0
+    },
+    "MAT_CHENE_BANC": {
+      "baseColor": "#9B7652",
+      "roughness": 0.6,
+      "metallic": 0,
+      "grain": "fil dans la longueur, huile mat",
+      "edgeRadius_cm": 2
+    },
+    "MAT_FRAME_CHENE_NAT": {
+      "baseColor": "#B58D5E",
+      "roughness": 0.55,
+      "metallic": 0
+    },
+    "MAT_FRAME_CHENE_FONCE": {
+      "baseColor": "#5A4130",
+      "roughness": 0.55,
+      "metallic": 0
+    },
+    "MAT_PATIO_LIMON": {
+      "baseColor": "#B9A27F",
+      "roughness": 0.95,
+      "cracks_cm": [
+        15,
+        60
+      ],
+      "note": "plaques de limon sec aux bords releves"
+    },
+    "MAT_ARTWORK": {
+      "type": "texture de l'oeuvre seule, sRGB, sans normal map, sans lightmap, roughness 0.85",
+      "source": "derive web approuve du master (jamais modifie)"
+    }
+  },
+  "textures": {
+    "policy": "textures cuites dans Blender depuis des materiaux proceduraux (aucune texture externe sans licence CC0 consignee)",
+    "format": "KTX2 (UASTC pour normal maps, ETC1S pour couleurs)",
+    "maxSize_px": {
+      "desktop": 2048,
+      "mobile": 1024
+    },
+    "lightmaps": "UV2 dedie, HDR (RGBM ou EXR->KTX2), 1 atlas par salle",
+    "artworkImages": {
+      "ALV-002": "collections/alluvions/oeuvres/ALV-002/prepresse/alluvions-confluence-site-1800x2400.webp",
+      "ALV-008": "collections/alluvions/oeuvres/ALV-008/prepresse/alluvions-laisse-site-2000x1333.webp",
+      "others": "a fournir quand les oeuvres seront validees (aucun fichier invente)",
+      "loading": "charge a la demande, separe du GLB du decor"
+    }
+  },
+  "lighting": {
+    "concept": "lumiere naturelle d'apres-midi clair, rasante sur les falaises ; oeuvres sous eclairage dedie neutre-chaud",
+    "toneMapping": "AgX (Blender et web harmonises)",
+    "sun": {
+      "id": "L_SUN",
+      "type": "directionnel (cuit dans les lightmaps)",
+      "direction": [
+        0,
+        -0.469,
+        -0.883
+      ],
+      "elevation_deg": 62,
+      "azimuthFrom": "nord conventionnel",
+      "colorTemperature_K": 5500,
+      "intensity_lux_start": 60000,
+      "softness_deg": 0.6,
+      "allowedRange_deg": [
+        58,
+        64
+      ]
+    },
+    "sky": {
+      "id": "L_SKY",
+      "type": "HDRI de ciel clair, licence CC0 a choisir et consigner",
+      "use": "eclairage d'ambiance cuit + reflets flous",
+      "intensity": "a regler"
+    },
+    "architectural": [
+      {
+        "id": "L_SEUIL_GRAZE",
+        "type": "lineaire cache dans une reservation au pied du mur ouest du Seuil",
+        "position_m": {
+          "x": -1.45,
+          "y": [
+            -15.5,
+            -6.5
+          ],
+          "z": 0.02
+        },
+        "colorTemperature_K": 2700,
+        "intensity": "faible : rasant sur les strates, sans tache",
+        "baked": true
+      },
+      {
+        "id": "L_PLAINE_N",
+        "type": "lumiere du nord par le bandeau vitre (portail de lumiere)",
+        "colorTemperature_K": 6500,
+        "baked": true
+      }
+    ],
+    "artworkLights": "un spot par oeuvre, voir artworks[].light",
+    "darkZones": [
+      "haut des falaises au-dessus de la laisse dans le Seuil",
+      "coins du croissant du Bras mort"
+    ],
+    "rules": [
+      "jamais de soleil direct sur une oeuvre (controle sur chaque camera)",
+      "oeuvres : 3500 K, IRC eleve simule, DeltaE2000 moyen <= 5 entre l'oeuvre affichee (vue frontale) et le derive web"
+    ]
+  },
+  "artworks": [
+    {
+      "id": "ART_ALV-002",
+      "artworkRef": "ALV-002",
+      "title": "Confluence",
+      "catalogId": 1,
+      "catalogSlug": "confluence",
+      "catalogStatus": "PUBLISHED",
+      "imageRatio": "3:4",
+      "displayFormatCm": {
+        "width": 105,
+        "height": 140.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": 0.0,
+        "y": 5.46,
+        "z": 1.6,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 180.0
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "room": "R1_HALL",
+      "role": "SIGNATURE",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_FONCE",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 2,
+      "status": "en ligne",
+      "mediationIntent": "Deux eaux se rencontrent sans se melanger : l'indigo et l'ocre cousus par une laisse.",
+      "light": {
+        "id": "L_ART_ALV-002_A+B",
+        "type": "spot",
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 7780,
+        "intensity_range_cd": [
+          4670,
+          10890
+        ],
+        "beamAngle_deg": 18.67,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee",
+        "note": "deux spots symetriques fixes sur les joues de la verriere en Y (le point unique tomberait dans la fente) ; chacun a la moitie de l'intensite",
+        "positions_m": [
+          {
+            "x": -0.6,
+            "y": 2.332,
+            "z": 7.0
+          },
+          {
+            "x": 0.6,
+            "y": 2.332,
+            "z": 7.0
+          }
+        ]
+      },
+      "label": {
+        "id": "LABEL_ALV-002",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    },
+    {
+      "id": "ART_ALV-001",
+      "artworkRef": "ALV-001",
+      "title": "Alluvions I",
+      "catalogId": 7,
+      "catalogSlug": "alluvions-i",
+      "catalogStatus": "PREVU (pas encore cree, emplacement reserve)",
+      "imageRatio": "4:5",
+      "displayFormatCm": {
+        "width": 80,
+        "height": 100.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": -4.6863,
+        "y": 9.377,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 120.0
+      },
+      "facing": [
+        -0.866,
+        -0.5,
+        0
+      ],
+      "room": "R2_CRUES",
+      "role": "ouverture des Crues",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_NAT",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 3,
+      "status": "prevue",
+      "mediationIntent": "L'oeuvre d'origine : la diagonale du fleuve en crue.",
+      "light": {
+        "id": "L_ART_ALV-001",
+        "type": "spot",
+        "position_m": {
+          "x": -6.52,
+          "y": 8.318,
+          "z": 5.2
+        },
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 7110.0,
+        "intensity_range_cd": [
+          4270.0,
+          9950.0
+        ],
+        "beamAngle_deg": 21.241,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee"
+      },
+      "label": {
+        "id": "LABEL_ALV-001",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    },
+    {
+      "id": "ART_ALV-004",
+      "artworkRef": "ALV-004",
+      "title": "Embouchure",
+      "catalogId": 8,
+      "catalogSlug": "embouchure",
+      "catalogStatus": "PREVU (pas encore cree, emplacement reserve)",
+      "imageRatio": "4:3",
+      "displayFormatCm": {
+        "width": 100,
+        "height": 75.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": -7.4363,
+        "y": 14.14,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 120.0
+      },
+      "facing": [
+        -0.866,
+        -0.5,
+        0
+      ],
+      "room": "R2_CRUES",
+      "role": "panache",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_FONCE",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 4,
+      "status": "prevue",
+      "mediationIntent": "Le fleuve se dissout dans un champ bleu.",
+      "light": {
+        "id": "L_ART_ALV-004",
+        "type": "spot",
+        "position_m": {
+          "x": -9.27,
+          "y": 13.082,
+          "z": 5.2
+        },
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 7110.0,
+        "intensity_range_cd": [
+          4270.0,
+          9950.0
+        ],
+        "beamAngle_deg": 20.839,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee"
+      },
+      "label": {
+        "id": "LABEL_ALV-004",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    },
+    {
+      "id": "ART_ALV-003",
+      "artworkRef": "ALV-003",
+      "title": "Crue",
+      "catalogId": 10,
+      "catalogSlug": "crue",
+      "catalogStatus": "PREVU (pas encore cree, emplacement reserve)",
+      "imageRatio": "2:1",
+      "displayFormatCm": {
+        "width": 150,
+        "height": 75.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": -5.0,
+        "y": 16.04,
+        "z": 1.5,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 0.0
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "room": "R3_PLAINE",
+      "role": "nappe horizontale (pivot Crues/Laisses)",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_NAT",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 5,
+      "status": "prevue",
+      "mediationIntent": "L'eau s'etale sur la plaine.",
+      "light": {
+        "id": "L_ART_ALV-003",
+        "type": "spot",
+        "position_m": {
+          "x": -5.0,
+          "y": 17.724,
+          "z": 4.4
+        },
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 4490.0,
+        "intensity_range_cd": [
+          2690.0,
+          6290.0
+        ],
+        "beamAngle_deg": 32.893,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee"
+      },
+      "label": {
+        "id": "LABEL_ALV-003",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    },
+    {
+      "id": "ART_ALV-007",
+      "artworkRef": "ALV-007",
+      "title": "Ridules",
+      "catalogId": 28,
+      "catalogSlug": "ridules",
+      "catalogStatus": "PREVU (pas encore cree, emplacement reserve)",
+      "imageRatio": "5:4",
+      "displayFormatCm": {
+        "width": 90,
+        "height": 72.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": 5.0,
+        "y": 16.04,
+        "z": 1.45,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 0.0
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "room": "R3_PLAINE",
+      "role": "echelle de la main (approche)",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_NAT",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 6,
+      "status": "prevue",
+      "mediationIntent": "Le sable mouille a 10 cm de distance.",
+      "light": {
+        "id": "L_ART_ALV-007",
+        "type": "spot",
+        "position_m": {
+          "x": 5.0,
+          "y": 17.753,
+          "z": 4.4
+        },
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 4640.0,
+        "intensity_range_cd": [
+          2780.0,
+          6500.0
+        ],
+        "beamAngle_deg": 24.072,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee"
+      },
+      "label": {
+        "id": "LABEL_ALV-007",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    },
+    {
+      "id": "ART_ALV-005",
+      "artworkRef": "ALV-005",
+      "title": "Etiage",
+      "catalogId": 42,
+      "catalogSlug": "etiage",
+      "catalogStatus": "PREVU (pas encore cree, emplacement reserve)",
+      "imageRatio": "2:3",
+      "displayFormatCm": {
+        "width": 80,
+        "height": 120.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": 7.9363,
+        "y": 15.006,
+        "z": 1.55,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": -120.0
+      },
+      "facing": [
+        0.866,
+        -0.5,
+        0
+      ],
+      "room": "R4_LAISSES",
+      "role": "un fil qui s'eteint",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_NAT",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 7,
+      "status": "prevue",
+      "mediationIntent": "Il ne reste qu'un fil d'eau.",
+      "light": {
+        "id": "L_ART_ALV-005",
+        "type": "spot",
+        "position_m": {
+          "x": 9.17,
+          "y": 14.294,
+          "z": 4.0
+        },
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 3200.0,
+        "intensity_range_cd": [
+          1920.0,
+          4480.0
+        ],
+        "beamAngle_deg": 34.229,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee"
+      },
+      "label": {
+        "id": "LABEL_ALV-005",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    },
+    {
+      "id": "ART_ALV-006",
+      "artworkRef": "ALV-006",
+      "title": "Bras mort",
+      "catalogId": 9,
+      "catalogSlug": "bras-mort",
+      "catalogStatus": "PREVU (pas encore cree, emplacement reserve)",
+      "imageRatio": "1:1",
+      "displayFormatCm": {
+        "width": 100,
+        "height": 100.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": 17.4717,
+        "y": 4.882,
+        "z": 1.5,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": 60.0
+      },
+      "facing": [
+        -0.866,
+        0.5,
+        0
+      ],
+      "room": "R5_BRAS_MORT",
+      "role": "oeuvre isolee, contemplation",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_FONCE",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 8,
+      "status": "prevue",
+      "mediationIntent": "Le bras du fleuve que l'eau a quitte.",
+      "light": {
+        "id": "L_ART_ALV-006",
+        "type": "spot",
+        "position_m": {
+          "x": 16.513,
+          "y": 5.436,
+          "z": 3.4
+        },
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 1930.0,
+        "intensity_range_cd": [
+          1160.0,
+          2700.0
+        ],
+        "beamAngle_deg": 42.678,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee"
+      },
+      "label": {
+        "id": "LABEL_ALV-006",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    },
+    {
+      "id": "ART_ALV-008",
+      "artworkRef": "ALV-008",
+      "title": "Laisse de crue",
+      "catalogId": 2,
+      "catalogSlug": "laisse-de-crue",
+      "catalogStatus": "PUBLISHED",
+      "imageRatio": "3:2",
+      "displayFormatCm": {
+        "width": 120,
+        "height": 80.0,
+        "note": "hauteur derivee des pixels reels du master : jamais d'etirement"
+      },
+      "position_m": {
+        "x": 4.6863,
+        "y": 9.377,
+        "z": 1.5,
+        "origin": "centre de la face avant de la toile, a 4,0 cm du mur (dos du cadre a 1,0 cm, face du cadre a 4,5 cm, toile en retrait de 5 mm)"
+      },
+      "rotation_deg": {
+        "x": 0,
+        "y": 0,
+        "z": -120.0
+      },
+      "facing": [
+        0.866,
+        -0.5,
+        0
+      ],
+      "room": "R4_LAISSES",
+      "role": "conclusion : une seule ligne d'eau",
+      "frame": {
+        "type": "cadre flottant (caisse americaine) du catalogue",
+        "material": "MAT_FRAME_CHENE_FONCE",
+        "profileFace_cm": 1.5,
+        "gap_cm": 0.6,
+        "depth_cm": 3.5,
+        "glazing": false,
+        "passePartout": false,
+        "wallDistance_cm": 1.0,
+        "toConfirm": "profil exact a relever sur l'offre reelle du site"
+      },
+      "visitOrder": 9,
+      "status": "en ligne",
+      "mediationIntent": "Ce qui reste quand l'eau est partie.",
+      "light": {
+        "id": "L_ART_ALV-008",
+        "type": "spot",
+        "position_m": {
+          "x": 5.945,
+          "y": 8.65,
+          "z": 4.0
+        },
+        "target": "centre de l'oeuvre",
+        "tiltFromVertical_deg": 30,
+        "colorTemperature_K": 3500,
+        "intensity_cd_start": 3330.0,
+        "intensity_range_cd": [
+          2000.0,
+          4660.0
+        ],
+        "beamAngle_deg": 33.584,
+        "penumbra": 0.45,
+        "castShadow": false,
+        "goal": "eclairement vertical 150-250 lux equivalent, rapport oeuvre/mur 3:1 a 5:1, aucune tache coupee"
+      },
+      "label": {
+        "id": "LABEL_ALV-008",
+        "type": "cartel discret (plaque chaux 12 x 8 cm, texte en DOM, jamais dans la texture)",
+        "offset_m": "a 0,30 m du bord droit du cadre, centre a 1,10 m du sol"
+      }
+    }
+  ],
+  "frames": {
+    "FR_CHENE_NATUREL": {
+      "type": "cadre flottant (caisse americaine) du catalogue",
+      "material": "MAT_FRAME_CHENE_NAT",
+      "profileFace_cm": 1.5,
+      "gap_cm": 0.6,
+      "depth_cm": 3.5,
+      "glazing": false,
+      "passePartout": false,
+      "wallDistance_cm": 1.0,
+      "toConfirm": "profil exact a relever sur l'offre reelle du site",
+      "canvasPlaneFromWall_cm": 4.0,
+      "frameFaceFromWall_cm": 4.5
+    },
+    "FR_CHENE_FONCE": {
+      "type": "cadre flottant (caisse americaine) du catalogue",
+      "material": "MAT_FRAME_CHENE_FONCE",
+      "profileFace_cm": 1.5,
+      "gap_cm": 0.6,
+      "depth_cm": 3.5,
+      "glazing": false,
+      "passePartout": false,
+      "wallDistance_cm": 1.0,
+      "toConfirm": "profil exact a relever sur l'offre reelle du site",
+      "canvasPlaneFromWall_cm": 4.0,
+      "frameFaceFromWall_cm": 4.5
+    },
+    "note": "le noyer du brief n'existe pas au catalogue : chene fonce a la place"
+  },
+  "furniture": [
+    {
+      "id": "BENCH_HALL",
+      "type": "banc galet",
+      "position_m": {
+        "x": 0,
+        "y": 1.7,
+        "z": 0,
+        "origin": "centre au sol"
+      },
+      "rotation_deg": {
+        "z": 0
+      },
+      "dimensions_m": {
+        "length": 3.2,
+        "depth": 0.9,
+        "height": 0.45
+      },
+      "plan": "galet ovoide asymetrique, flancs bombes",
+      "material": "MAT_CHENE_BANC",
+      "priority": "B"
+    },
+    {
+      "id": "BENCH_PLAINE",
+      "type": "banc galet bas face a Ridules",
+      "position_m": {
+        "x": 5.0,
+        "y": 19.6,
+        "z": 0
+      },
+      "rotation_deg": {
+        "z": 0
+      },
+      "dimensions_m": {
+        "length": 2.4,
+        "depth": 0.8,
+        "height": 0.42
+      },
+      "material": "MAT_CHENE_BANC",
+      "priority": "B"
+    },
+    {
+      "id": "PATIO_STONES",
+      "type": "3 blocs de pierre de riviere dans le patio",
+      "dimensions_m": "0,6 a 1,4 m, roules, non tailles",
+      "priority": "C"
+    },
+    {
+      "id": "PATIO_TREE",
+      "type": "un tamaris (vegetal), silhouette fine",
+      "position_m": {
+        "x": 0.0,
+        "y": 12.0,
+        "z": 0
+      },
+      "height_m": 4.5,
+      "priority": "C"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_00_ENTREE",
+      "position_m": {
+        "x": 0,
+        "y": -15.0,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 5.45,
+        "z": 1.6
+      },
+      "verticalFov_deg": 45,
+      "room": "R0_SEUIL",
+      "function": "entree",
+      "expectedComposition": "couloir du Seuil en compression, Confluence petite et lumineuse au bout de l'axe (21 m), Y de lumiere au sol du hall",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_01_HALL",
+      "position_m": {
+        "x": 0,
+        "y": -4.5,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 5.45,
+        "z": 2.2
+      },
+      "verticalFov_deg": 55,
+      "room": "R1_HALL",
+      "function": "decouverte du hall",
+      "expectedComposition": "le bec, Confluence, les deux bouches des galeries a gauche et a droite, la branche du Y au sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_02_CRUES",
+      "position_m": {
+        "x": -4.6,
+        "y": 3.307,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": -11.5,
+        "y": 15.258,
+        "z": 1.9
+      },
+      "verticalFov_deg": 50,
+      "room": "R2_CRUES",
+      "function": "decouverte Crues",
+      "expectedComposition": "falaise grise rasee par la lumiere a gauche, cimaises lisses a droite, laisse haute a 4,20 m",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-001",
+      "position_m": {
+        "x": -6.947,
+        "y": 8.072,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": -4.695,
+        "y": 9.372,
+        "z": 1.55
+      },
+      "verticalFov_deg": 38,
+      "room": "R2_CRUES",
+      "function": "contemplation",
+      "expectedComposition": "ALV-001 centre, cimaise lissee visible en entier, strates en bordure",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-004",
+      "position_m": {
+        "x": -9.697,
+        "y": 12.835,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": -7.445,
+        "y": 14.135,
+        "z": 1.55
+      },
+      "verticalFov_deg": 38,
+      "room": "R2_CRUES",
+      "function": "contemplation",
+      "expectedComposition": "ALV-004 centre, cimaise lissee visible en entier, strates en bordure",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_05_PLAINE",
+      "position_m": {
+        "x": -13.0,
+        "y": 19.5,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 13.0,
+        "y": 18.6,
+        "z": 1.5
+      },
+      "verticalFov_deg": 50,
+      "room": "R3_PLAINE",
+      "function": "decouverte Plaine",
+      "expectedComposition": "29 m de perspective, bandeau vitre bas a gauche sur la plaine seche, laisse qui descend de 4,20 m a 1,10 m",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-003",
+      "position_m": {
+        "x": -5.0,
+        "y": 18.95,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": -5.0,
+        "y": 16.05,
+        "z": 1.5
+      },
+      "verticalFov_deg": 38,
+      "room": "R3_PLAINE",
+      "function": "contemplation",
+      "expectedComposition": "ALV-003 centre, cimaise lissee visible en entier, strates en bordure",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-007",
+      "position_m": {
+        "x": 5.0,
+        "y": 17.95,
+        "z": 1.55
+      },
+      "lookAt_m": {
+        "x": 5.0,
+        "y": 16.05,
+        "z": 1.45
+      },
+      "verticalFov_deg": 40,
+      "room": "R3_PLAINE",
+      "function": "contemplation",
+      "expectedComposition": "ALV-007 centre, cimaise lissee visible en entier, strates en bordure",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_08_LAISSES",
+      "position_m": {
+        "x": 11.6,
+        "y": 15.432,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 5.25,
+        "y": 4.433,
+        "z": 1.5
+      },
+      "verticalFov_deg": 50,
+      "room": "R4_LAISSES",
+      "function": "decouverte Laisses",
+      "expectedComposition": "galerie plus basse (4,20 m), terres chaudes, laisse au ras du sol, bouche du bras mort a gauche",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-005",
+      "position_m": {
+        "x": 10.197,
+        "y": 13.701,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 7.945,
+        "y": 15.001,
+        "z": 1.55
+      },
+      "verticalFov_deg": 38,
+      "room": "R4_LAISSES",
+      "function": "contemplation",
+      "expectedComposition": "ALV-005 centre, cimaise lissee visible en entier, strates en bordure",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-006",
+      "position_m": {
+        "x": 14.346,
+        "y": 6.687,
+        "z": 1.6
+      },
+      "lookAt_m": {
+        "x": 17.463,
+        "y": 4.887,
+        "z": 1.5
+      },
+      "verticalFov_deg": 40,
+      "room": "R5_BRAS_MORT",
+      "function": "contemplation isolee",
+      "expectedComposition": "le croissant de l'alcove, ALV-006 seule, tache de soleil au sol devant elle",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-008",
+      "position_m": {
+        "x": 7.12,
+        "y": 7.972,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 4.695,
+        "y": 9.372,
+        "z": 1.5
+      },
+      "verticalFov_deg": 38,
+      "room": "R4_LAISSES",
+      "function": "contemplation",
+      "expectedComposition": "ALV-008 centre, cimaise lissee visible en entier, strates en bordure",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_ALV-002",
+      "position_m": {
+        "x": 0,
+        "y": -1.3,
+        "z": 1.65
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 5.46,
+        "z": 1.6
+      },
+      "verticalFov_deg": 32,
+      "room": "R1_HALL",
+      "function": "contemplation finale de la signature",
+      "expectedComposition": "Confluence centree au-dessus du banc, camera sur la jonction du Y de lumiere au sol",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_COM_01",
+      "position_m": {
+        "x": -2.2,
+        "y": -0.2,
+        "z": 1.5
+      },
+      "note": "18/12/2026 Minsu : position corrigee (validation-blockout-v1, correction 5) ; avant (-3,2 ; -1,0 ; 1,45)",
+      "lookAt_m": {
+        "x": 0,
+        "y": 5.45,
+        "z": 1.8
+      },
+      "verticalFov_deg": 40,
+      "room": "R1_HALL",
+      "function": "apercu commercial",
+      "expectedComposition": "trois quarts sur la signature, bec et strates des deux couleurs",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    },
+    {
+      "id": "CAM_PLONGEE",
+      "position_m": {
+        "x": 0,
+        "y": 3.0,
+        "z": 58.0
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 3.0,
+        "z": 0
+      },
+      "verticalFov_deg": 40,
+      "room": "EXTERIEUR",
+      "function": "vue en plongee (rendu de reference, toits ouverts)",
+      "expectedComposition": "plan en Y entier (Seuil a Plaine), Y du nord en haut de l'image",
+      "transition": {
+        "type": "glissement",
+        "duration_s": 2.2,
+        "easing": "easeInOutCubic"
+      }
+    }
+  ],
+  "navigation": {
+    "start": "CAM_00_ENTREE",
+    "eyeHeight_m": 1.65,
+    "speed_m_s": 1.2,
+    "collisionMargin_m": 0.45,
+    "walkable": "sol de toutes les salles sauf patio et zone des bancs",
+    "guidedTour": [
+      "CAM_00_ENTREE",
+      "CAM_01_HALL",
+      "CAM_02_CRUES",
+      "CAM_ALV-001",
+      "CAM_ALV-004",
+      "CAM_05_PLAINE",
+      "CAM_ALV-003",
+      "CAM_ALV-007",
+      "CAM_08_LAISSES",
+      "CAM_ALV-005",
+      "CAM_ALV-006",
+      "CAM_ALV-008",
+      "CAM_ALV-002"
+    ],
+    "freeExplore": true,
+    "mobile": "deplacement par points de vue (fleches suivant/precedent + toucher sur une oeuvre)",
+    "exit": "bouton Sortir permanent + alternative 2D (liste des oeuvres)",
+    "reducedMotion": "transitions en fondu au lieu de glissement"
+  },
+  "interactions": {
+    "onArtworkClick": "panneau lateral : titre, texte de mediation, formats, prix 'a partir de', lien fiche produit, bouton decouvrir",
+    "dataSource": "API catalogue du site (prix, formats, disponibilite) : jamais ecrits dans la scene",
+    "languages": [
+      "fr",
+      "en"
+    ],
+    "labels": "cartels en DOM, ancres sur LABEL_*"
+  },
+  "ambientSound": {
+    "enabled": false,
+    "defaultOff": true,
+    "zones": {
+      "R2_CRUES": "eau lointaine qui coule, tres bas",
+      "R3_PLAINE": "vent leger",
+      "R4_LAISSES": "silence presque complet",
+      "R5_BRAS_MORT": "silence"
+    },
+    "rights": "CC0 ou enregistrement maison uniquement, licence consignee"
+  },
+  "performancePriorities": {
+    "A": [
+      "oeuvres et cadres",
+      "cimaises lissees",
+      "face du bec",
+      "strates des falaises + laisse",
+      "Y de lumiere (lightmap)"
+    ],
+    "B": [
+      "sol terrazzo",
+      "plafonds et fentes",
+      "bancs",
+      "Seuil"
+    ],
+    "C": [
+      "patio (arbre, blocs)",
+      "plaine exterieure (remplacable par une image)",
+      "ambiance sonore",
+      "reflets temps reel"
+    ],
+    "targets": {
+      "sceneGlb_MB_max": 10,
+      "fps_min": 30,
+      "fps_goal": 60,
+      "mobile": "lightmaps demi-resolution, textures 1024, pas d'ombres temps reel, patio en carte image"
+    }
+  },
+  "visualReferences": {
+    "status": "aucune generee ; voir 04-visuels-reference.md",
+    "authority": {
+      "dimensions": "ce JSON + plan-au-sol.svg",
+      "appearance": "visuels approuves par Min's (a venir)"
+    }
+  },
+  "validationCriteria": "voir 03-transmission-developpeurs.md, document 10",
+  "isDefault": false,
+  "scene": {
+    "exposureEv": 3.4
+  }
+}

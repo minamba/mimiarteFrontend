@@ -24,7 +24,7 @@ export const chooseRoom = (webgl, engine) => {
 //  - moteur unique : signalé par le moteur à l'arrivée réelle ; tour = visite guidée (vitesse de marche) ;
 //  - ancienne salle : signalé à chaque changement de vue (panneau immédiat, comportement d'avant) ; ses props ne
 //    changent pas (ni onArrive ni tour ne lui sont passés).
-const Room3D = ({ engine, onArrive, tour = false, ...props }) => {
+const Room3D = ({ engine, onArrive, tour = false, keyboard = false, onWalk, ...props }) => {
   const t = useT();
   const choice = chooseRoom(supportsWebGL, engine);
   const legacy = choice === 'gl' || choice === 'css';
@@ -37,7 +37,8 @@ const Room3D = ({ engine, onArrive, tour = false, ...props }) => {
   return (
     <Suspense fallback={loading}>
       {choice === 'engine'
-        ? <ExhibitionEngine model={engine} view={props.view} onSelect={props.onSelect} onArrive={onArrive} tour={tour} />
+        ? <ExhibitionEngine model={engine} view={props.view} onSelect={props.onSelect} onArrive={onArrive} tour={tour}
+          keyboard={keyboard} onWalk={onWalk} />
         : <RoomGL {...props} />}
     </Suspense>
   );

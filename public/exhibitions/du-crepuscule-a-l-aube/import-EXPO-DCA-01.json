@@ -1,0 +1,497 @@
+{
+  "exhibitionId": "EXPO-DCA-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "Du crépuscule à l'aube",
+    "en": "From Dusk to Dawn"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": 16
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_DCA_001",
+      "bay": 0,
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": -2.45,
+        "y": -3,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      },
+      "catalogSlug": "les-fils",
+      "displayFormatCm": {
+        "width": 121.9,
+        "height": 162.6
+      }
+    },
+    {
+      "id": "ART_DCA_002",
+      "bay": 1,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -2.45,
+        "y": 2,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      },
+      "catalogSlug": "le-passage-a-niveau",
+      "displayFormatCm": {
+        "width": 162.6,
+        "height": 121.9
+      }
+    },
+    {
+      "id": "ART_DCA_003",
+      "bay": 2,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -2.45,
+        "y": 5,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      },
+      "catalogSlug": "le-croisement",
+      "displayFormatCm": {
+        "width": 162.6,
+        "height": 121.9
+      }
+    },
+    {
+      "id": "ART_DCA_004",
+      "bay": 3,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -2.45,
+        "y": 8,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      },
+      "catalogSlug": "le-terrain",
+      "displayFormatCm": {
+        "width": 152.4,
+        "height": 121.9
+      }
+    },
+    {
+      "id": "ART_DCA_005",
+      "bay": 4,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -2.45,
+        "y": 11,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      },
+      "catalogSlug": "feux-d-ete",
+      "displayFormatCm": {
+        "width": 121.9,
+        "height": 162.6
+      }
+    },
+    {
+      "id": "ART_DCA_006",
+      "bay": 5,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 0,
+        "y": 13.95,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      },
+      "catalogSlug": "le-jardin-aux-trois-ombres",
+      "displayFormatCm": {
+        "width": 134.6,
+        "height": 134.6
+      }
+    },
+    {
+      "id": "ART_DCA_007",
+      "bay": 6,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 5.5,
+        "y": 13.95,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      },
+      "catalogSlug": "le-dernier-wagon",
+      "displayFormatCm": {
+        "width": 152.4,
+        "height": 101.6
+      }
+    },
+    {
+      "id": "ART_DCA_008",
+      "bay": 7,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 8.45,
+        "y": 11,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      }
+    },
+    {
+      "id": "ART_DCA_009",
+      "bay": 8,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 5.5,
+        "y": 8.05,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      }
+    },
+    {
+      "id": "ART_DCA_010",
+      "bay": 9,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 3.05,
+        "y": 3,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      }
+    },
+    {
+      "id": "ART_DCA_011",
+      "bay": 10,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 8.45,
+        "y": 3,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.2,
+        "maxArtworkHeight": 1.95
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_SEUIL",
+      "position_m": {
+        "x": -1,
+        "y": -3,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 2.5,
+        "y": -3,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ENSEMBLE",
+      "position_m": {
+        "x": 0,
+        "y": 0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -1.6,
+        "y": 12,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_001",
+      "position_m": {
+        "x": 0.25,
+        "y": -3.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2.45,
+        "y": -3,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_002",
+      "position_m": {
+        "x": 0.25,
+        "y": 2.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2.45,
+        "y": 2,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_003",
+      "position_m": {
+        "x": 0.25,
+        "y": 5.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2.45,
+        "y": 5,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_004",
+      "position_m": {
+        "x": 0.25,
+        "y": 8.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2.45,
+        "y": 8,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_005",
+      "position_m": {
+        "x": 0.25,
+        "y": 11.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -2.45,
+        "y": 11,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_006",
+      "position_m": {
+        "x": 0.0,
+        "y": 11.25,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 13.95,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_007",
+      "position_m": {
+        "x": 5.5,
+        "y": 11.25,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5.5,
+        "y": 13.95,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_008",
+      "position_m": {
+        "x": 5.749999999999999,
+        "y": 11.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 8.45,
+        "y": 11,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_009",
+      "position_m": {
+        "x": 5.5,
+        "y": 10.75,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5.5,
+        "y": 8.05,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_010",
+      "position_m": {
+        "x": 5.75,
+        "y": 3.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 3.05,
+        "y": 3,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_DCA_011",
+      "position_m": {
+        "x": 5.749999999999999,
+        "y": 3.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 8.45,
+        "y": 3,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_SEUIL",
+    "guidedTour": [
+      "CAM_SEUIL",
+      "CAM_ENSEMBLE",
+      "CAM_DCA_001",
+      "CAM_DCA_002",
+      "CAM_DCA_003",
+      "CAM_DCA_004",
+      "CAM_DCA_005",
+      "CAM_DCA_006",
+      "CAM_DCA_007",
+      "CAM_DCA_008",
+      "CAM_DCA_009",
+      "CAM_DCA_010",
+      "CAM_DCA_011"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": false
+  },
+  "capacityModes": {
+    "PAVILLON": {
+      "bays": 11,
+      "n": [
+        2,
+        11
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "k": [
+        0,
+        10
+      ]
+    }
+  },
+  "artisticConcept": {
+    "name": "Du crépuscule à l'aube",
+    "idea": "Le Quai, la Voiture, le Cœur de la nuit et le Terminus. Derrière le verre cannelé, la ville se devine par ses couleurs."
+  }
+}

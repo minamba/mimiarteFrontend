@@ -3177,6 +3177,9 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
   to { opacity: 1; transform: none; }
 }
 
+/* Menus de la barre toujours au-dessus du bandeau des promotions, placé après eux dans la même barre. */
+.dropdown__menu, .navbar__nav { z-index: 60; }
+
 /* ---- Panneaux flottants : menu du compte (partout) et « Collections » (ordinateur) */
 .account__menu {
   display: block;
@@ -3363,6 +3366,24 @@ img.preview__img { width: 100%; height: 100%; object-fit: cover; display: block;
 .cbtn--light:hover { background: #f3dbb1; }
 .cbtn--ghost { color: #fffaf0; border-color: rgba(255, 250, 240, 0.55); }
 .cbtn--ghost:hover { background: rgba(255, 250, 240, 0.14); border-color: #fffaf0; }
+/* Entrée de l'exposition : bouton doré, halo doux et reflet qui passe de temps en temps. */
+.cbtn--expo {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, #f0d59c, var(--gold-light) 50%, #c29c5b) border-box; color: var(--black); font-weight: 600;
+  box-shadow: 0 0 0 4px rgba(211, 180, 122, 0.2), 0 10px 34px rgba(211, 180, 122, 0.38);
+  transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.cbtn--expo::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+  animation: cShine 5s 1.5s ease-in-out infinite;
+}
+.cbtn--expo:hover { transform: translateY(-2px); box-shadow: 0 0 0 5px rgba(211, 180, 122, 0.32), 0 14px 42px rgba(211, 180, 122, 0.55); }
+@keyframes cShine { 0% { transform: translateX(-100%); } 25%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cbtn--expo::after { animation: none; }
+  .cbtn--expo:hover { transform: none; }
+}
 .cbtn--dark { background: var(--black); color: #fff; }
 .cbtn--dark:hover { background: #3a3631; }
 

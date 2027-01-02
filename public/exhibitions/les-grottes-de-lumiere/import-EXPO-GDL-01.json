@@ -1,0 +1,289 @@
+{
+  "exhibitionId": "EXPO-GDL-01",
+  "version": "1.0.0",
+  "title": {
+    "fr": "Les grottes de lumière",
+    "en": "Caves of Light"
+  },
+  "isDefault": false,
+  "collectionId": {
+    "siteCollectionId": 15
+  },
+  "coordinateSystem": {
+    "unit": "m",
+    "up": "Z"
+  },
+  "artworks": [
+    {
+      "id": "ART_GDL_001",
+      "bay": 0,
+      "role": "SIGNATURE",
+      "position_m": {
+        "x": -3,
+        "y": -0.05,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      },
+      "catalogSlug": "la-lumiere-d-en-dessous"
+    },
+    {
+      "id": "ART_GDL_002",
+      "bay": 1,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 0.4,
+        "y": 2.95,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      },
+      "catalogSlug": "la-faille"
+    },
+    {
+      "id": "ART_GDL_003",
+      "bay": 2,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 3,
+        "y": 5.95,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      },
+      "catalogSlug": "la-voute"
+    },
+    {
+      "id": "ART_GDL_004",
+      "bay": 3,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 5.95,
+        "y": 8.5,
+        "z": 1.58
+      },
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      },
+      "catalogSlug": "les-strates"
+    },
+    {
+      "id": "ART_GDL_005",
+      "bay": 4,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": -5.95,
+        "y": 9,
+        "z": 1.58
+      },
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      },
+      "catalogSlug": "les-deux-eaux"
+    },
+    {
+      "id": "ART_GDL_006",
+      "bay": 5,
+      "role": "COLLECTION",
+      "position_m": {
+        "x": 0,
+        "y": 14.95,
+        "z": 1.58
+      },
+      "facing": [
+        0,
+        -1,
+        0
+      ],
+      "usableWall_m": {
+        "maxArtworkWidth": 2.15,
+        "maxArtworkHeight": 1.6
+      },
+      "catalogSlug": "le-puits-de-jour"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "CAM_SEUIL",
+      "position_m": {
+        "x": 5,
+        "y": -11,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5,
+        "y": -6,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_ENSEMBLE",
+      "position_m": {
+        "x": 4,
+        "y": -5.7,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 1,
+        "y": 1,
+        "z": 1.62
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_GDL_001",
+      "position_m": {
+        "x": -3.0,
+        "y": -2.75,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -3,
+        "y": -0.05,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_GDL_002",
+      "position_m": {
+        "x": 0.4,
+        "y": 0.25,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0.4,
+        "y": 2.95,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_GDL_003",
+      "position_m": {
+        "x": 3.0,
+        "y": 3.25,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 3,
+        "y": 5.95,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_GDL_004",
+      "position_m": {
+        "x": 3.25,
+        "y": 8.5,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 5.95,
+        "y": 8.5,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_GDL_005",
+      "position_m": {
+        "x": -3.25,
+        "y": 9.0,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": -5.95,
+        "y": 9,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    },
+    {
+      "id": "CAM_GDL_006",
+      "position_m": {
+        "x": 0.0,
+        "y": 12.25,
+        "z": 1.62
+      },
+      "lookAt_m": {
+        "x": 0,
+        "y": 14.95,
+        "z": 1.58
+      },
+      "verticalFov_deg": 50
+    }
+  ],
+  "navigation": {
+    "start": "CAM_SEUIL",
+    "guidedTour": [
+      "CAM_SEUIL",
+      "CAM_ENSEMBLE",
+      "CAM_GDL_001",
+      "CAM_GDL_002",
+      "CAM_GDL_003",
+      "CAM_GDL_004",
+      "CAM_GDL_005",
+      "CAM_GDL_006"
+    ],
+    "eyeHeight_m": 1.62,
+    "collisionMargin_m": 0.32,
+    "freeExplore": false
+  },
+  "capacityModes": {
+    "PAVILLON": {
+      "bays": 6,
+      "n": [
+        2,
+        6
+      ],
+      "slotVisitSequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "artisticConcept": {
+    "name": "Les grottes de lumière",
+    "idea": "Trois parois se détachent au-dessus du bassin. Les reflets montent de l’eau jusqu’à la voûte et conduisent à un dernier puits de jour."
+  }
+}

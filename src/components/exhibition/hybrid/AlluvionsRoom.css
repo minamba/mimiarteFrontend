@@ -1,5 +1,9 @@
 .alluvions { background: #b7a08a; }
 .alluvions__scene { position:absolute; inset:50% auto auto 50%; width:max(100%,177.7dvh); height:auto; aspect-ratio:1672/941; transform:translate(-50%,-50%); }
+.alluvions__scene--voiture { width:clamp(100%, 177.7dvh, 108%); }
+.alluvions[data-gallery="du-crepuscule-a-l-aube"] { background:#211f31; }
+.alluvions__scene--bassins { width:clamp(100%, 177.7dvh, 106%); }
+.alluvions[data-gallery="les-grottes-de-lumiere"] { background:#172524; }
 .alluvions__plate {
   position:absolute; width:1672px; height:941px; inset:0 auto auto 0;
   transform-origin:0 0; transform:scale(var(--plate-scale, 1));

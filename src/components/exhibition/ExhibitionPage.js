@@ -9,6 +9,8 @@ import ArtImage from '../ArtImage';
 import Room3D, { chooseRoom } from './Room3D';
 import HybridRoom from './hybrid/HybridRoom';
 import feuilleRetournee from './hybrid/feuilleRetournee';
+import grottesLumiere from './hybrid/grottesLumiere';
+import crepusculeAube from './hybrid/crepusculeAube';
 import paysageTraverse from './hybrid/paysageTraverse';
 import laSerre from './hybrid/laSerre';
 import apresLeBal from './hybrid/apresLeBal';
@@ -32,6 +34,8 @@ import { getErrorMessage } from '../../lib/api/errors';
 import './ExhibitionResponsive.css';
 
 const framedDecors = new Map([
+  ['EXPO-DCA-01', crepusculeAube],
+  ['EXPO-GDL-01', grottesLumiere],
   ['EXPO-JPN-01', feuilleRetournee],
   ['EXPO-HBL-01', heureBlanche],
   ['EXPO-PT-01', paysageTraverse],
@@ -60,7 +64,12 @@ const ExhibitionPage = ({ preview = false }) => {
   const t = useT();
   const params = useParams();
   const [search] = useSearchParams();
-  const wantsHybrid = search.get('visite') !== 'libre';
+  const visite = search.get('visite');
+  // Salle 3D réaliste par défaut sur ordinateur (?visite=realiste la force). Version en photos : téléphone et tablette,
+  // navigateur sans WebGL, exposition sans salle réaliste, ou ?visite=photo.
+  const [computer] = useState(() => supportsWebGL && !window.matchMedia?.('(pointer: coarse)')?.matches);
+  const wantsHybrid = visite !== 'libre' && visite !== 'realiste';
+  const realistic = visite === 'realiste' || (wantsHybrid && visite !== 'photo' && computer);
   const previewCollection = preview ? search.get('collection') : null;   // « Explorer » : œuvres de cette collection
   const slug = preview ? `apercu-${params.id}-${previewCollection ?? ''}` : params.slug;
   const navigate = useNavigate();
@@ -72,11 +81,32 @@ const ExhibitionPage = ({ preview = false }) => {
   // 404 ou erreur réseau → null : l'ancienne salle, strictement inchangée.
   const [engine, setEngine] = useState('pending');
   const framedGallery = framedDecors.has(engine?.hybridDecor);
-  const hybrid = wantsHybrid && (!preview || framedGallery || engine?.hybridDecor === 'pavilion');
+  const room3d = Boolean(engine?.config?.scene?.realistic);
+  const hybrid = wantsHybrid && !room3d && (!preview || framedGallery || engine?.hybridDecor === 'pavilion');
   const [previewInfo, setPreviewInfo] = useState({ title: null, error: null });
   useEffect(() => {
     let alive = true;
     setEngine('pending');
+    // Version en photos (ou moteur d'origine avec ?visite=libre).
+    const photoVersion = (data, decor) => {
+      if (wantsHybrid && framedDecors.has(decor)) {
+        return import('./engine/model').then(({ buildEngineModel }) => {
+          const model = buildEngineModel(data);
+          const gallery = framedDecors.get(decor);
+          return model && { ...model, hybridDecor: decor,
+            gallery: gallery?.forArtworks ? gallery.forArtworks(model.artworks) : gallery,
+            exhibitionTitle: gallery?.useExhibitionTitle && data.exhibition.title?.fr };
+        });
+      }
+      const pavilion = data?.exhibition?.code === 'EXPO-DEFAUT-01';
+      if (wantsHybrid && (!preview || pavilion) && Array.isArray(data?.artworks)) {
+        const published = data.artworks.filter(a => a && a.isPublished !== false && a.imagePath);
+        const ordered = orderByTour(published, toEngineConfig(data));
+        return ordered.length ? { hybridDecor: 'pavilion', artworks: ordered.map((a, i) => ({ ...toArtwork(a, 'abstract', i), collectionName: a.collectionName })) } : null;
+      }
+      const bundledPavilion = !preview && slug === 'horizons' && Boolean(data?.exhibition?.isDefault);
+      return import('./engine/model').then(({ buildEngineModel }) => buildEngineModel(data, { bundledPavilion }));
+    };
     // Adaptateur et accrochage chargés seulement si une exposition est publiée (morceau à part, pas dans main).
     (preview ? getExhibitionPreview(params.id, previewCollection) : getCollectionExhibition(slug))
       .then(({ data }) => {
@@ -88,20 +118,14 @@ const ExhibitionPage = ({ preview = false }) => {
           setPreviewInfo({ title: title?.fr || data?.exhibition?.code || null, error: null, own });
         }
         const decor = data?.exhibition?.code;
-        if (wantsHybrid && framedDecors.has(decor)) {
+        if (realistic) {
           return import('./engine/model').then(({ buildEngineModel }) => {
-            const model = buildEngineModel(data);
-            return model && { ...model, hybridDecor: decor };
+            const model = buildEngineModel(data, { bundledPavilion: decor === 'EXPO-DEFAUT-01' || Boolean(data?.exhibition?.isDefault), realistic });
+            if (!model?.config?.scene?.realistic) return photoVersion(data, decor);
+            return { ...model, exhibitionTitle: framedDecors.get(decor)?.useExhibitionTitle && data.exhibition.title?.fr };
           });
         }
-        const pavilion = data?.exhibition?.code === 'EXPO-DEFAUT-01';
-        if (wantsHybrid && (!preview || pavilion) && Array.isArray(data?.artworks)) {
-          const published = data.artworks.filter(a => a && a.isPublished !== false && a.imagePath);
-          const ordered = orderByTour(published, toEngineConfig(data));
-          return ordered.length ? { hybridDecor: 'pavilion', artworks: ordered.map((a, i) => ({ ...toArtwork(a, 'abstract', i), collectionName: a.collectionName })) } : null;
-        }
-        const bundledPavilion = !preview && slug === 'horizons' && Boolean(data?.exhibition?.isDefault);
-        return import('./engine/model').then(({ buildEngineModel }) => buildEngineModel(data, { bundledPavilion }));
+        return photoVersion(data, decor);
       })
       .then((model) => {
         if (!alive) return;
@@ -116,7 +140,7 @@ const ExhibitionPage = ({ preview = false }) => {
         if (preview) setPreviewInfo({ title: null, error: getErrorMessage(e) });
       });
     return () => { alive = false; };
-  }, [slug, preview, params.id, previewCollection, wantsHybrid]);
+  }, [slug, preview, params.id, previewCollection, wantsHybrid, realistic]);
   const exhibition = useMemo(() => {
     if (preview) {
       return engine && engine !== 'pending'
@@ -133,12 +157,13 @@ const ExhibitionPage = ({ preview = false }) => {
         }
         : null;
     }
-    return legacy && engine && engine !== 'pending' ? { ...legacy, artworks: engine.artworks } : legacy;
+    return legacy && engine && engine !== 'pending'
+      ? { ...legacy, name: engine.exhibitionTitle || legacy.name, artworks: engine.artworks } : legacy;
   }, [preview, slug, previewInfo.title, previewInfo.own, legacy, engine]);
 
   const visitKey = wantsHybrid ? 'hybrid:' + slug : slug;
   const saved = visits.get(visitKey);
-  const [view, setView] = useState(saved?.view === 'corridor' ? 'overview' : saved?.view ?? 'intro');        // 'intro' | 'overview' | index de l'œuvre
+  const [view, setView] = useState(saved?.view === 'corridor' || saved?.view === 'libre' ? 'overview' : saved?.view ?? 'intro');        // 'intro' | 'overview' | index de l'œuvre
   const [mode, setMode] = useState(saved?.mode ?? 'room');         // 'room' | 'situation'
   const [selected, setSelected] = useState(saved?.selected ?? 0);  // œuvre affichée en mise en situation
   const [tour, setTour] = useState(false);          // visite guidée en cours
@@ -271,9 +296,20 @@ const ExhibitionPage = ({ preview = false }) => {
   }, [view]);
 
   const toggleTour = () => {
-    if (!tour) { setMode('room'); setTour(true); setPaused(false); return; }
+    if (!tour) { if (view === 'libre') setView('overview'); setMode('room'); setTour(true); setPaused(false); return; }
     setPaused((p) => !p);
   };
+  // Marche au clavier dans la salle 3D : plus de vue imposée (ni panneau, ni visite guidée) tant que le visiteur se promène.
+  const walkFreely = useCallback(() => {
+    clearTimeout(timer.current);
+    enterPending.current = false;
+    setTour(false);
+    setPaused(false);
+    setView('libre');
+  }, []);
+  useEffect(() => { if (view === 'libre' && mode !== 'room') setView('overview'); }, [view, mode]);
+  const canWalk = walking && !hybrid && engine?.config?.sceneKind === 'Glb'
+    && typeof window !== 'undefined' && !window.matchMedia?.('(pointer: coarse)').matches;
   // Toute navigation manuelle arrête la visite guidée.
   const manual = (fn) => (...args) => { setTour(false); setPaused(false); fn(...args); };
 
@@ -424,13 +460,14 @@ const ExhibitionPage = ({ preview = false }) => {
         {mode === 'situation'
           ? <SituationView artwork={exhibition.artworks[selected]} room={photoRoom} onRoomChange={setPhotoRoom} />
           : framedGallery && hybrid
-            ? <AlluvionsRoom gallery={framedDecors.get(engine.hybridDecor)} exhibition={exhibition} engine={engine} view={view} onSelect={goManual}
+            ? <AlluvionsRoom gallery={engine.gallery} exhibition={exhibition} engine={engine} view={view} onSelect={goManual}
               onArrive={setArrived} />
           : hybrid && engine === 'pending'
             ? <div className="room room--loading">{t('Ouverture de la salle…')}</div>
           : hybrid
             ? <HybridRoom exhibition={exhibition} view={view} onSelect={goManual} onArrive={setArrived} />
-            : <Room3D exhibition={exhibition} view={view} onSelect={goManual} engine={engine} onArrive={setArrived} tour={tour} />}
+            : <Room3D exhibition={exhibition} view={view} onSelect={goManual} engine={engine} onArrive={setArrived} tour={tour}
+              keyboard={view !== 'intro' && !zoomed && !allOpen} onWalk={walkFreely} />}
       </div>
 
       {/* Écran d'accueil de l'exposition */}
@@ -499,7 +536,7 @@ const ExhibitionPage = ({ preview = false }) => {
                   <Link to={`/artworks/${art.slug}`} className="btn btn--gold expo__buy">
                     {t('Acheter l’œuvre')} <Icon name="arrowRight" size={18} className="btn__arrow" />
                   </Link>
-                ) : hybrid && art.real ? (
+                ) : (hybrid || room3d) && art.real ? (
                   <Link to={`/artworks/${art.slug}`} className="btn btn--outline">{t('Voir l’œuvre')}</Link>
                 ) : (
                   <p className="expo__soon">{t('Bientôt disponible à la vente')}</p>
@@ -518,7 +555,7 @@ const ExhibitionPage = ({ preview = false }) => {
               )}
             </div>
           ) : (
-            <p className="expo__hint">{t('Choisissez une œuvre ou avancez avec les flèches.')}</p>
+            <p className="expo__hint">{canWalk ? t('Flèches ou ZQSD pour marcher, souris pour regarder autour de vous.') : t('Choisissez une œuvre ou avancez avec les flèches.')}</p>
           )}
         </aside>
       )}

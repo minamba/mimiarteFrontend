@@ -1,0 +1,46 @@
+{
+  "EXPO-ALV-01": {
+    "sha256": "e17a1c7c8fc82d28dea48263e4a68c08e36db98152c95b43356eb655bb926d39",
+    "bytes": 5656268,
+    "parkRotation": 0.0
+  },
+  "EXPO-BAL-01": {
+    "sha256": "7cf33a30ade1799637adeedfe4790937f3e7dc8114701b1ff265e63ac0403ef9",
+    "bytes": 19192640,
+    "parkRotation": 2.1817
+  },
+  "EXPO-BPR-01": {
+    "sha256": "1e37ed0e07a66c64ebf0c4549c81f0d1687c66f13ab28e9ee775964176ae0288",
+    "bytes": 5292796,
+    "parkRotation": -2.6704
+  },
+  "EXPO-DCA-01": {
+    "sha256": "3640c68c306dd0d422f42fe3c29d1fb26561d13fa80a2a5a7d4bebdc7b4d19f6",
+    "bytes": 2880100
+  },
+  "EXPO-GDL-01": {
+    "sha256": "50f4acc637d84084e75bef60d03b84e01072825b85cbaadd6ed54eae010855e8",
+    "bytes": 3656980,
+    "parkRotation": 0.0
+  },
+  "EXPO-HBL-01": {
+    "sha256": "b4954f98d0e064a45d7aa0b5bdfaa903ddbea0c39a72093687d1b9d28bab0c2a",
+    "bytes": 8868360,
+    "parkRotation": 0.0
+  },
+  "EXPO-JPN-01": {
+    "sha256": "8235f38d5519228633fadcb39a387d50f3fe3ddc802dc42016207bec35fa0b7d",
+    "bytes": 11834024,
+    "parkRotation": -1.5708
+  },
+  "EXPO-PT-01": {
+    "sha256": "d51f336689d13d32736bf8982e445717ce1279c1743df188ee67334a051dee13",
+    "bytes": 3986868,
+    "parkRotation": 0.0
+  },
+  "EXPO-SER-01": {
+    "sha256": "60c81872d696b36719fda9f9ed30c96cfe1ad83db58ccc78a46dace2ec4f8bba",
+    "bytes": 17338676,
+    "parkRotation": 0.0
+  }
+}

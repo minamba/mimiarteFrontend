@@ -6,6 +6,7 @@ import { mountsFor, fitMount, plateFor } from './alluvionsMounts';
 import { finish, wallLight } from './printFinish';
 import { useRoomLight, sampleLight } from './roomLight';
 import FrameMoulding from './FrameMoulding';
+import HintArrow from './HintArrow';
 import './AlluvionsRoom.css';
 
 const alluvionsGallery = {
@@ -111,15 +112,7 @@ function MountedPrint({ base, plate, mount, art, collection, focused, light, dir
       </button>
       {/* Œuvre regardée : flèche dorée courbe HORS du tableau, qui pointe vers son coin (un clic ouvre la loupe). */}
       {focused && onSelect && (
-        <span className="print-hint" aria-hidden="true"
-          style={{ left: width + rim * 0.6, top: -rim, fontSize: Math.max(7, Math.min(width, height) / 17) }}>
-          <svg viewBox="0 0 60 60" className="print-hint__arrow">
-            <path className="print-hint__line print-hint__line--under" d="M56 6 C 34 2, 12 16, 8 46" />
-            <path className="print-hint__head print-hint__head--under" d="M2 37 L8 48 L16 39" />
-            <path className="print-hint__line" d="M56 6 C 34 2, 12 16, 8 46" />
-            <path className="print-hint__head" d="M2 37 L8 48 L16 39" />
-          </svg>
-        </span>
+        <HintArrow style={{ left: width + rim * 0.6, top: -rim, fontSize: Math.max(7, Math.min(width, height) / 17) }} />
       )}
       {/* Plaque en laiton : son reflet prend la couleur et la force de la lumière de la scène (lues sur la photo). */}
       <div className="hybrid__plaque alluvions__plaque" style={{ width: plaqueWidth,
